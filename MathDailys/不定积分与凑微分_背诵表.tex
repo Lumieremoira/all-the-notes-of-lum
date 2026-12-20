@@ -1,0 +1,335 @@
+% !TEX program = xelatex
+% ============================================================
+%  公式背诵表  ·  不定积分与凑微分（含定积分常用结论）
+%  用法：每行左边是"式子"，右边是"结果"，中间一道粗竖线。
+%        把一张纸的右半边沿竖线遮住，只看左边，自己默写右边。
+%  编译：xelatex 不定积分与凑微分_背诵表.tex  （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=1.9cm,right=1.9cm,top=2.2cm,bottom=2.0cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+\definecolor{shadeblue}{RGB}{236,241,248}
+
+\newcommand{\D}{\mathrm{d}}
+\newcommand{\dx}{\D x}
+\newcommand{\dt}{\D t}
+\newcommand{\du}{\D u}
+\newcommand{\dv}{\D v}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}公式背诵表 · 不定积分与凑微分}
+\fancyhead[R]{\small\color{deepblue}遮住右半自测}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% 两列表：左式子，右结果，中间粗竖线（沿此线遮挡）
+\newenvironment{beibiao}{%
+  \par\vspace{2pt}%
+  \renewcommand{\arraystretch}{1.55}%
+  \everymath{\displaystyle}%
+  \begin{center}%
+  \begin{tabular}{@{}p{6.9cm}!{\vrule width 2pt}p{8.0cm}@{}}%
+}{\end{tabular}\end{center}\vspace{2pt}}
+
+\newcommand{\sect}[1]{%
+  \par\vspace{7pt}%
+  \noindent\colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\bfseries\color{deepblue} #1}}%
+  \par\vspace{3pt}%
+}
+\newcommand{\subt}[1]{%
+  \par\vspace{3pt}%
+  \noindent{\small\color{deepgreen}#1}\par\vspace{1pt}%
+}
+
+\setlist[itemize]{itemsep=1pt,topsep=2pt,leftmargin=1.3em}
+\setlist[enumerate]{itemsep=1pt,topsep=2pt,leftmargin=1.6em}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 不定积分 · 凑微分 · 定积分结论}\\[5pt]
+{\large 一张可以"遮着用"的背诵表}\\[5pt]
+{\small 左边是式子，右边是结果。把 A4 纸的右半沿竖线遮住，只看左边默写——写完再抽开对答案。}
+\end{center}
+
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.8pt}
+\vspace{3pt}
+
+\noindent
+\begin{minipage}{0.49\textwidth}
+{\small\textbf{怎么用}\\
+1. 第一遍：只看左栏，把右栏默写在纸上；\\
+2. 第二遍：只看左栏，\emph{口述}右栏（更快）；\\
+3. 第三遍：把左栏也遮住，只凭记忆往下背；\\
+4. 只看标记 $\bigstar$ 的行做最后一遍（那些是最容易忘的）。}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}
+{\small\textbf{表的顺序}\\
+§0 三角函数的"对偶表"（专治 sec/csc）\\
+§1 最该先背的 17 条\\
+§2 含参数 $a$ 的 8 条\\
+§3 凑微分清单 14 条\\
+§4 三角恒等式（分 7 组）\\
+§5 定积分的常用结论\\
+§6 分部的"谁当 $u$"\\
+§7 易错清单}
+\end{minipage}
+
+\sect{§0\quad 三角函数的"对偶表"——先弄清 sec 和 csc 到底是什么}
+
+\subt{一句话：$\sec,\csc,\cot$ 都是 $\sin,\cos$ 的\emph{倒数或商}，不是新函数。}
+
+\begin{beibiao}
+$\tan x=\dfrac{\sin x}{\cos x}$ & 正切（tangent，切线）\\
+$\cot x=\dfrac{1}{\tan x}=\dfrac{\cos x}{\sin x}$ & 余切（cotangent）\\
+$\sec x=\dfrac{1}{\cos x}$ & 正割（secant，割线）\\
+$\csc x=\dfrac{1}{\sin x}$ & 余割（cosecant）\\
+\end{beibiao}
+
+\subt{对偶关系：三个"正"配三个"余"，"余"字永远跟着 $\cos$ 走。}
+
+\begin{beibiao}
+$\sin\; \leftrightarrow\; \cos$ & 互余\\
+$\tan\; \leftrightarrow\; \cot$ & 互余\\
+$\sec\; \leftrightarrow\; \csc$ & 互余（$\sec$ 的"余"是 $\csc$，不是 $\cos$）\\
+\end{beibiao}
+
+\subt{为什么非得起这三个名字？两个理由，都不是"数学上必要"，而是"写起来短"。}
+
+\noindent
+{\small
+\textbf{(1) 几何来历}：单位圆上，从圆心引一条半径到切点，再延长到与切线相交，
+那条\emph{割线段}的长度就是 $\sec\theta$（拉丁语 \emph{secare} $=$ 切、割）；
+余角方向的那条就是 $\csc\theta$。所以它们原本是"圆里的一段长度"，后来才被写成 $\frac{1}{\cos}$、$\frac{1}{\sin}$。\\
+\textbf{(2) 公式变短}：若只用 $\sin,\cos$ 表示，下面这四行会变成"分式套分式"：
+$(\tan x)'=\sec^{2}x$、$(\sec x)'=\sec x\tan x$、$(\cot x)'=-\csc^{2}x$、$(\csc x)'=-\csc x\cot x$；
+恒等式 $1+\tan^{2}x=\sec^{2}x$ 与 $\sin^{2}x+\cos^{2}x=1$ 形状完全一样（都是"勾股"）。
+换句话说：\textbf{sec 是为了让"$\tan$ 的世界"像"$\sin$ 的世界"一样整齐}。
+}
+
+\subt{$\bigstar$ 记住这一条就够用：\textbf{sec 只跟 tan 出场，csc 只跟 cot 出场。}}
+
+\begin{beibiao}
+$(\tan x)'=\sec^{2}x$ & $\displaystyle\int\sec^{2}x\,\dx=\tan x+C$\\
+$(\sec x)'=\sec x\tan x$ & $\displaystyle\int\sec x\tan x\,\dx=\sec x+C$\\
+$(\cot x)'=-\csc^{2}x$ & $\displaystyle\int\csc^{2}x\,\dx=-\cot x+C$\\
+$(\csc x)'=-\csc x\cot x$ & $\displaystyle\int\csc x\cot x\,\dx=-\csc x+C$\\
+$1+\tan^{2}x=\sec^{2}x$ & $1+\cot^{2}x=\csc^{2}x$\\
+\end{beibiao}
+
+\noindent{\small 上面四行是"一配一"的：求导与积分互逆，符号只有 $\cot,\csc$ 那两行带负号（因为它们自己带负号）。}
+
+\sect{§1\quad 最该先背的 17 条}
+
+\subt{前 13 条是"表内"，第 14--17 条是"必须补上的表外四条"。}
+
+\begin{beibiao}
+1.\ $\displaystyle\int k\,\dx$ & $kx+C$\\
+2.\ $\displaystyle\int x^{\alpha}\,\dx$ & $\dfrac{x^{\alpha+1}}{\alpha+1}+C\ \ (\alpha\ne-1)$\\
+3.\ $\bigstar$ $\displaystyle\int\frac{\dx}{x}$ & $\ln|x|+C$\\
+4.\ $\displaystyle\int e^{x}\,\dx$ & $e^{x}+C$\\
+5.\ $\displaystyle\int a^{x}\,\dx$ & $\dfrac{a^{x}}{\ln a}+C$\\
+6.\ $\displaystyle\int\sin x\,\dx$ & $-\cos x+C$\\
+7.\ $\displaystyle\int\cos x\,\dx$ & $\sin x+C$\\
+8.\ $\displaystyle\int\sec^{2}x\,\dx$ & $\tan x+C$\\
+9.\ $\displaystyle\int\csc^{2}x\,\dx$ & $-\cot x+C$\\
+10.\ $\displaystyle\int\sec x\tan x\,\dx$ & $\sec x+C$\\
+11.\ $\displaystyle\int\csc x\cot x\,\dx$ & $-\csc x+C$\\
+12.\ $\displaystyle\int\frac{\dx}{1+x^{2}}$ & $\arctan x+C$\\
+13.\ $\displaystyle\int\frac{\dx}{\sqrt{1-x^{2}}}$ & $\arcsin x+C$\\
+\midrule
+14.\ $\bigstar$ $\displaystyle\int\tan x\,\dx$ & $-\ln|\cos x|+C\ \ (=\ln|\sec x|+C)$\\
+15.\ $\bigstar$ $\displaystyle\int\cot x\,\dx$ & $\ln|\sin x|+C$\\
+16.\ $\bigstar$ $\displaystyle\int\sec x\,\dx$ & $\ln|\sec x+\tan x|+C$\\
+17.\ $\bigstar$ $\displaystyle\int\csc x\,\dx$ & $\ln|\csc x-\cot x|+C\ \ (=\ln\bigl|\tan\frac x2\bigr|+C)$\\
+\end{beibiao}
+
+\noindent{\small 16、17 两条的来历（自己推一次就不会忘）：$\int\sec x\,\dx=\int\frac{\cos x}{1-\sin^{2}x}\dx=\int\frac{\du}{1-u^{2}}=\frac12\ln\bigl|\frac{1+u}{1-u}\bigr|$，
+$u=\sin x$；再化简得 $\ln|\sec x+\tan x|$。17 同法（$u=\cos x$）。}
+
+\sect{§2\quad 含参数 $a>0$ 的 8 条}
+
+\subt{这一组全是"第二类换元 / 配方"的产物，考场上现推太慢，直接背。}
+
+\begin{beibiao}
+18.\ $\displaystyle\int\frac{\dx}{a^{2}+x^{2}}$ & $\dfrac{1}{a}\arctan\dfrac{x}{a}+C$\\
+19.\ $\displaystyle\int\frac{\dx}{\sqrt{a^{2}-x^{2}}}$ & $\arcsin\dfrac{x}{a}+C$\\
+20.\ $\bigstar$ $\displaystyle\int\frac{\dx}{x^{2}-a^{2}}$ & $\dfrac{1}{2a}\ln\Bigl|\dfrac{x-a}{x+a}\Bigr|+C$\\
+21.\ $\bigstar$ $\displaystyle\int\frac{\dx}{a^{2}-x^{2}}$ & $\dfrac{1}{2a}\ln\Bigl|\dfrac{a+x}{a-x}\Bigr|+C$\\
+22.\ $\displaystyle\int\frac{\dx}{\sqrt{x^{2}\pm a^{2}}}$ & $\ln\bigl|x+\sqrt{x^{2}\pm a^{2}}\bigr|+C$\\
+23.\ $\displaystyle\int\sqrt{a^{2}-x^{2}}\,\dx$ & $\dfrac x2\sqrt{a^{2}-x^{2}}+\dfrac{a^{2}}{2}\arcsin\dfrac xa+C$\\
+24.\ $\displaystyle\int\sqrt{x^{2}\pm a^{2}}\,\dx$ & $\dfrac x2\sqrt{x^{2}\pm a^{2}}\pm\dfrac{a^{2}}{2}\ln\bigl|x+\sqrt{x^{2}\pm a^{2}}\bigr|+C$\\
+25.\ $\displaystyle\int\frac{x\,\dx}{x^{2}\pm a^{2}}$ & $\dfrac12\ln\bigl|x^{2}\pm a^{2}\bigr|+C$\\
+\end{beibiao}
+
+\noindent{\small §2 的共同来源：遇到 $\sqrt{a^{2}-x^{2}}$ 令 $x=a\sin t$；遇到 $\sqrt{x^{2}\pm a^{2}}$ 令 $x=a\tan t$ 或 $x=a\sec t$；
+遇到 $x^{2}+bx+c$ 先配成 $(x+\frac b2)^{2}+k$。20、21 两条的区别只在"$x-a$ 还是 $a+x$ 在分子"。}
+
+\sect{§3\quad 凑微分清单（14 条）}
+
+\subt{左边是"看到的形式"，右边是"写成微分"。遮住右边，练的是\emph{反着认}。}
+
+\begin{beibiao}
+1.\ $\dfrac{\dx}{x}$ & $=\D\bigl(\ln|x|\bigr)$\\
+2.\ $x\,\dx$ & $=\dfrac12\D(x^{2})$\\
+3.\ $x^{2}\,\dx$ & $=\dfrac13\D(x^{3})$\\
+4.\ $\dfrac{\dx}{\sqrt x}$ & $=2\D(\sqrt x)$\\
+5.\ $\dfrac{\dx}{x^{2}}$ & $=-\D\Bigl(\dfrac1x\Bigr)$\\
+6.\ $e^{x}\,\dx$ & $=\D(e^{x})$\\
+7.\ $a^{x}\,\dx$ & $=\dfrac{1}{\ln a}\D(a^{x})$\\
+8.\ $\cos x\,\dx$ & $=\D(\sin x)$\\
+9.\ $\sin x\,\dx$ & $=-\D(\cos x)$\\
+10.\ $\sec^{2}x\,\dx$ & $=\D(\tan x)$\\
+11.\ $\csc^{2}x\,\dx$ & $=-\D(\cot x)$\\
+12.\ $\dfrac{\dx}{1+x^{2}}$ & $=\D(\arctan x)$\\
+13.\ $\dfrac{\dx}{\sqrt{1-x^{2}}}$ & $=\D(\arcsin x)$\\
+14.\ $\dfrac{\dx}{x^{2}+a^{2}}$ & $=\dfrac1a\D\Bigl(\arctan\dfrac xa\Bigr)$\\
+\midrule
+15. $\bigstar$ $\dfrac{f'(x)}{f(x)}\,\dx$ & $=\D\bigl(\ln|f(x)|\bigr)$\\
+16. $\bigstar$ $f'(x)f(x)\,\dx$ & $=\dfrac12\D\bigl(f^{2}(x)\bigr)$\\
+\end{beibiao}
+
+\noindent{\small 15、16 是"抽象版"，专治"看不出是谁的导数"：\\
+例 $\int\frac{2x}{1+x^{2}}\dx=\ln(1+x^{2})+C$（$f=1+x^{2}$）；$\int\frac{\cos x}{\sin x}\dx=\ln|\sin x|+C$（$f=\sin x$，用 8 与 15）；
+$\int\tan x\sec^{2}x\,\dx=\frac12\tan^{2}x+C$（用 10 与 16）。}
+
+\sect{§4\quad 三角恒等式（按"什么时候用"分组）}
+
+\subt{第 1 组求值，第 2 组降幂，第 3 组拆积，第 4 组合并，第 5--7 组是特殊换元的钥匙。}
+
+\noindent{\small\textbf{第 1 组：勾股（求值用）}}\par\vspace{1pt}
+\begin{beibiao}
+$\sin^{2}x+\cos^{2}x=1$ & $1+\tan^{2}x=\sec^{2}x$\\
+$1+\cot^{2}x=\csc^{2}x$ & $\sec^{2}x-1=\tan^{2}x$\\
+\end{beibiao}
+
+\noindent{\small\textbf{第 2 组：倍角与降幂（遇到偶次幂就降）}}\par\vspace{1pt}
+\begin{beibiao}
+$\sin2x=2\sin x\cos x$ & $\cos2x=\cos^{2}x-\sin^{2}x$\\
+$\bigstar$ $\sin^{2}x=\dfrac{1-\cos2x}{2}$ & $\bigstar$ $\cos^{2}x=\dfrac{1+\cos2x}{2}$\\
+$\sin^{2}x\cos^{2}x=\dfrac{1-\cos4x}{8}$ & $\cos2x=2\cos^{2}x-1=1-2\sin^{2}x$\\
+\end{beibiao}
+
+\noindent{\small\textbf{第 3 组：积化和差（遇到"三角 $\times$ 三角"就拆）}}\par\vspace{1pt}
+\begin{beibiao}
+$\sin\alpha\cos\beta$ & $\dfrac12\bigl[\sin(\alpha+\beta)+\sin(\alpha-\beta)\bigr]$\\
+$\cos\alpha\sin\beta$ & $\dfrac12\bigl[\sin(\alpha+\beta)-\sin(\alpha-\beta)\bigr]$\\
+$\cos\alpha\cos\beta$ & $\dfrac12\bigl[\cos(\alpha-\beta)+\cos(\alpha+\beta)\bigr]$\\
+$\sin\alpha\sin\beta$ & $\dfrac12\bigl[\cos(\alpha-\beta)-\cos(\alpha+\beta)\bigr]$\\
+\end{beibiao}
+
+\noindent{\small\textbf{第 4 组：和差化积（遇到"三角 $\pm$ 三角"就合）}}\par\vspace{1pt}
+\begin{beibiao}
+$\sin A+\sin B$ & $2\sin\dfrac{A+B}{2}\cos\dfrac{A-B}{2}$\\
+$\sin A-\sin B$ & $2\cos\dfrac{A+B}{2}\sin\dfrac{A-B}{2}$\\
+$\cos A+\cos B$ & $2\cos\dfrac{A+B}{2}\cos\dfrac{A-B}{2}$\\
+$\cos A-\cos B$ & $-2\sin\dfrac{A+B}{2}\sin\dfrac{A-B}{2}$\\
+\end{beibiao}
+
+\noindent{\small\textbf{第 5 组：$1\pm\sin$、$1\pm\cos$（遇到"分母带 1"就想它）}}\par\vspace{1pt}
+\begin{beibiao}
+$\bigstar$ $1-\cos x=2\sin^{2}\dfrac x2$ & $\bigstar$ $1+\cos x=2\cos^{2}\dfrac x2$\\
+$1+\sin x=\Bigl(\sin\dfrac x2+\cos\dfrac x2\Bigr)^{2}$ & $1-\sin x=\Bigl(\sin\dfrac x2-\cos\dfrac x2\Bigr)^{2}$\\
+$\dfrac{1}{1+\cos x}=\dfrac12\sec^{2}\dfrac x2$ & $\dfrac{1}{1-\cos x}=\dfrac12\csc^{2}\dfrac x2$\\
+$\dfrac{1}{\sin x\cos x}=\tan x+\cot x$ & $\dfrac{1}{\sin^{2}x\cos^{2}x}=\tan^{2}x+\cot^{2}x+2$\\
+\end{beibiao}
+
+\noindent{\small\textbf{第 6 组：辅助角与万能代换}}\par\vspace{1pt}
+\begin{beibiao}
+$a\sin x+b\cos x=\sqrt{a^{2}+b^{2}}\sin(x+\varphi)$ & $\tan\varphi=\dfrac ba$\\
+$t=\tan\dfrac x2$，则 $\sin x=\dfrac{2t}{1+t^{2}}$ & $\cos x=\dfrac{1-t^{2}}{1+t^{2}}$，$\dx=\dfrac{2\,\dt}{1+t^{2}}$\\
+$\bigstar$ $\tan\dfrac x2=\dfrac{\sin x}{1+\cos x}=\dfrac{1-\cos x}{\sin x}$ & 半角三兄弟（三个式子等价）\\
+\end{beibiao}
+
+\noindent{\small\textbf{第 7 组：反三角与对数的"配套"}}\par\vspace{1pt}
+\begin{beibiao}
+$\arcsin x+\arccos x=\dfrac\pi2$ & $\arctan x+\arctan\dfrac1x=\dfrac\pi2\ (x>0)$\\
+$\arctan x+\arctan y=\arctan\dfrac{x+y}{1-xy}$ & $\sin(\arctan x)=\dfrac{x}{\sqrt{1+x^{2}}}$\\
+\end{beibiao}
+
+\sect{§5\quad 定积分的常用结论（这一节是"定积分专属"的省力工具）}
+
+\subt{1--4 条是"换区间"，5--8 条是"三角的特殊值"，9--10 条是"倍率"。}
+
+\begin{beibiao}
+1.\ 区间再现 & $\displaystyle\int_{a}^{b}f(x)\,\dx=\int_{a}^{b}f(a+b-x)\,\dx$\\
+2.\ 中点对称 & $\displaystyle\int_{0}^{a}f(x)\,\dx=\int_{0}^{a}f(a-x)\,\dx$\\
+3.\ $\bigstar$ 三角再现 & $\displaystyle\int_{0}^{\pi}x\,f(\sin x)\,\dx=\frac{\pi}{2}\int_{0}^{\pi}f(\sin x)\,\dx$\\
+4.\ $\bigstar$ 正余弦互换 & $\displaystyle\int_{0}^{\pi/2}f(\sin x,\cos x)\,\dx=\int_{0}^{\pi/2}f(\cos x,\sin x)\,\dx$\\
+\midrule
+5.\ 奇偶 & $\displaystyle\int_{-a}^{a}f=0$（$f$ 奇）；$\displaystyle\int_{-a}^{a}f=2\int_{0}^{a}f$（$f$ 偶）\\
+6.\ 周期 & $\displaystyle\int_{a}^{a+T}f=\int_{0}^{T}f$；$\displaystyle\int_{0}^{nT}f=n\int_{0}^{T}f$\\
+7.\ 对称化简 & $\displaystyle\int_{0}^{\pi/2}\frac{\sin^{n}x}{\sin^{n}x+\cos^{n}x}\,\dx=\frac{\pi}{4}$（对任意 $n\ge0$）\\
+8.\ 绝对值三角 & $\displaystyle\int_{0}^{n\pi}|\sin x|\,\dx=2n$；$\displaystyle\int_{0}^{n\pi}|\cos x|\,\dx=2n$\\
+\midrule
+9.\ $\bigstar$ 点火公式（Wallis） & $I_{n}=\displaystyle\int_{0}^{\pi/2}\sin^{n}x\,\dx=\int_{0}^{\pi/2}\cos^{n}x\,\dx$；\ 偶：$\dfrac{(n-1)!!}{n!!}\cdot\dfrac{\pi}{2}$；\ 奇：$\dfrac{(n-1)!!}{n!!}$\\
+10.\ 区间倍率一：$\displaystyle\int_{0}^{\pi}\sin^{n}x\,\dx$ & $=2I_{n}$（对一切 $n$ 成立）\\
+11.\ 区间倍率二：$\displaystyle\int_{0}^{\pi}\cos^{n}x\,\dx$ & $n$ 偶：$2I_{n}$；\quad $n$ 奇：$0$\\
+12.\ 整周期：$\displaystyle\int_{0}^{2\pi}\sin^{n}x\,\dx$ & $n$ 偶：$4I_{n}$；\quad $n$ 奇：$0$\\
+\end{beibiao}
+
+\noindent{\small 点火公式的用法：$I_{5}=\frac{4!!}{5!!}=\frac{4\cdot2}{5\cdot3\cdot1}=\frac{8}{15}$；
+$I_{6}=\frac{5!!}{6!!}\cdot\frac\pi2=\frac{5\cdot3\cdot1}{6\cdot4\cdot2}\cdot\frac\pi2=\frac{5\pi}{32}$。
+\emph{只在 $[0,\frac\pi2]$ 上能直接套}，其他区间先用第 10、11 条化过去。}
+
+\sect{§6\quad 分部积分的"谁当 $u$"}
+
+\subt{口诀：\textbf{反、对、幂、指、三}——排在前面的当 $u$，排在后面的连同 $\dx$ 一起当 $\dv$。}
+
+\begin{beibiao}
+$\displaystyle\int x^{n}e^{ax}\,\dx$ & $u=x^{n}$（幂当 $u$，分 $n$ 次降完）\\
+$\displaystyle\int x^{n}\sin ax\,\dx$ 或 $\cos$ & $u=x^{n}$（同上）\\
+$\displaystyle\int x^{n}\ln x\,\dx$ & $u=\ln x$，$\dv=x^{n}\dx$\\
+$\displaystyle\int x^{n}\arctan x\,\dx$ & $u=\arctan x$，$\dv=x^{n}\dx$\\
+$\displaystyle\int\ln x\,\dx$、$\displaystyle\int\arcsin x\,\dx$ & 只有一条：强行 $\dv=\dx$、$v=x$\\
+$\displaystyle\int e^{ax}\sin bx\,\dx$ & 两次分部回到自身，移项除以系数（$\bigstar$ 别忘除以那个系数）\\
+$\displaystyle\int\frac{x\,\dx}{(1+x^{2})^{n}}$ & 先凑微分（§3 第 2 条），不属分部\\
+\end{beibiao}
+
+\noindent{\small 分部公式的两种写法：不定积分 $\int u\dv=uv-\int v\du$；
+定积分 $\int_{a}^{b}u\dv=uv\big|_{a}^{b}-\int_{a}^{b}v\du$——\textbf{定积分多一个边界项}，
+而 $[0,\frac\pi2]$、$[0,\pi]$ 上这个边界项经常恰好是 $0$，这就是"定积分算得更快"的真正原因。}
+
+\sect{§7\quad 易错清单（考前只看这一节）}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2.0em]
+\item $\int\tan x\,\dx=-\ln|\cos x|+C$：\textbf{那个负号}。因为 $(\cos x)'=-\sin x$，负负得正之前要先出一个负号。
+\item $\int\sec x\,\dx=\ln|\sec x+\tan x|+C$：括号里是\textbf{加}；$\int\csc x\,\dx=\ln|\csc x-\cot x|+C$ 里是\textbf{减}。
+\item $\int\frac{\dx}{x^{2}-a^{2}}=\frac{1}{2a}\ln\bigl|\frac{x-a}{x+a}\bigr|+C$：\textbf{$x-a$ 在分子上}（因为 $x^{2}-a^{2}=(x-a)(x+a)$，
+小根对应的因子在分子）。
+\item $\int\frac{\dx}{\sqrt{a^{2}-x^{2}}}=\arcsin\frac xa+C$：\textbf{别忘了除以 $a$}（不是 $\arcsin x$）。
+\item 定积分换元要换\textbf{三处}：被积函数、微分、上下限。少换一处就全错。
+\item $\int_{0}^{\pi}\sin^{3}x\,\dx=\frac43$，不是 $\frac23$——因为 $\int_{0}^{\pi}=2\int_{0}^{\pi/2}$（§5 第 10 条）。
+\item 点火公式只能直接用在 $[0,\frac\pi2]$ 上；$[0,\pi]$、$[0,2\pi]$ 要乘倍率，$n$ 为奇数时 $\int_{0}^{\pi}\cos^{n}=0$。
+\item 分部时 $uv\big|_{a}^{b}$ 别漏；两次分部回到自身时，移项后\textbf{要除以系数}（如 $2I=\cdots$）。
+\item 抽象版凑微分：$\int f'f\,\dx=\frac12f^{2}+C$，\textbf{那个 $\frac12$} 是 $f'f=\frac12(f^{2})'$ 来的。
+\item 偶函数在 $[-a,a]$ 上是 $2\int_{0}^{a}$，奇函数是 $0$——先看奇偶再动手，能省一半力气。
+\item $\int_{0}^{\pi}x f(\sin x)\,\dx$ 用"三角再现"把 $x$ 消掉后，剩下的积分往往更好算；不要硬分部。
+\item $t=\tan\frac x2$ 万能代换能解决一切三角有理式，但\textbf{很慢}；先试 $\sin^{2}+\cos^{2}=1$、倍角、$1\pm\cos$（§4 第 5 组）。
+\end{enumerate}
+
+\vspace{6pt}
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{2pt}
+
+\begin{center}
+{\small\color{deepblue} 打印建议：A4 单面，装订在左侧；自测时把一张 A4 纸沿"双竖线"的位置遮住右半。}
+\end{center}
+
+\end{document}

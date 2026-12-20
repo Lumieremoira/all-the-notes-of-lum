@@ -1,0 +1,97 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage{amsmath,amssymb,amsthm,geometry,enumitem,booktabs,array,xcolor,tikz,fancyhdr,hyperref}
+\geometry{left=2.05cm,right=2.05cm,top=2.4cm,bottom=2.3cm}
+\definecolor{deepblue}{RGB}{20,60,120}\definecolor{deepred}{RGB}{150,30,40}\definecolor{shade}{RGB}{245,242,232}\definecolor{shadeblue}{RGB}{236,241,248}\definecolor{shadegreen}{RGB}{234,244,238}
+\newcommand{\D}{\mathrm d}\newcommand{\dx}{\D x}\newcommand{\dt}{\D t}
+\newcommand{\notebox}[1]{\begin{center}\colorbox{shade}{\parbox{0.96\textwidth}{\small #1}}\end{center}}
+\newcommand{\bluebox}[1]{\begin{center}\colorbox{shadeblue}{\parbox{0.94\textwidth}{\small #1}}\end{center}}
+\newcommand{\greenbox}[1]{\begin{center}\colorbox{shadegreen}{\parbox{0.94\textwidth}{\small #1}}\end{center}}
+\newcommand{\answerspace}[1]{\par\vspace{3pt}\foreach \n in {1,...,#1}{\noindent\textcolor{gray!50}{\rule{\linewidth}{0.35pt}}\par\vspace{0.55\baselineskip}}}
+\newcommand{\difbar}[2]{\begin{center}\textcolor{deepred}{\rule{#1pt}{1.2pt}}\quad {\small #2}\end{center}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 23}\fancyhead[R]{\small\color{deepblue}习题课（下）· 定积分的计算}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0.4pt}
+\setlist{itemsep=2pt,topsep=3pt}\allowdisplaybreaks
+\begin{document}
+\begin{center}{\LARGE\bfseries\color{deepblue}数学每日一题}\\[6pt]{\large Day 23 \quad$\mid$\quad 第五章习题课（下）：先认接口，再算定积分}\\[4pt]{\small 例 16--30 的计算部分：夹逼、陷阱、变限、定常数、对称与参数}
+\end{center}\noindent\rule{\textwidth}{0.8pt}
+\notebox{Day 22 把积分题改写成证明题，今天把习题课例 16--30 收回来。计算量刻意压低，先把题面接到合适的接口，再做一条关键变形。六个接口分别是：\textbf{夹逼转积分}、\textbf{积分中值定理的边界条件}、\textbf{上限函数求导}、\textbf{定常数}、\textbf{对称折叠}、\textbf{含参数表达式}。遇到“存在某点”先检查连续性与区间长度，遇到参数先保留参数再积分。}
+\section*{一、接口表：题面长相决定第一步}
+\begin{center}\begin{tabular}{@{}p{6.2cm}p{9.4cm}@{}}\toprule
+题面信号&第一反应\\\midrule
+$\lim\sum f(k/n)/n$&把 $1/n$ 看成小区间长度，识别黎曼和\\
+$\int_a^bf=f(\xi)(b-a)$&先问 $f$ 是否连续，且 $\xi$ 是否只要求存在\\
+$F(x)=\int_{a}^{\varphi(x)}f(t)\,dt$&链式法则：$F'=f(\varphi(x))\varphi'(x)$\\
+$\int_0^1f(x)\,dx$ 已知&设 $f$ 含常数，先积分得到关于常数的方程\\
+$f(a-x)=f(x)$ 或 $f(a-x)=-f(x)$&区间折叠，配对 $x$ 与 $a-x$\\
+$\int_0^1x^\alpha(1-x)^\beta dx$&参数先保留，换元或分部只做一次可核查的步骤\\\bottomrule
+\end{tabular}\end{center}
+\greenbox{今天的工作顺序固定为：写接口的一行理由；做最短计算；最后检查端点、绝对值和参数范围。}
+\section*{二、题目}
+\noindent\textbf{A 组 · 夹逼与中值定理（例 16--20）}
+
+\textbf{题目 1（难度 122）} 求
+\[\lim_{n\to\infty}\frac1n\sum_{k=1}^{n}\sin\frac{k\pi}{n}，\qquad \lim_{n\to\infty}\frac1n\sum_{k=1}^{n}\left(\frac{k}{n}\right)^2e^{-k/n}.\]
+\difbar{122}{两个和式都先认成黎曼和，端点取值不影响极限；不要先套等差数列公式。}\answerspace{8}
+
+\textbf{题目 2（难度 126）} 判断下列说法并说明理由：若 $f$ 在 $[a,b]$ 连续，则存在 $\xi\in(a,b)$ 使 $\int_a^bf=f(\xi)(b-a)$；若 $f$ 仅在 $[a,b]$ 可积，结论仍成立；若 $f$ 连续且 $f(x)>0$，则 $\int_a^bf>0$。
+\difbar{126}{“连续”给出中值点，“可积”只给平均值存在，第二句少了连续性；正性要结合闭区间上的最小值或反证。}\answerspace{8}
+
+\textbf{题目 3（难度 130）} 设 $f$ 连续，$F(x)=\int_0^{x^2}f(t)\,dt$。求 $F'(x)$，并求 $F'(1)$（已知 $f(1)=2$）。再设 $G(x)=\int_x^{x^2}f(t)\,dt$，求 $G'(x)$。
+\difbar{130}{上下限同时含 $x$ 时，先拆成 $\int_0^{x^2}-\int_0^x$，符号最稳。}\answerspace{8}
+
+\noindent\textbf{B 组 · 定常数与对称（例 21--26）}
+
+\textbf{题目 4（难度 132）} 设 $f(x)=x^2+Cx$，且 $\int_0^1 f(x)\,dx=1$。求 $C$，并计算 $\int_0^1 xf(x)\,dx$。
+\difbar{132}{先用已知积分定出 $C$，再代回。不要把“定常数”和“求积分”混在一行。}\answerspace{8}
+
+\textbf{题目 5（难度 136）} 设 $f$ 在 $[0,a]$ 连续且满足 $f(a-x)=f(x)$。证明
+\[\int_0^a xf(x)\,dx=\frac a2\int_0^a f(x)\,dx.\]
+并计算 $\int_0^\pi x\sin x\,dx$。
+\difbar{136}{把积分作代换 $x=a-t$，得到同一个积分的另一种写法，再相加。}\answerspace{10}
+
+\textbf{题目 6（难度 140）} 设 $f(a-x)=-f(x)$。证明 $\int_0^a f(x)\,dx=0$。若 $f(x)=x-a/2$，验证结论并求 $\int_0^a xf(x)\,dx$。
+\difbar{140}{反对称只保证无权积分抵消；乘上 $x$ 后不再直接为零，要先用对称公式。}\answerspace{10}
+
+\noindent\textbf{C 组 · 含参数表达式（例 27--30）}
+
+\textbf{题目 7（难度 142）} 对 $\alpha>-1$，求
+\[I(\alpha)=\int_0^1x^\alpha\,dx，\qquad J(\alpha)=\int_0^1x^\alpha\ln x\,dx.\]
+要求用参数求导说明 $J(\alpha)=I'(\alpha)$，并指出交换求导与积分需要的直观条件。
+\difbar{142}{先写 $I(\alpha)=1/(\alpha+1)$，再对参数求导；$\alpha>-1$ 保证端点可积。}\answerspace{10}
+
+\textbf{题目 8（难度 145）} 设
+\[H(a)=\int_0^1\frac{1-x^a}{1-x}\,dx\quad(a>0).\]
+(1) 求 $H'(a)$；(2) 当 $a=n$ 为正整数时，化简 $H(n)$；(3) 由此说明 $H(a)$ 在 $a>0$ 上递增。
+\difbar{145}{先对参数求导得到 $-x^a\ln x/(1-x)>0$；整数情形再用等比数列恒等式。}\answerspace{12}
+
+\section*{三、提示}
+\textbf{题 1} 分别识别为 $\int_0^1\sin(\pi x)dx$ 与 $\int_0^1x^2e^{-x}dx$。\\
+\textbf{题 2} 第一、三句对，第二句错；可积函数的平均值未必在函数值范围内达到。\\
+\textbf{题 3} $F'=2x f(x^2)$，$G'=2xf(x^2)-f(x)$。\\
+\textbf{题 4} $1/3+C/2=1$。\\
+\textbf{题 5--6} 对同一积分作 $x=a-t$，然后与原式相加或相减。\\
+\textbf{题 7} $J(\alpha)=-1/(\alpha+1)^2$。\\
+\textbf{题 8} $H'(a)=\int_0^1\frac{-x^a\ln x}{1-x}dx$，整数时 $H(n)=1+1/2+\cdots+1/n$。
+
+\section*{四、完整解答}
+\textbf{1.} 黎曼和给出
+\[\lim=\int_0^1\sin(\pi x)dx=\frac2\pi,\qquad \int_0^1x^2e^{-x}dx=2-5/e.\]
+
+\textbf{2.} 连续函数的积分中值定理给出第一句。第二句错，例如狄利克雷型可积函数的平均值不必取到。第三句中 $f$ 在紧区间上有最小值 $m>0$，故积分 $\ge m(b-a)>0$。
+
+\textbf{3.} 由变限积分与链式法则，$F'(x)=2xf(x^2)$，故 $F'(1)=2f(1)=4$。又 $G=\int_0^{x^2}f-\int_0^xf$，所以 $G'(x)=2xf(x^2)-f(x)$。
+
+\textbf{4.} $1/3+C/2=1$，得 $C=4/3$。于是
+\[\int_0^1xf(x)dx=\int_0^1(x^3+\tfrac43x^2)dx=\tfrac14+\tfrac49=\tfrac{25}{36}.\]
+
+\textbf{5.} 令 $I=\int_0^a xf(x)dx$，代换 $x=a-t$ 得 $I=\int_0^a(a-t)f(a-t)dt= a\int_0^af(t)dt-I$，故结论成立。取 $a=\pi,f=\sin x$，得 $\int_0^\pi x\sin xdx=\frac\pi2\int_0^\pi\sin xdx=\pi^2/2$。
+
+\textbf{6.} $A=\int_0^af(x)dx=\int_0^af(a-t)dt=-A$，故 $A=0$。对 $f=x-a/2$，结论直接成立。再令 $I=\int_0^ax(x-a/2)dx=a^3/3-a^3/4=a^3/12$。
+
+\textbf{7.} $I(\alpha)=1/(\alpha+1)$。在任意紧子区间 $\alpha\ge -1+\varepsilon$ 上，被积函数及其参数导数均可由可积函数控制，故可交换求导与积分。于是
+\[J(\alpha)=I'(\alpha)=-\frac1{(\alpha+1)^2}.\]
+
+\textbf{8.} 在 $a>0$ 的紧子区间上可合法交换参数导数与积分，故
+\[H'(a)=\int_0^1\frac{-x^a\ln x}{1-x}dx>0,\]
+因为 $0<x<1$ 时 $\ln x<0$。当 $a=n\in\mathbb N$，$\frac{1-x^n}{1-x}=1+x+\cdots+x^{n-1}$，所以 $H(n)=\sum_{k=1}^n1/k$。导数恒正说明 $H$ 递增。\qed
+\end{document}

@@ -1,0 +1,749 @@
+% !TEX program = xelatex
+% ============================================================
+%  数学每日一题  ·  Day 21
+%  主题：5.3 定积分的换元法 + 定积分的分部积分法
+%  卷首：定积分比不定积分多出来的那一个"数"
+%  编译：xelatex MathDaily_Day21.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.05cm,right=2.05cm,top=2.4cm,bottom=2.3cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+\definecolor{shadeblue}{RGB}{236,241,248}
+\definecolor{shadegreen}{RGB}{234,244,238}
+
+\newcommand{\D}{\mathrm{d}}
+\newcommand{\dx}{\D x}
+\newcommand{\du}{\D u}
+\newcommand{\dt}{\D t}
+\newcommand{\dv}{\D v}
+\newcommand{\da}{\D a}
+
+\theoremstyle{definition}
+\newtheorem{problem}{题目}
+\newtheorem*{remark}{注}
+
+\newcommand{\difbar}[2]{%
+  \nopagebreak[4]%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \draw[deepred,line width=1.3pt] ({#1*10/200},-0.22) -- ({#1*10/200},0.22);
+    \node[above,font=\scriptsize,deepred] at ({#1*10/200},0.22) {本题 #1};
+  \end{tikzpicture}\\[3pt]
+  {\small 参照系：#2}
+  \end{center}
+}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.99\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\bluebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadeblue}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\greenbox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadegreen}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\newcount\aslines
+\newcommand{\answerspace}[1]{%
+  \par\vspace{4pt}%
+  \aslines=0
+  \loop\ifnum\aslines<#1
+    \advance\aslines by 1
+    \noindent\textcolor{gray!50}{\rule{\linewidth}{0.4pt}}\par\vspace{0.9\baselineskip}%
+  \repeat
+  \vspace{4pt}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 21}
+\fancyhead[R]{\small\color{deepblue}定积分换元 · 定积分分部 · 区间技巧}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=2pt,topsep=3pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 数学每日一题}\\[6pt]
+{\large Day 21 \quad$\mid$\quad 定积分的换元与分部：多出来的那一个"数"}\\[4pt]
+{\small 难度基准按最近同主题题校准（Day 15 C3 $=140$、Day 18 C3 $=140$、Day 20 C3 $=140$）}
+\end{center}
+
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.8pt}
+\vspace{4pt}
+
+\notebox{%
+\textbf{今日范围}\quad 5.3 定积分的换元法（第 31 讲）与定积分的分部积分法（第 32 讲）。
+昨天已经证明了 N-L，所以今天任何"先求原函数再代上下限"都合法；反过来，今天要练的是\textbf{不用原函数}也能把数拿到的那些手段。
+
+\textbf{你想问的三句话，今天一次性回答}\quad
+(i) "换元、分部与不定积分的版本完全一样，那定积分是不是不用学了？"——
+不一样。定积分多出来的东西只有一个字：\textbf{数}。因为上下限是数，换元就\textbf{不必回代}，分部就\textbf{多出一个边界项}，
+对称性就\textbf{能把区间折叠成一半}。这三件事在不定积分里一件都不存在（那里只有 $+C$）。
+(ii) "那什么时候非用定积分自己的一套不可？"——你已经点出三个搅局者（证明题、三角函数、奇偶性），
+我在第一节后面又补了第四个，也是最硬的一个：\textbf{有些定积分根本算不出原函数}（如 $\int_0^{\pi/2}\ln\sin x\,\dx$），
+可它偏偏有确定的数，而且恰好能用"区间再现"求出来。那一刻你会发现"先求原函数"这条路是真的走不通。
+(iii) "$\sec,\csc$ 那几个公式老在脑子里打转"——那是背的问题，不在今天；背诵表已经单独给你了
+（\texttt{公式表\_不定积分与凑微分} 那份，遮住右半自测）。
+
+\textbf{今天不做什么}\quad 不引入反常积分、不引入 $\Gamma$ 函数、不用级数。所有题都能用"换元 $+$ 分部 $+$ 对称 $+$ 递推"四件工具解决。
+}
+
+\vspace{2pt}
+\noindent\textbf{\large 一、定积分换元法：三个前提、三个差别}
+
+\vspace{3pt}
+\noindent\textbf{1.1\quad 公式}
+
+\vspace{2pt}
+设 $f$ 在 $[a,b]$ 上连续，$x=\varphi(t)$ 在 $[\alpha,\beta]$ 上有连续导数且\textbf{单调}，$\varphi(\alpha)=a$、$\varphi(\beta)=b$，则
+\[
+\int_{a}^{b}f(x)\,\dx=\int_{\alpha}^{\beta}f\bigl(\varphi(t)\bigr)\varphi'(t)\,\dt .
+\]
+与不定积分版本相比，只多了"$\alpha,\beta$ 是数"，但由此产生\textbf{三个差别}：
+
+\begin{enumerate}[label=(\alph*),leftmargin=1.9em]
+\item \textbf{不必回代}。不定积分换元后必须把 $t$ 换回 $x$（因为答案是关于 $x$ 的函数）；定积分只要把上下限一起换掉，
+      算完 $\int_\alpha^\beta(\cdots)\dt$ 就直接是数。这是最大的省力点，也是昨天那个"完全一样"的看法的真正来源。
+\item \textbf{上下限必须跟着换，且方向要对}。$\varphi(\alpha)=a$、$\varphi(\beta)=b$；若 $\varphi$ 递减，
+      则端点对应关系反过来，此时要么改用 $\int_a^b=-\int_b^a$，要么直接把 $\alpha,\beta$ 写成降序。\emph{只换被积函数不换上下限}，
+      是这一节最常见的错，且错得很隐蔽——因为式子看起来是对的。
+\item \textbf{可以反着用}。$x=\varphi(t)$ 与 $t=\varphi^{-1}(x)$ 都是合法换元，选哪个只看"哪个算得动"。
+      例如 $\int_0^4\frac{\dx}{1+\sqrt x}$：正向设 $t=\sqrt x$ 最省；而 $\int_0^1\frac{\dx}{(1+x^2)^{3/2}}$ 则反过来设 $x=\tan t$ 最省。
+\end{enumerate}
+
+\vspace{2pt}
+\noindent\textbf{1.2\quad 四种反复出现的换元（与不定积分那张表一一对应）}
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}p{2.6cm}p{6.2cm}p{6.6cm}@{}}
+\toprule
+类型 & 适用于 & 关键点\\
+\midrule
+幂代换 & 含 $\sqrt[n]{ax+b}$ 或 $\sqrt{a^{2}-x^{2}}$ 的整数次幂 & 把根式整体设成 $t$；$x$ 用 $t$ 解出来，$\dx$ 一并算\\
+三角代换 & $\sqrt{a^{2}-x^{2}}$、$\sqrt{a^{2}+x^{2}}$、$\sqrt{x^{2}-a^{2}}$ & $x=a\sin t$、$a\tan t$、$a\sec t$；\textbf{$t$ 的范围要让根式取正}\\
+倒代换 & 分母次数高于分子，如 $\dfrac{\sqrt{a^{2}-x^{2}}}{x^{4}}\dx$ & $x=\dfrac1t$；$x\to0^{+}$ 对应 $t\to+\infty$
+\\
+对称换元 & 区间关于中点对称，或出现 $f(a-x)$ & $x=a+b-u$（"区间再现"，第 3 节专讲）\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\vspace{2pt}
+\noindent\textbf{1.3\quad 一个隐蔽的坑：换元把区间"折"起来时必须拆}
+
+\vspace{2pt}
+若 $\varphi$ 不单调（例如 $x=\dfrac1t$ 在 $[-1,1]$ 上于 $t=0$ 断裂），公式\emph{不能}整段使用，必须先按 $\varphi$ 的单调段把区间拆开。
+同理，遇到 $\sqrt{1-\cos x}$ 这类"开方后带绝对值"的式子，也要先写出 $|\sin|$ 再拆区间——这正是 C 组要考的那类陷阱。
+
+\vspace{4pt}
+\noindent\textbf{\large 二、定积分分部积分法：多出来的边界项}
+
+\vspace{3pt}
+\noindent\textbf{2.1\quad 公式}
+
+\vspace{2pt}
+\[
+\int_{a}^{b}u(x)\,\dv(x)=u(x)v(x)\Big|_{a}^{b}-\int_{a}^{b}v(x)\,\du(x).
+\]
+与不定积分相比，多出来的就是 $u v\big|_a^b$ 这一项。它不是"记号更复杂"，而是\textbf{一个可以立刻算掉的数}：
+有时它恰好是 $0$（如 $\int_0^{\pi/2}x\sin x\,\dx$ 里 $[-x\cos x]_0^{\pi/2}=0$），有时它贡献了整个答案的一半（如 $\int_0^{\pi}e^{x}\cos x\,\dx$）。
+
+\vspace{2pt}
+\noindent\textbf{2.2\quad 三种"非它不可"的情形}
+
+\vspace{2pt}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item \textbf{循环型}：$\int e^{ax}\sin bx\,\dx$、$\int e^{ax}\cos bx\,\dx$。两次分部后回到自身，移项即得——这一步在定积分里更省，
+      因为第二次分部的边界项可以直接代进去，不必再留一个"待定函数"。
+\item \textbf{递推型}：$\int_0^{\pi/2}\sin^{n}x\,\dx$、$\int_0^1x^{n}e^{x}\,\dx$。分部一次就把 $n$ 降一阶，反复几次落到已知。
+      \textbf{注意：递推的边界项常常为 $0$，这正是点火公式能写成纯乘积的原因。}
+\item \textbf{边界项为零型}：$\int_0^{\pi/2}x\sin x\,\dx$、$\int_0^1 x\arctan x\,\dx$。选 $u$ 使得 $v$ 在端点上容易算，
+      边界项就自动蒸发。
+\end{enumerate}
+
+\vspace{2pt}
+\noindent\textbf{2.3\quad 顺手把昨天那张表里的"点火公式"证掉}
+
+\vspace{2pt}
+设 $I_{n}=\displaystyle\int_{0}^{\pi/2}\sin^{n}x\,\dx$（$n\ge2$）。取 $u=\sin^{n-1}x$、$\dv=\sin x\,\dx$，则 $\du=(n-1)\sin^{n-2}x\cos x\,\dx$、$v=-\cos x$，
+\[
+I_{n}=\Bigl[-\sin^{n-1}x\cos x\Bigr]_{0}^{\pi/2}+(n-1)\int_{0}^{\pi/2}\sin^{n-2}x\cos^{2}x\,\dx
+=0+(n-1)\int_{0}^{\pi/2}\sin^{n-2}x\,(1-\sin^{2}x)\,\dx ,
+\]
+即 $I_{n}=(n-1)I_{n-2}-(n-1)I_{n}$，移项得
+\[
+\boxed{\ I_{n}=\frac{n-1}{n}I_{n-2}\ }\qquad(n\ge2).
+\]
+边界项 $\bigl[-\sin^{n-1}x\cos x\bigr]_0^{\pi/2}=0$ 是因为两端 $\cos x=0$ 或 $\sin x=0$——\textbf{这就是"点火公式"为什么要从 $0$ 积到 $\frac\pi2$}。
+反复用它并配合 $I_{0}=\frac\pi2$、$I_{1}=1$，就得到背诵表里的偶、奇两式。
+
+\vspace{4pt}
+\noindent\textbf{\large 三、三个搅局者，外加一个你没提的}
+
+\vspace{3pt}
+你说得对：如果一切都靠"换成不定积分再 N-L"，那定积分确实没什么可学的。真实情况是四条路被堵住了。
+
+\vspace{2pt}
+\noindent\textbf{3.1\quad 证明题：函数是抽象的，只能"整体处理"}
+
+\vspace{2pt}
+题面只给"$f$ 连续"或"$f$ 在 $[0,1]$ 上连续"，你连 $f(x)$ 长什么样都不知道，当然写不出原函数。
+这时能用的只有两类动作：\textbf{换元}（把区间搬来搬去）与\textbf{中值定理}（把积分换成一个函数值）。
+例如 $\int_0^{a}f(x)\,\dx=\int_0^{a}f(a-x)\,\dx$ 对\emph{任何}连续 $f$ 都成立，它不依赖原函数——这类恒等式只有定积分才有。
+
+\vspace{2pt}
+\noindent\textbf{3.2\quad 三角函数：区间本身就是资源}
+
+\vspace{2pt}
+三角函数的周期性、对称性使很多积分"不用算就出来"：
+\[
+\int_{0}^{\pi/2}f(\sin x,\cos x)\,\dx=\int_{0}^{\pi/2}f(\cos x,\sin x)\,\dx,\qquad
+\int_{0}^{\pi}x f(\sin x)\,\dx=\frac{\pi}{2}\int_{0}^{\pi}f(\sin x)\,\dx .
+\]
+第一条把 $\frac{1}{1+\tan^{2018}x}$ 变成 $\frac{1}{1+\cot^{2018}x}$，两者相加等于 $1$，于是答案立刻是 $\frac{\pi}{4}$——
+\textbf{2018 这个指数完全没有参与计算}。这就是定积分独有的省力方式。
+
+\vspace{2pt}
+\noindent\textbf{3.3\quad 奇偶与周期：把区间折叠}
+
+\vspace{2pt}
+\[
+\int_{-a}^{a}f=\int_{0}^{a}\bigl[f(x)+f(-x)\bigr]\dx,
+\qquad
+\begin{cases}
+f\text{ 偶}:\ \displaystyle\int_{-a}^{a}f=2\int_{0}^{a}f,\\[2pt]
+f\text{ 奇}:\ \displaystyle\int_{-a}^{a}f=0,
+\end{cases}
+\qquad
+\int_{a}^{a+T}f=\int_{0}^{T}f .
+\]
+（最后一条要求 $f$ 以 $T$ 为周期。）
+一条"折半"、一条"平移"，两句话能把大量看似复杂的区间化掉。
+
+\vspace{2pt}
+\noindent\textbf{3.4\quad 第四条（最硬的一条）：有些原函数根本写不出来}
+
+\vspace{2pt}
+$\displaystyle\int e^{-x^{2}}\dx$、$\displaystyle\int\frac{\sin x}{x}\dx$、$\displaystyle\int\frac{\dx}{\ln x}$ 的原函数都不是初等函数——按"先求原函数"的逻辑，
+这些积分\emph{一个都算不了}。但
+\[
+\int_{0}^{\pi/2}\ln\sin x\,\dx=-\frac{\pi}{2}\ln 2
+\]
+是确定的数，而且只用"区间再现"就能算出来（C3 的最后一问）。这是"定积分不是不定积分的附属品"最硬的证据：
+\textbf{定积分有自己的技巧，那些技巧不经过原函数。}
+
+\bluebox{%
+\textbf{一句话总结}\quad 不定积分问"谁的原函数"，定积分问"这块面积是多少"。问题不同，工具就不同：
+前者靠凑微分与分部，后者靠\textbf{换上下限、拆区间、折叠对称性、递推}。
+N-L 只是把两者连起来的一座桥，不是唯一的桥。
+}
+
+\vspace{4pt}
+\noindent\textbf{\large 四、题目}
+
+\vspace{3pt}
+\noindent\textbf{A 组 · 把换元走顺}
+
+\vspace{2pt}
+\noindent\textbf{题目 1}\quad（A1 · 定积分换元八道 · 难度 115）\quad 计算下列定积分（每题都要写清"新上下限怎么来"）。
+
+\[
+(1)\ \int_{0}^{4}\frac{\dx}{1+\sqrt x} \qquad\qquad
+(2)\ \int_{0}^{1}x\sqrt{1-x^{2}}\,\dx
+\]
+\[
+(3)\ \int_{0}^{\ln 2}\frac{\dx}{1+e^{x}} \qquad\qquad
+(4)\ \int_{1}^{e}\frac{\dx}{x\sqrt{1+\ln x}}
+\]
+\[
+(5)\ \int_{0}^{\pi/2}\sin^{3}x\cos^{2}x\,\dx \qquad\qquad
+(6)\ \int_{0}^{\sqrt3}\frac{x\,\dx}{\sqrt{1+x^{2}}}
+\]
+\[
+(7)\ \int_{0}^{1}\frac{\dx}{(1+x^{2})^{3/2}} \qquad\qquad
+(8)\ \int_{0}^{\pi/4}\tan^{2}x\,\dx
+\]
+
+\difbar{115}{八道覆盖四种换元：(1)(4) 幂代换／对数换元，(2)(6) 凑微分型，(5)(8) 三角恒等式，(3)(7) 结构换元（一个用 $e^{x}$，一个用 $x=\tan t$）。每题都先把新上下限写在旁边，再动笔——这是本节唯一需要的"纪律"。}
+
+\answerspace{16}
+
+\vspace{4pt}
+\noindent\textbf{题目 2}\quad（A2 · 换元的合法性与陷阱 · 难度 118）
+
+\vspace{2pt}
+(1) 有人这样算：对 $\displaystyle\int_{-1}^{1}\frac{\dx}{1+x^{2}}$ 令 $x=\frac1t$，得 $\displaystyle\int_{-1}^{1}\frac{-\dt/t^{2}}{1+1/t^{2}}=\int_{-1}^{1}\frac{-\dt}{1+t^{2}}$，
+于是推出 "$\int_{-1}^{1}\frac{\dx}{1+x^{2}}=0$"。指出错误在哪里，并给出正确的做法（结论应当是多少？）。
+
+\vspace{2pt}
+(2) 用 $x=a\sin t$ 计算 $\displaystyle\int_{0}^{a}\sqrt{a^{2}-x^{2}}\,\dx$（$a>0$），再用几何意义核对。
+
+\vspace{2pt}
+(3) 计算 $\displaystyle\int_{0}^{2\pi}\sqrt{1-\cos x}\,\dx$，说明"开方必须带绝对值"这件事在这里损失了多少。
+
+\difbar{118}{(1) 的陷阱是"$x=1/t$ 在 $[-1,1]$ 上不单调"，先看 $t=0$ 处发生了什么。(3) 先写 $\sqrt{1-\cos x}=\sqrt2\,|\sin\frac x2|$，再拆 $[0,2\pi]$——如果不带绝对值，答案会少一半。这一题的三个小问，正是换元法翻车的三种典型方式。}
+
+\answerspace{16}
+
+\vspace{4pt}
+\noindent\textbf{B 组 · 分部积分与递推}
+
+\vspace{2pt}
+\noindent\textbf{题目 3}\quad（B1 · 定积分分部六道 · 难度 122）\quad 计算下列定积分（写出 $u$、$\dv$ 的选法与边界项）。
+
+\[
+(1)\ \int_{0}^{1}xe^{-x}\,\dx \qquad\qquad
+(2)\ \int_{0}^{\pi/2}x\cos x\,\dx
+\]
+\[
+(3)\ \int_{0}^{1}\arctan x\,\dx \qquad\qquad
+(4)\ \int_{0}^{\pi}e^{x}\cos x\,\dx
+\]
+\[
+(5)\ \int_{1}^{e}\ln x\,\dx \qquad\qquad
+(6)\ \int_{0}^{\pi/2}e^{x}\sin x\,\dx
+\]
+
+\difbar{122}{六道分别对应"边界项为零"（1)(2)(5)）、"边界项要留着算"（3)）、"循环型"（4)(6)）三种情形。(4)(6) 一定要做两次分部并\textbf{把边界项一起代入}，否则会像不定积分那样留下一串待定符号。}
+
+\answerspace{15}
+
+\vspace{4pt}
+\noindent\textbf{题目 4}\quad（B2 · 递推与边界项 · 难度 126）
+
+\vspace{2pt}
+(1) 设 $I_{n}=\displaystyle\int_{0}^{\pi/2}\sin^{n}x\,\dx$（$n\ge2$）。用分部积分证明 $I_{n}=\dfrac{n-1}{n}I_{n-2}$，并\textbf{说清边界项为什么恰好是 $0$}。
+
+\vspace{2pt}
+(2) 由 (1) 导出 $I_{2n}$ 与 $I_{2n+1}$ 的闭式（即背诵表里的点火公式），并算出 $I_{4}$、$I_{5}$。
+
+\vspace{2pt}
+(3) 设 $J_{n}=\displaystyle\int_{0}^{1}x^{n}e^{x}\,\dx$。证明 $J_{n}=e-nJ_{n-1}$，并求 $J_{3}$。
+
+\difbar{126}{(1) 的关键不是分部本身，而是"$[-\sin^{n-1}x\cos x]_0^{\pi/2}$ 在两端各由谁变成 $0$"。(3) 与 (1) 是同一个套路：每分部一次降一阶，只是这里的边界项不消失，反而是 $e$ 那个数——注意 $J_{0}=e-1$，$J_{1}=1$。}
+
+\answerspace{16}
+
+\vspace{4pt}
+\noindent\textbf{C 组 · 区间技巧}
+
+\vspace{2pt}
+\noindent\textbf{题目 5}\quad（C1 · 区间再现 · 难度 132）
+
+\vspace{2pt}
+(1) 设 $f$ 在 $[0,a]$ 上连续。证明 $\displaystyle\int_{0}^{a}f(x)\,\dx=\int_{0}^{a}f(a-x)\,\dx$。
+
+\vspace{2pt}
+(2) 用 (1) 求 $\displaystyle\int_{0}^{\pi/2}\frac{\sin x}{\sin x+\cos x}\,\dx$。
+
+\vspace{2pt}
+(3) 证明 $\displaystyle\int_{0}^{\pi}x f(\sin x)\,\dx=\frac{\pi}{2}\int_{0}^{\pi}f(\sin x)\,\dx$（$f$ 连续），并用它求 $\displaystyle\int_{0}^{\pi}\frac{x\sin x}{1+\cos^{2}x}\,\dx$。
+
+\vspace{2pt}
+(4) 求 $\displaystyle\int_{0}^{1}\frac{\ln(1+x)}{1+x^{2}}\,\dx$（提示：先 $x=\tan t$，再用 (1)）。
+
+\difbar{132}{(1) 就是一句话：换元 $x=a-u$。它是本节所有"对称化简"的总开关。(2) 的做法是把自己记成 $I$，再用 (1) 得到 $I$ 的"另一半"，
+两式相加得 $2I=\int_0^{\pi/2}1\,\dx$。(4) 是这条技巧最漂亮的用法：$x=\tan t$ 之后区间变成 $[0,\frac\pi4]$，再现一次即可把 $\ln(1+\tan t)$ 与 $\ln\frac{2}{1+\tan t}$ 配对。}
+
+\answerspace{18}
+
+\vspace{4pt}
+\noindent\textbf{题目 6}\quad（C2 · 奇偶、周期与折叠 · 难度 136）
+
+\vspace{2pt}
+(1) 设 $f$ 在 $[-a,a]$ 上连续。证明 $\displaystyle\int_{-a}^{a}f(x)\,\dx=\int_{0}^{a}\bigl[f(x)+f(-x)\bigr]\dx$，并由此得出奇、偶函数的结论。
+
+\vspace{2pt}
+(2) 计算 $\displaystyle\int_{-2}^{2}\Bigl(x^{3}\cos\frac x2+\frac12\Bigr)\sqrt{4-x^{2}}\,\dx$。
+
+\vspace{2pt}
+(3) 设 $f$ 以 $T$ 为周期且连续。证明 $\displaystyle\int_{a}^{a+T}f(x)\,\dx=\int_{0}^{T}f(x)\,\dx$，并求 $\displaystyle\int_{0}^{n\pi}|\sin x|\,\dx$（$n$ 为正整数）。
+
+\vspace{2pt}
+(4) 计算 $\displaystyle\int_{-\pi}^{\pi}\sin^{3}x\,\dx$ 与 $\displaystyle\int_{0}^{2018\pi}\sin^{2}x\,\dx$。
+
+\difbar{136}{(1) 把 $[-a,0]$ 这段换元 $x=-t$ 搬过去，两段合并即可——这一步是"折叠"的全部内容。(2) 别看式子吓人：奇函数部分直接为 $0$，剩下的 $\frac12\sqrt{4-x^{2}}$ 是半圆面积。(3) 周期函数"整段平移不影响"，$|\sin|$ 的周期是 $\pi$ 而不是 $2\pi$——这是最容易算错的地方。(4) 用 $\sin^{2}x=\frac{1-\cos2x}{2}$ 与周期性。}
+
+\answerspace{16}
+
+\vspace{4pt}
+\noindent\textbf{题目 7}\quad（C3 · 综合：换元、分部与"算不出原函数"的积分 · 难度 140）
+
+\vspace{2pt}
+(1) 设 $f$ 在 $[0,a]$ 上连续且满足 $f(a-x)=f(x)$。证明 $\displaystyle\int_{0}^{a}x f(x)\,\dx=\frac{a}{2}\int_{0}^{a}f(x)\,\dx$。
+
+\vspace{2pt}
+(2) 用 (1) 求 $\displaystyle\int_{0}^{\pi}x\sin^{4}x\,\dx$。
+
+\vspace{2pt}
+(3) 求 $\displaystyle\int_{0}^{\pi/2}\frac{\dx}{1+\tan^{2018}x}$。
+
+\vspace{2pt}
+(4) 设 $I=\displaystyle\int_{0}^{\pi/2}\ln\sin x\,\dx$。证明 $I=-\frac{\pi}{2}\ln 2$，并说明这道题为什么"不能靠 N-L 做"。
+{\small（提示：对 $I$ 用区间再现得 $I=\int_0^{\pi/2}\ln\cos x\,\dx$，两式相加；再用 $\sin2x=2\sin x\cos x$ 与 $\sin$ 在 $[0,\pi]$ 上的对称性。）}
+
+\difbar{140}{这一题把三样东西串起来：(1) 是"区间再现"的推论（$x\to a-x$ 后再把两式相加），(2) 是它配合 (1) 的现成用法，
+(3) 是正余弦互换，(4) 是本节唯一一个"根本没有初等原函数"却算得出数的积分——它把"定积分凭什么独立"这件事讲完了。
+做完 (4)，你会明白为什么这一节不能只当成不定积分的复制品。}
+
+\answerspace{18}
+
+\vspace{4pt}
+\noindent\textbf{\large 五、提示}
+
+\vspace{2pt}
+\noindent\textbf{A1}\quad (1) $t=\sqrt x$，$\dx=2t\,\dt$，区间 $0\to4$ 即 $t:0\to2$。(2) 直接凑 $-\frac12\D(1-x^{2})$。(3) 拆 $\frac{1}{1+e^{x}}=1-\frac{e^{x}}{1+e^{x}}$，或令 $t=e^{x}$。(4) $t=1+\ln x$。(5) $\sin^{3}\cos^{2}=\sin x(1-\cos^{2}x)\cos^{2}x$，令 $u=\cos x$。(6) 凑 $\frac12\D(1+x^{2})$，注意 $\sqrt{1+3}=2$。(7) $x=\tan t$，区间 $0\to\frac\pi4$，此时 $(1+\tan^{2}t)^{3/2}=\sec^{3}t$。(8) $\tan^{2}=\sec^{2}-1$。
+
+\vspace{2pt}
+\noindent\textbf{A2}\quad (1) $x=\frac1t$ 在 $t=0$（即 $x=0$）处无定义且不单调，所以不能对 $[-1,1]$ 整段用这个换元；正确做法是拆成 $[-1,0]$ 与 $[0,1]$ 两段（或直接用 $\arctan$）。(2) $t:0\to\frac\pi2$，$\dx=a\cos t\,\dt$，$\sqrt{a^{2}-x^{2}}=a\cos t$，积出 $\frac{\pi a^{2}}{4}$，恰是四分之一圆。(3) 先化 $|\sin\frac x2|$，把 $[0,2\pi]$ 拆成两个 $\pi$。
+
+\vspace{2pt}
+\noindent\textbf{B1}\quad (1)(2)(5) 边界项为 $0$；(3) 取 $u=\arctan x$、$\dv=\dx$，边界项 $\frac\pi4$ 要留；(4)(6) 两次分部回自身，移项，\textbf{边界项在第一次分部时代入}。
+
+\vspace{2pt}
+\noindent\textbf{B2}\quad (1) $u=\sin^{n-1}x$、$\dv=\sin x\,\dx$；边界项在 $x=0$ 由 $\sin x=0$、在 $x=\frac\pi2$ 由 $\cos x=0$ 归零。(2) 反复递推看奇偶，$I_{0}=\frac\pi2$、$I_{1}=1$。(3) 分部一次即得递推；$J_{0}=e-1$，$J_{1}=1$。
+
+\vspace{2pt}
+\noindent\textbf{C1}\quad (1) $x=a-u$。(2) 记 $I$，再用 (1) 得 $I=\int_0^{\pi/2}\frac{\cos x}{\sin x+\cos x}\dx$，两式相加。(3) 在 $[0,\pi]$ 上用 $x=\pi-u$；$f(\sin(\pi-u))=f(\sin u)$。(4) $x=\tan t$ 后 $1+\tan^{2}t=\sec^{2}t$，$\dx=\sec^{2}t\,\dt$，被积函数化为 $\ln(1+\tan t)$；再用 (1) 把区间 $[0,\frac\pi4]$ 翻过来，两式相加。
+
+\vspace{2pt}
+\noindent\textbf{C2}\quad (1) $\int_{-a}^{0}$ 用 $x=-t$ 搬到 $[0,a]$。(2) 拆成奇函数部分（$=0$）与 $\frac12\sqrt{4-x^{2}}$（半圆）。(3) 令 $F(x)=\int_0^{x}f$，$F$ 以 $T$ 为周期；$|\sin x|$ 的周期是 $\pi$。(4) 奇函数与周期性。
+
+\vspace{2pt}
+\noindent\textbf{C3}\quad (1) 记 $J$，用 $x=a-u$ 得 $J=\int_0^a(a-u)f(u)\du=a\int_0^af-J$，移项。(2) 验证 $\sin^{4}(\pi-x)=\sin^{4}x$ 后直接用 (1)。(3) 与 $\frac{1}{1+\cot^{2018}x}$ 相加。(4) 两式相加后把 $\ln(\sin x\cos x)$ 拆开，对 $\int_0^{\pi/2}\ln\sin2x\,\dx$ 令 $u=2x$，再用 $\sin$ 关于 $x=\frac\pi2$ 的对称性。
+
+\vspace{4pt}
+\noindent\textbf{\large 六、完整解答}
+
+\vspace{3pt}
+\noindent\textbf{A1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 令 $t=\sqrt x$，则 $x=t^{2}$、$\dx=2t\,\dt$，且 $x:0\to4$ 对应 $t:0\to2$：
+\[
+\int_{0}^{4}\frac{\dx}{1+\sqrt x}=\int_{0}^{2}\frac{2t\,\dt}{1+t}=2\int_{0}^{2}\Bigl(1-\frac{1}{1+t}\Bigr)\dt
+=2\bigl[t-\ln(1+t)\bigr]_{0}^{2}=4-2\ln 3 .
+\]
+（$t=1$ 时 $x=1$、$t=2$ 时 $x=4$——上下限一起换，最后不必回代。）
+
+\item $\displaystyle\int_{0}^{1}x\sqrt{1-x^{2}}\,\dx=-\frac12\int_{0}^{1}(1-x^{2})^{1/2}\,\D(1-x^{2})
+=-\frac12\cdot\frac23(1-x^{2})^{3/2}\Big|_{0}^{1}=\frac13 .$
+
+\item 拆项：$\dfrac{1}{1+e^{x}}=1-\dfrac{e^{x}}{1+e^{x}}$，故
+\[
+\int_{0}^{\ln2}\frac{\dx}{1+e^{x}}=\Bigl[x-\ln(1+e^{x})\Bigr]_{0}^{\ln2}
+=\ln2-\ln3+\ln2=\ln\frac43 .
+\]
+{\small（与背诵表里 $\int_0^{\ln2}\frac{\dx}{1+e^{x}}=\ln\frac43$ 的核对一致。）}
+
+\item 令 $t=1+\ln x$，$\dt=\dfrac{\dx}{x}$，$x:1\to e$ 对应 $t:1\to2$：
+\[
+\int_{1}^{e}\frac{\dx}{x\sqrt{1+\ln x}}=\int_{1}^{2}t^{-1/2}\,\dt=2\bigl[\sqrt t\bigr]_{1}^{2}=2(\sqrt2-1).
+\]
+
+\item 令 $u=\cos x$，$\du=-\sin x\,\dx$，$x:0\to\frac\pi2$ 对应 $u:1\to0$，且 $\sin^{3}x=(1-\cos^{2}x)\sin x$：
+\[
+\int_{0}^{\pi/2}\sin^{3}x\cos^{2}x\,\dx=\int_{1}^{0}(1-u^{2})u^{2}(-\du)=\int_{0}^{1}(u^{2}-u^{4})\du=\frac13-\frac15=\frac{2}{15}.
+\]
+{\small 用背诵表的点火公式核对：$\int_0^{\pi/2}\sin^{3}x\cos^{2}x\,\dx=\frac{(2)!!(1)!!}{(5)!!}=\frac{2}{15}$，一致。}
+
+\item $\displaystyle\int_{0}^{\sqrt3}\frac{x\,\dx}{\sqrt{1+x^{2}}}=\Bigl[\sqrt{1+x^{2}}\Bigr]_{0}^{\sqrt3}=2-1=1 .$
+
+\item 令 $x=\tan t$，$\dx=\sec^{2}t\,\dt$，$x:0\to1$ 对应 $t:0\to\frac\pi4$，且 $(1+x^{2})^{3/2}=\sec^{3}t$：
+\[
+\int_{0}^{1}\frac{\dx}{(1+x^{2})^{3/2}}=\int_{0}^{\pi/4}\frac{\sec^{2}t}{\sec^{3}t}\,\dt=\int_{0}^{\pi/4}\cos t\,\dt=\frac{\sqrt2}{2}.
+\]
+
+\item $\tan^{2}x=\sec^{2}x-1$，故 $\displaystyle\int_{0}^{\pi/4}\tan^{2}x\,\dx=\Bigl[\tan x-x\Bigr]_{0}^{\pi/4}=1-\frac\pi4 .$
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{A2.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 错误在\textbf{换元不单调}：$x=\dfrac1t$ 在 $t=0$（即 $x=0$）处没有定义，把 $x\in[-1,1]$ 整段映射过去，区间被"撕成两半"
+（$x\in(0,1]$ 对应 $t\in[1,+\infty)$，$x\in[-1,0)$ 对应 $t\in(-\infty,-1]$），而写法上却仍用 $\int_{-1}^{1}$，相当于把两个不连通的区间强行接了起来，
+符号与端点全部错位，所以得出"积分为 $0$"这种荒谬结论（被积函数恒正，积分不可能是 $0$）。
+
+正确做法：这题本来就不需要换元，$\displaystyle\int_{-1}^{1}\frac{\dx}{1+x^{2}}=\arctan x\Big|_{-1}^{1}=\frac\pi4-\Bigl(-\frac\pi4\Bigr)=\frac\pi2$。
+若一定要用 $x=\frac1t$，必须分两段：$\int_{-1}^{0}+\int_{0}^{1}$，两段都算完再相加，结果同样是 $\frac\pi2$。
+
+\item 令 $x=a\sin t$（$t:0\to\frac\pi2$），$\dx=a\cos t\,\dt$，$\sqrt{a^{2}-x^{2}}=a\cos t$（此区间上 $\cos t\ge0$，开方不用加绝对值）：
+\[
+\int_{0}^{a}\sqrt{a^{2}-x^{2}}\,\dx=\int_{0}^{\pi/2}a^{2}\cos^{2}t\,\dt=a^{2}\cdot\frac{\pi}{4}=\frac{\pi a^{2}}{4}.
+\]
+几何核对：这是半径 $a$ 的四分之一圆，面积 $\frac14\pi a^{2}$，一致。
+
+\item 先化简：$\sqrt{1-\cos x}=\sqrt{2\sin^{2}\frac x2}=\sqrt2\,\Bigl|\sin\frac x2\Bigr|$。
+{\bfseries 绝对值不能丢}：若写成 $\sqrt2\sin\frac x2$，在 $[0,2\pi]$ 上后半段是负的，结果会少掉正好一半。
+按 $|\sin\frac x2|$ 的符号拆成 $[0,\pi]$ 与 $[\pi,2\pi]$：
+\[
+\int_{0}^{2\pi}\sqrt{1-\cos x}\,\dx=\sqrt2\int_{0}^{\pi}\sin\frac x2\,\dx-\sqrt2\int_{\pi}^{2\pi}\sin\frac x2\,\dx
+=2\sqrt2+2\sqrt2=4\sqrt2 .
+\]
+{\small 验算：$\int_0^{2\pi}\sqrt2|\sin\frac x2|\dx=\sqrt2\cdot2\int_0^{\pi}\sin\frac x2\dx=2\sqrt2\cdot\Bigl[-2\cos\frac x2\Bigr]_0^{\pi}=2\sqrt2\cdot2=4\sqrt2$，一致。}
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{B1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 取 $u=x$、$\dv=e^{-x}\dx$，则 $\du=\dx$、$v=-e^{-x}$：
+\[
+\int_{0}^{1}xe^{-x}\,\dx=\Bigl[-xe^{-x}\Bigr]_{0}^{1}+\int_{0}^{1}e^{-x}\,\dx=-\frac1e+\Bigl[-e^{-x}\Bigr]_{0}^{1}=-\frac1e+1-\frac1e=1-\frac2e .
+\]
+
+\item 取 $u=x$、$\dv=\cos x\,\dx$，$\du=\dx$、$v=\sin x$：
+\[
+\int_{0}^{\pi/2}x\cos x\,\dx=\Bigl[x\sin x\Bigr]_{0}^{\pi/2}-\int_{0}^{\pi/2}\sin x\,\dx=\frac\pi2+\Bigl[\cos x\Bigr]_{0}^{\pi/2}=\frac\pi2-1 .
+\]
+
+\item 取 $u=\arctan x$、$\dv=\dx$，$\du=\dfrac{\dx}{1+x^{2}}$、$v=x$：
+\[
+\int_{0}^{1}\arctan x\,\dx=\Bigl[x\arctan x\Bigr]_{0}^{1}-\int_{0}^{1}\frac{x\,\dx}{1+x^{2}}
+=\frac\pi4-\frac12\ln 2 .
+\]
+（边界项 $\frac\pi4$ 不是 $0$，必须保留；后一个积分凑 $\frac12\D(1+x^{2})$。）
+
+\item 记 $I=\displaystyle\int_{0}^{\pi}e^{x}\cos x\,\dx$。第一次：$u=\cos x$、$\dv=e^{x}\dx$，$\du=-\sin x\,\dx$、$v=e^{x}$，
+\[
+I=\Bigl[e^{x}\cos x\Bigr]_{0}^{\pi}+\int_{0}^{\pi}e^{x}\sin x\,\dx=-e^{\pi}-1+J ,
+\]
+其中 $J=\int_{0}^{\pi}e^{x}\sin x\,\dx$。对 $J$ 再分部：$u=\sin x$、$\dv=e^{x}\dx$，
+\[
+J=\Bigl[e^{x}\sin x\Bigr]_{0}^{\pi}-\int_{0}^{\pi}e^{x}\cos x\,\dx=0-I .
+\]
+代回：$I=-e^{\pi}-1-I$，故 $I=-\dfrac{e^{\pi}+1}{2}$。
+
+\item $\displaystyle\int_{1}^{e}\ln x\,\dx=\Bigl[x\ln x\Bigr]_{1}^{e}-\int_{1}^{e}x\cdot\frac{\dx}{x}=e-(e-1)=1 .$
+
+\item 记 $K=\displaystyle\int_{0}^{\pi/2}e^{x}\sin x\,\dx$。第一次：$u=\sin x$、$\dv=e^{x}\dx$，
+\[
+K=\Bigl[e^{x}\sin x\Bigr]_{0}^{\pi/2}-\int_{0}^{\pi/2}e^{x}\cos x\,\dx=e^{\pi/2}-L ,
+\]
+第二次：$u=\cos x$、$\dv=e^{x}\dx$，$L=\Bigl[e^{x}\cos x\Bigr]_{0}^{\pi/2}+\int_{0}^{\pi/2}e^{x}\sin x\,\dx=0-1+K=K-1$。
+代回：$K=e^{\pi/2}-(K-1)$，故 $K=\dfrac{e^{\pi/2}+1}{2}$。
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{B2.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 取 $u=\sin^{n-1}x$、$\dv=\sin x\,\dx$，则 $\du=(n-1)\sin^{n-2}x\cos x\,\dx$、$v=-\cos x$，于是
+\[
+I_{n}=\Bigl[-\sin^{n-1}x\cos x\Bigr]_{0}^{\pi/2}+(n-1)\int_{0}^{\pi/2}\sin^{n-2}x\cos^{2}x\,\dx .
+\]
+\textbf{边界项为 $0$ 的原因}：在 $x=0$ 处 $\sin^{n-1}0=0$；在 $x=\frac\pi2$ 处 $\cos\frac\pi2=0$。两端各由不同的因子归零，
+所以整个方括号在两端都等于 $0$。再用 $\cos^{2}x=1-\sin^{2}x$：
+\[
+I_{n}=(n-1)\bigl(I_{n-2}-I_{n}\bigr)\ \Longrightarrow\ nI_{n}=(n-1)I_{n-2}\ \Longrightarrow\ I_{n}=\frac{n-1}{n}I_{n-2}.
+\]
+
+\item 反复递推并把奇偶分开（$I_{0}=\frac\pi2$、$I_{1}=1$）：
+\[
+I_{2n}=\frac{(2n-1)!!}{(2n)!!}\cdot\frac{\pi}{2},\qquad I_{2n+1}=\frac{(2n)!!}{(2n+1)!!}.
+\]
+所以 $I_{4}=\dfrac{3!!}{4!!}\cdot\dfrac\pi2=\dfrac{3}{8}\cdot\dfrac\pi2=\dfrac{3\pi}{16}$，$I_{5}=\dfrac{4!!}{5!!}=\dfrac{8}{15}$。
+{\small 与背诵表一致（$I_4,I_5$ 的数和我核过：$\frac{3\pi}{16}\approx0.589$、$\frac{8}{15}\approx0.533$）。}
+
+\item 取 $u=x^{n}$、$\dv=e^{x}\dx$，则 $\du=nx^{n-1}\dx$、$v=e^{x}$：
+\[
+J_{n}=\Bigl[x^{n}e^{x}\Bigr]_{0}^{1}-n\int_{0}^{1}x^{n-1}e^{x}\,\dx=e-nJ_{n-1}.
+\]
+由 $J_{0}=e-1$ 得 $J_{1}=e-1\cdot(e-1)=1$，$J_{2}=e-2$，$J_{3}=e-3(e-2)=6-2e$。
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{C1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 令 $x=a-u$，则 $\dx=-\du$，$x:0\to a$ 对应 $u:a\to0$：
+\[
+\int_{0}^{a}f(a-x)\,\dx=\int_{a}^{0}f(u)\,(-\du)=\int_{0}^{a}f(u)\,\du=\int_{0}^{a}f(x)\,\dx .\qquad\square
+\]
+
+\item 记 $I=\displaystyle\int_{0}^{\pi/2}\frac{\sin x}{\sin x+\cos x}\,\dx$。对 $f(x)=\frac{\sin x}{\sin x+\cos x}$、$a=\frac\pi2$ 用 (1)：
+\[
+I=\int_{0}^{\pi/2}\frac{\sin(\frac\pi2-u)}{\sin(\frac\pi2-u)+\cos(\frac\pi2-u)}\,\du=\int_{0}^{\pi/2}\frac{\cos u}{\cos u+\sin u}\,\du
+=\int_{0}^{\pi/2}\frac{\cos x}{\sin x+\cos x}\,\dx .
+\]
+两式相加：$2I=\displaystyle\int_{0}^{\pi/2}\frac{\sin x+\cos x}{\sin x+\cos x}\,\dx=\frac\pi2$，故 $I=\dfrac\pi4$。
+
+\item 记 $K=\displaystyle\int_{0}^{\pi}xf(\sin x)\,\dx$。令 $x=\pi-u$，则 $\dx=-\du$，且 $\sin(\pi-u)=\sin u$：
+\[
+K=\int_{0}^{\pi}(\pi-u)f(\sin u)\,\du=\pi\int_{0}^{\pi}f(\sin u)\,\du-K ,
+\]
+故 $2K=\pi\displaystyle\int_{0}^{\pi}f(\sin x)\,\dx$，即 $K=\dfrac{\pi}{2}\displaystyle\int_{0}^{\pi}f(\sin x)\,\dx$。$\square$
+
+取 $f(t)=\dfrac{t}{1+(1-t^{2})+1}$？不必——直接取 $f(u)=\dfrac{u}{1+(1-u^{2})}$ 不自然。正确做法：把被积函数写成 $x\cdot\dfrac{\sin x}{1+\cos^{2}x}$，
+而 $\dfrac{\sin x}{1+\cos^{2}x}$ 只含 $\sin x$ 与 $\cos^{2}x=1-\sin^{2}x$，确实是 $\sin x$ 的函数，故可用上面的公式：
+\[
+\int_{0}^{\pi}\frac{x\sin x}{1+\cos^{2}x}\,\dx=\frac{\pi}{2}\int_{0}^{\pi}\frac{\sin x}{1+\cos^{2}x}\,\dx
+=\frac{\pi}{2}\Bigl[-\arctan(\cos x)\Bigr]_{0}^{\pi}=\frac{\pi}{2}\Bigl(\frac\pi4+\frac\pi4\Bigr)=\frac{\pi^{2}}{4}.
+\]
+
+\item 令 $x=\tan t$（$t:0\to\frac\pi4$），$\dx=\sec^{2}t\,\dt$，$1+x^{2}=\sec^{2}t$：
+\[
+\int_{0}^{1}\frac{\ln(1+x)}{1+x^{2}}\,\dx=\int_{0}^{\pi/4}\ln(1+\tan t)\,\dt .
+\]
+记 $L=\displaystyle\int_{0}^{\pi/4}\ln(1+\tan t)\,\dt$，对区间 $[0,\frac\pi4]$ 用 (1)（$a=\frac\pi4$）：
+\[
+L=\int_{0}^{\pi/4}\ln\Bigl(1+\tan\Bigl(\frac\pi4-u\Bigr)\Bigr)\du
+=\int_{0}^{\pi/4}\ln\frac{2}{1+\tan u}\,\du
+=\frac\pi4\ln2-L ,
+\]
+其中用了 $\tan(\frac\pi4-u)=\dfrac{1-\tan u}{1+\tan u}$，于是 $1+\tan(\frac\pi4-u)=\dfrac{2}{1+\tan u}$。故 $2L=\frac\pi4\ln2$，即
+\[
+\int_{0}^{1}\frac{\ln(1+x)}{1+x^{2}}\,\dx=\frac{\pi\ln 2}{8}.
+\]
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{C2.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 在 $\displaystyle\int_{-a}^{0}f(x)\,\dx$ 中令 $x=-t$，则 $\dx=-\dt$，$x:-a\to0$ 对应 $t:a\to0$：
+\[
+\int_{-a}^{0}f(x)\,\dx=\int_{a}^{0}f(-t)(-\dt)=\int_{0}^{a}f(-t)\,\dt=\int_{0}^{a}f(-x)\,\dx .
+\]
+两段相加即得 $\displaystyle\int_{-a}^{a}f=\int_{0}^{a}[f(x)+f(-x)]\dx$。
+若 $f$ 偶，$f(-x)=f(x)$，得 $2\int_{0}^{a}f$；若 $f$ 奇，$f(-x)=-f(x)$，得 $0$。$\square$
+
+\item 拆成两部分：$x^{3}\cos\frac x2\cdot\sqrt{4-x^{2}}$ 是奇函数（$x^{3}$ 奇、$\cos\frac x2$ 偶、$\sqrt{4-x^{2}}$ 偶），在 $[-2,2]$ 上积分为 $0$；剩下
+\[
+\frac12\int_{-2}^{2}\sqrt{4-x^{2}}\,\dx=\frac12\cdot(\text{半径 }2\text{ 的半圆面积})=\frac12\cdot\frac12\pi\cdot4=\pi .
+\]
+{\small 用 (1) 更直接：$\int_{-2}^{2}=\int_0^2[f(x)+f(-x)]\dx=\int_0^2(0+1\cdot\sqrt{4-x^2})\dx=\int_0^2\sqrt{4-x^2}\dx$，
+而这就是半圆面积 $2\pi$，再乘 $\frac12$ 得 $\pi$。}
+
+\item 令 $F(x)=\displaystyle\int_{0}^{x}f(t)\,\dt$，则 $F'(x)=f(x)$，且
+\[
+F(x+T)-F(x)=\int_{x}^{x+T}f(t)\,\dt .
+\]
+对右边求导（关于 $x$）：$F'(x+T)-F'(x)=f(x+T)-f(x)=0$，故 $F(x+T)-F(x)$ 是常数。取 $x=0$ 得该常数为 $F(T)-F(0)=\int_{0}^{T}f$。
+于是对任意 $a$：$\displaystyle\int_{a}^{a+T}f=F(a+T)-F(a)=\int_{0}^{T}f$。$\square$
+
+对 $|\sin x|$：它的周期是 $\pi$（不是 $2\pi$），且 $\displaystyle\int_{0}^{\pi}|\sin x|\,\dx=\int_{0}^{\pi}\sin x\,\dx=2$。故
+\[
+\int_{0}^{n\pi}|\sin x|\,\dx=n\int_{0}^{\pi}|\sin x|\,\dx=2n .
+\]
+
+\item $\sin^{3}x$ 是奇函数，故 $\displaystyle\int_{-\pi}^{\pi}\sin^{3}x\,\dx=0$。
+
+$\sin^{2}x$ 的周期是 $\pi$，$\displaystyle\int_{0}^{\pi}\sin^{2}x\,\dx=\frac\pi2$，故
+\[
+\int_{0}^{2018\pi}\sin^{2}x\,\dx=2018\cdot\frac\pi2=1009\pi .
+\]
+{\small 也可用 $\sin^{2}x=\frac{1-\cos2x}{2}$ 直接算，结果相同。}
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{C3.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 记 $J=\displaystyle\int_{0}^{a}xf(x)\,\dx$。令 $x=a-u$，则 $\dx=-\du$，且由 $f(a-u)=f(u)$：
+\[
+J=\int_{a}^{0}(a-u)f(a-u)(-\du)=\int_{0}^{a}(a-u)f(u)\,\du
+=a\int_{0}^{a}f(u)\,\du-J .
+\]
+移项得 $2J=a\displaystyle\int_{0}^{a}f(x)\,\dx$，即 $J=\dfrac a2\displaystyle\int_{0}^{a}f(x)\,\dx$。$\square$
+
+\item 取 $a=\pi$、$f(x)=\sin^{4}x$。先验证条件：$\sin^{4}(\pi-x)=\bigl(\sin x\bigr)^{4}=\sin^{4}x$，满足 $f(a-x)=f(x)$。于是
+\[
+\int_{0}^{\pi}x\sin^{4}x\,\dx=\frac\pi2\int_{0}^{\pi}\sin^{4}x\,\dx=\frac\pi2\cdot2\int_{0}^{\pi/2}\sin^{4}x\,\dx
+=\pi\cdot\frac{3\pi}{16}=\frac{3\pi^{2}}{16},
+\]
+其中用了 $\sin^{4}x$ 关于 $x=\frac\pi2$ 对称（$\int_0^{\pi}=2\int_0^{\pi/2}$）以及 $I_{4}=\frac{3\pi}{16}$。
+
+\item 记 $M=\displaystyle\int_{0}^{\pi/2}\frac{\dx}{1+\tan^{2018}x}$。在 $[0,\frac\pi2]$ 上用正余弦互换（区间再现 $x\to\frac\pi2-u$）：
+$\tan(\frac\pi2-u)=\cot u$，故
+\[
+M=\int_{0}^{\pi/2}\frac{\du}{1+\cot^{2018}u}=\int_{0}^{\pi/2}\frac{\tan^{2018}x}{1+\tan^{2018}x}\,\dx .
+\]
+两式相加：$2M=\displaystyle\int_{0}^{\pi/2}1\,\dx=\frac\pi2$，故 $M=\dfrac\pi4$。
+{\small 注意指数 $2018$ 从未真正参与计算——这正是"区间技巧"的特点：它把一道看起来不可能的计算题，变成了加法。}
+
+\item 记 $I=\displaystyle\int_{0}^{\pi/2}\ln\sin x\,\dx$。若坚持"先求原函数"，$\ln\sin x$ 的原函数不是初等函数，这条路直接断掉；但只需两次区间操作就能定出 $I$。
+
+\textbf{第一步}（区间再现）：令 $x=\frac\pi2-u$，得
+\[
+I=\int_{0}^{\pi/2}\ln\cos u\,\du=\int_{0}^{\pi/2}\ln\cos x\,\dx .
+\]
+\textbf{第二步}：两式相加，
+\[
+2I=\int_{0}^{\pi/2}\ln(\sin x\cos x)\,\dx=\int_{0}^{\pi/2}\Bigl[\ln\sin 2x-\ln 2\Bigr]\dx
+=\underbrace{\int_{0}^{\pi/2}\ln\sin 2x\,\dx}_{(\ast)}-\frac\pi2\ln2 .
+\]
+\textbf{第三步}：对 $(\ast)$ 令 $u=2x$，则 $\dx=\frac12\du$，$x:0\to\frac\pi2$ 对应 $u:0\to\pi$：
+\[
+(\ast)=\frac12\int_{0}^{\pi}\ln\sin u\,\du=\frac12\cdot2\int_{0}^{\pi/2}\ln\sin u\,\du=I ,
+\]
+其中最后一步用了 $\sin(\pi-u)=\sin u$（关于 $x=\frac\pi2$ 对称）。代入得
+\[
+2I=I-\frac\pi2\ln2\ \Longrightarrow\ I=-\frac{\pi}{2}\ln 2 .
+\]
+\textbf{为什么不能靠 N-L 做}：N-L 要求先找到 $\ln\sin x$ 在 $(0,\frac\pi2)$ 上的原函数，而这个原函数\emph{不是}初等函数
+（它与二重对数函数有关），所以"先积分再代端点"这条路在本题里根本走不通。整个求解过程只用了换元与对称——
+\textbf{没有出现任何原函数}。这就是第四节那条"定积分不依赖不定积分"的实例：
+\[
+\boxed{\ \int_{0}^{\pi/2}\ln\sin x\,\dx=-\frac{\pi}{2}\ln 2\ }\qquad(\text{数值 }\approx-1.0888)
+\]
+\end{enumerate}
+
+\newpage
+\begin{center}
+{\color{deepblue}\bfseries 本日要点回顾}
+\end{center}
+\vspace{-4pt}
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{4pt}
+
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{定积分多出来的只有一个"数"}：因为上下限是数，换元\textbf{不必回代}、分部\textbf{多一个边界项}、对称性可以把区间\textbf{折叠}。
+这三件事在不定积分里都不存在。
+\item \textbf{换元三件事}：换被积函数、换微分、\textbf{换上下限}（且方向要对）。只换前两样是最常见的错。
+\item \textbf{换元要单调}：$x=\frac1t$ 在含 $0$ 的区间上会撕裂区间，必须分段；$\sqrt{1-\cos x}$ 开方后必须带 $|\sin\frac x2|$。
+\item \textbf{分部三种情形}：循环型（两次回自身、移项）、递推型（降阶）、边界项为零型（省一半活）。
+\item \textbf{点火公式的来历}：$I_{n}=\frac{n-1}{n}I_{n-2}$，边界项在 $0$ 与 $\frac\pi2$ 两端被不同的因子归零——这就是它只能"从 $0$ 积到 $\frac\pi2$"的原因。
+\item \textbf{区间再现} $\int_0^af(x)\dx=\int_0^af(a-x)\dx$：本节的总开关，$x\to a-x$ 后与原式相加或相减。
+\item \textbf{奇偶折叠} $\int_{-a}^{a}=\int_0^a[f(x)+f(-x)]\dx$，\textbf{周期平移} $\int_a^{a+T}=\int_0^T$；$|\sin x|$ 的周期是 $\pi$。
+\item \textbf{\(\sec,\csc\) 不必怕}：它们只是 $\cos,\sin$ 的倒数，出场时永远与 $\tan,\cot$ 配对；记法问题看背诵表 §0。
+\item \textbf{最硬的一条}：有些定积分（$\int_0^{\pi/2}\ln\sin x$、$\int e^{-x^{2}}$）没有初等原函数，却能用对称与换元算出确定的数。
+这类题的存在，就是"定积分不能只当不定积分的应用"的证据。
+\item \textbf{练习题感}：今天七题覆盖换元四种、分部三种、区间技巧三类；若某类还想再练，直接从背诵表对应条目反向出题（遮住右半，自己造）。
+\end{itemize}
+
+\end{document}

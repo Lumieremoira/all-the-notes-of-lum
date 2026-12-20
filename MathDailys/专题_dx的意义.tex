@@ -1,0 +1,483 @@
+% !TEX program = xelatex
+% ============================================================
+%  专题：dx 到底意味着什么
+%  一份自洽的记号约定 —— 以及它为什么不得不这样约定
+%  编译：xelatex 专题_dx的意义.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.2cm,right=2.2cm,top=2.5cm,bottom=2.4cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+\definecolor{shadeblue}{RGB}{236,241,248}
+\definecolor{shadered}{RGB}{250,238,238}
+
+% 算子与微分一律用正体 d，提示它"不是因式"
+\newcommand{\D}{\mathrm{d}}
+\newcommand{\dx}{\D x}
+\newcommand{\dy}{\D y}
+\newcommand{\du}{\D u}
+\newcommand{\dt}{\D t}
+\newcommand{\dv}{\D v}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\bluebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadeblue}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\redbox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadered}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学专题 · 微分记号}
+\fancyhead[R]{\small\color{deepblue}关于 $\D x$ 的一份自洽解释}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{deepblue} $\D x$ 到底意味着什么}\\[8pt]
+{\large 一份关于微分记号的自洽约定}\\[6pt]
+{\small ——顺便回答三个具体的困惑}
+\end{center}
+
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.8pt}
+\vspace{4pt}
+
+\notebox{%
+\textbf{先说明体例}\quad 本文把微分算子写成正体 $\D$，把 $\dx$ 里的 $\D$ 也写成正体，目的是随时提醒：
+$\D$ 是\emph{算子}，不是一个可以约分的因式；$\dx$ 里没有乘法。课本用斜体 $d$，含义完全相同。
+
+\textbf{出发点}\quad 三个具体的困惑，按原文记下来：
+\begin{itemize}[leftmargin=1.4em]
+\item[(Q1)] $\D^2y/\,\D x^2$ 里，$\D^2y$ 可以理解成 $\D(\dy)$，但 $\D x^2$ 怎么也"推不出来"，只能得 $(\dx)^2$。
+\item[(Q2)] 那么 $(\dx)^2=\D(x^2)$ 吗？而这个语境下的 $\D(x^2)$ 难道就是 $2x\,\dx$ 吗？（可是 $\dx$ 是自变量的微分，而不是某个函数的微分。）
+\item[(Q3)] 推 $f''(x)$ 的时候，会不会冒出一个孤立的 $\D$，让我们"约去"了分母上的一个 $\D$？$\dfrac{\dy}{\dx}$ 里的 $\D$ 显然不能直接约掉。
+\end{itemize}
+
+\textbf{本文的结论（先给答案）}\quad (Q1) $\D x^2$ 不是"$\D$ 作用于 $x^2$"，而是 $(\dx)^2$ 的\emph{省写}；它只能被规定，不能被推出。
+(Q2) $(\dx)^2\ne \D(x^2)$，而 $\D(x^2)=2x\,\dx$ 是对的——但这两件事并不冲突，因为它们是两个不同的记号。
+(Q3) 不会。整套推导里可以约掉的只有 $\dx$ 这个\emph{数}，$\D$ 作为算子从头到尾没有被约掉过一次。
+}
+
+\section{先把三样东西分开}
+
+几乎所有关于 $\dx$ 的混乱，都来自把下面三样东西当成一样：
+
+\begin{center}
+\begin{tabular}{@{}p{0.16\textwidth}p{0.30\textwidth}p{0.46\textwidth}@{}}
+\toprule
+符号 & 是什么 & 关键性质\\
+\midrule
+$\Delta x$ & 自变量的增量，一个\emph{数} & 可以任意给定（正、负、很大、很小）；不依赖任何函数\\
+$\dx$ & 在点 $x$ 处的\emph{微分}，也是线性映射 & 当 $x$ 是自变量时，\textbf{规定} $\dx:=\Delta x$；于是它同样"可以任意给定"\\
+$\D$ & \emph{算子}：把函数映成微分 & $\D f=f'(x)\,\dx$；它作用于\emph{函数}，不能作用于"$\D x^2$"这种写法中的局部\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+三者里最容易出错的是 $\D$ 的身份。对比一下：
+
+\[
+\underbrace{\D(x^2)=2x\,\dx}_{\text{算子 }\D\text{ 作用于函数 }x^2}
+\qquad\text{与}\qquad
+\underbrace{\D x^2=(\dx)^2}_{\text{分母里的省写，与算子无关}}
+\]
+
+长得几乎一样，含义完全不同。这不是数学上的毛病，而是记号的历史包袱：莱布尼茨写下 $\dx$ 的时候，确实把它当成"$x$ 的无穷小增量"，
+而今天的教科书一边沿用他的记号，一边把"$\dx$"重新解释成了别的东西。于是同一个字形背了两套语义。
+
+\begin{center}
+\begin{tabular}{@{}p{0.42\textwidth}p{0.50\textwidth}@{}}
+\toprule
+\textbf{莱布尼茨的读法} & \textbf{今天的读法}\\
+\midrule
+$\dx$ 是"$x$ 的无穷小增量"，$x$ 与 $x+\dx$ 是两个相邻的点 & $\dx$ 是一个可自由给定的实数增量；$\D f=f'(x)\dx$ 是一个线性映射\\
+$\dfrac{\dy}{\dx}$ 是两个无穷小之比 & $\dfrac{\dy}{\dx}$ 是记号，其值等于 $f'(x)$；它\emph{恰好}可以当分数用，但理由不是"除"\\
+$\D^2y$ 是"二阶无穷小" & $\D^2y:=\D(\dy)$，是一个二次型（关于 $\dx$ 的齐二次式）\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+本文采用右边的读法，因为它能同时解释 $(Q1)(Q2)(Q3)$，也与"积分是微分的逆运算"这句话相容。
+
+\section{$\dy$ 与 $\dx$ 的不对称}
+
+这是理解后面一切的关键，而且它是一个\emph{不对称}：
+
+\begin{center}
+\begin{tabular}{@{}p{0.20\textwidth}p{0.34\textwidth}p{0.36\textwidth}@{}}
+\toprule
+ & $\dx$（自变量的微分） & $\dy=\D f(x)$（函数的微分）\\
+\midrule
+谁决定它 & 我们\emph{给定} & 被 $f$ 与 $\dx$ \emph{算出}：$\dy=f'(x)\dx$\\
+依赖什么 & 只依赖"走多远" & 依赖 $f$（在哪个点、往哪个方向走）\\
+能不能是 $0$ & 可以（但我们通常取它 $\ne0$，否则等式不提供信息） & 可以：$f'(x)=0$ 时 $\dy=0$\\
+角色的名字 & \textbf{自变量}、参量、可当常数 & \textbf{因变量}、线性主部\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+一句话：\textbf{$\dx$ 是"我允许你随便取的那个数"，$\dy$ 是"函数对这个数的响应"}。
+所谓"$\dx$ 有时候是一个常数"，说的就是它的这个身份——在同一套一阶运算里，我们把 $\dx$ 当作与 $x$ 无关的参量，
+于是它对 $x$ 的"导数"是零：
+
+\[
+\boxed{\ \D(\dx)=0\ }
+\]
+
+这条不是"$\dx$ 是常数所以不能微分"，而是"\emph{把} $\dx$ 当作独立的参量"。它是一个\emph{约定}，下面会看到，正是这条约定让 (Q3) 的代数运算重新变得合法。
+
+\begin{center}
+\begin{tabular}{@{}p{0.30\textwidth}p{0.30\textwidth}p{0.30\textwidth}@{}}
+\toprule
+ & 一阶 & 二阶\\
+\midrule
+$\dx$ 的地位 & 参量（常数） & 参量（常数），所以 $\D(\dx)=0$\\
+$\dy$ & $f'(x)\dx$ & ——\\
+$\D^2y$ & —— & $f''(x)(\dx)^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{为什么 $\dx$ 可以"搬来搬去"：一阶微分形式不变性}
+
+第一类换元法、第二类换元法之所以合法，全靠下面这一条。设 $y=f(u)$，$u=g(x)$。
+
+\textbf{若 $u$ 是自变量}，则按定义
+\[
+\dy=f'(u)\,\du .
+\]
+\textbf{若 $u$ 是中间变量}（$u=g(x)$），则把 $y$ 直接看成 $x$ 的函数 $y=f(g(x))$，由链式法则
+\[
+\dy=\bigl[f(g(x))\bigr]'\,\dx=f'(u)\,g'(x)\,\dx=f'(u)\,\du .
+\]
+两种情况得到\emph{同一个}式子：
+\[
+\boxed{\ \dy=f'(u)\,\du\quad\text{无论 }u\text{ 是自变量还是中间变量.}\ }
+\]
+
+这就是\textbf{一阶微分形式不变性}。它说的是：\textbf{$\D f=f'(u)\,\du$ 这个"形状"与 $u$ 的身份无关}。
+于是 $\du$ 可以整体地被替换成 $g'(x)\dx$，反过来也可以把 $g'(x)\dx$ 整体地"收"成 $\du$。
+
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{第一类换元法}（凑微分）就是"收"：$\displaystyle\int f(g(x))g'(x)\dx=\int f(u)\,\du$。
+你写的 $g'(x)\dx$ 恰好就是某个 $\du$，所以能整体换掉。所谓"凑"，凑的就是这个"恰好"。
+\item \textbf{第二类换元法}就是"换"：令 $x=\varphi(t)$ 后，$\dx=\varphi'(t)\dt$。这不是"把 $\dx$ 换成 $\varphi'(t)\dt$"的魔术，
+而是形式不变性在 $x$ 是 $t$ 的函数时的直接结果。
+\end{itemize}
+
+\redbox{\textbf{提醒}\quad "$\dx$ 可以当因式搬来搬去"这句话在一阶是对的，但它成立的理由不是"$\dx$ 是一个小到可以忽略的数"，
+而是"$\dy$ 与 $\du$ 之间存在一个\emph{线性}关系：$\dy=f'(u)\du$"。线性关系可以在复合下保持形状，非线性关系不行。
+这正是第六节"二阶没有形式不变性"的根本原因。}
+
+\section{$\D^2y$ 与 $\D x^2$：记号的真面目（回答问题 Q1、Q2）}
+
+\subsection{$\D^2y$ 的定义：一次"再微分"}
+
+既然 $\dy=f'(x)\dx$ 是 $x$（与 $\dx$）的函数，我们可以再对它求一次微分。按约定，第二次微分时把 $\dx$ 当常数：
+
+\[
+\D^2y:=\D(\dy)=\D\bigl[f'(x)\,\dx\bigr]
+=\D\bigl[f'(x)\bigr]\cdot\dx+f'(x)\cdot\underbrace{\D(\dx)}_{=0}
+=f''(x)\,\dx\cdot\dx .
+\]
+
+于是
+\[
+\boxed{\ \D^2y=f''(x)\,(\dx)^2\ }
+\]
+
+注意最后一步的两个因子都是 $\dx$：一个来自 $\D f'(x)=f''(x)\dx$，一个来自原来那个 $\dx$。写成紧凑一点：
+
+\[
+\D^2y=f''(x)\,\D x^2,\qquad\text{其中}\quad \D x^2\ \text{约定为}\ (\dx)^2 .
+\]
+
+\textbf{这就是 (Q1) 的答案}：$\D x^2$ 不是推导出来的，是\emph{规定}的。它没有"$\D$ 作用于 $x^2$"这层意思，
+它只是把 $(\dx)^2$ 少写了两个括号。所以"$\D x^2$ 怎么也推不出来"这个感觉完全正确——它本来就不是推出来的。
+
+于是二阶导数可以写成"两个微分之商"的形式：
+\[
+\frac{\D^2y}{\D x^2}=\frac{f''(x)(\dx)^2}{(\dx)^2}=f''(x).
+\]
+这一步的约分是\emph{合法的}，因为分子分母的 $\D x^2$ 是\textbf{同一个数} $(\dx)^2$ 的两次书写，而不是两个算子。
+
+\subsection{$(\dx)^2$ 与 $\D(x^2)$ 是两个东西（回答问题 Q2）}
+
+现在处理那个"显然不是"。先算清楚 $\D(x^2)$：
+
+\[
+\D(x^2)=2x\,\dx .
+\]
+
+这个式子\textbf{完全正确}，与"$x$ 是不是自变量"无关。理由很直接：$x^2$ 是 $x$ 的函数，任何一个函数的微分都可以算，
+不管它的自变量叫什么名字。所以"$\D(x^2)$ 不是 $2x\,\dx$"这个判断需要修正——它是 $2x\,\dx$。
+
+真正要注意的是：\textbf{$(\dx)^2$ 与 $\D(x^2)$ 是两个不同的对象}。
+
+\[
+(\dx)^2\ne \D(x^2)=2x\,\dx .
+\]
+
+它们甚至不是"同阶"的量：设 $\dx=h$，则 $(\dx)^2=h^2$ 是二阶小量，而 $\D(x^2)=2xh$ 是与 $h$ 同阶的量。
+代入具体数字最清楚：取 $x=3$，$\dx=0.1$，
+
+\[
+(\dx)^2=0.01,\qquad \D(x^2)=2\cdot3\cdot0.1=0.6,\qquad \D^2(x^2)=2\cdot(0.1)^2=0.02 .
+\]
+
+所以三个记号是三个完全不同的数：$0.01$、$0.6$、$0.02$。（顺带留意 $\D^2(x^2)=(x^2)''(\dx)^2=2(\dx)^2$，正是 $0.02$。）
+
+\begin{center}
+\begin{tabular}{@{}p{0.20\textwidth}p{0.24\textwidth}p{0.22\textwidth}p{0.24\textwidth}@{}}
+\toprule
+记号 & 读作 & 量阶 & $x=3,\ \dx=0.1$ 时的值\\
+\midrule
+$\D x^2$ & $(\dx)^2$ & 二阶 & $0.01$\\
+$\D(x^2)$ & "对 $x^2$ 求微分" & 一阶 & $0.6$\\
+$\D^2(x^2)$ & $\D\bigl(\D(x^2)\bigr)$ & 二阶 & $0.02$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\bluebox{\textbf{一句话记住}\quad 括号的位置决定一切：$\D x^2$ 是"$\dx$ 的平方"，$(\dx)^2$ 是同一个东西的另一种写法，
+$\D(x^2)$ 是"对函数 $x^2$ 做微分"。教材写 $\dfrac{\D^2y}{\D x^2}$ 时，分母永远是第一种读法。}
+
+\subsection{为什么教材不肯写 $(\dx)^2$}
+
+因为 $\D^2y/\D x^2$ 这个形状有一个极好的性质：它让二阶导数看起来也像"微分之商"，
+于是一阶的那些形式运算技巧（链式法则、反函数求导）在二阶上也能\emph{部分}照搬。
+代价就是本节讨论的这些歧义。这个代价是值得的——只要你手里有这张对照表。
+
+\section{那个"孤立的 $\D$"（回答问题 Q3）}
+
+担心是这样的：如果硬把 $\dfrac{\dy}{\dx}$ 当分数去求导，商法则会给出
+\[
+\left(\frac{\dy}{\dx}\right)'=\frac{\D(\dy)\cdot\dx-\dy\cdot\D(\dx)}{(\dx)^2},
+\]
+这里出现了 $\D(\dy)$、$\D(\dx)$，还可能"约掉一个 $\D$"。
+
+逐一检查，就会发现没有任何非法操作：
+
+\begin{itemize}[leftmargin=1.2em]
+\item $\D(\dx)=0$，由第二节的约定。所以第二项整个消失。
+\item 剩下 $\dfrac{\D(\dy)\,\dx}{(\dx)^2}=\dfrac{\D^2y}{\dx}$。注意这一步约掉的是 $\dx$（一个数），不是 $\D$；
+分母 $(\dx)^2$ 与分子的 $\dx$ 相消，剩下的是一个 $\dx$ 在分母上。
+\item 最后，"$\left(\dfrac{\dy}{\dx}\right)'$"这个记号本身指的是\emph{对 $x$ 求导}，即再除以一个 $\dx$：
+\[
+\left(\frac{\dy}{\dx}\right)'=\frac{1}{\dx}\cdot\frac{\D^2y}{\dx}=\frac{\D^2y}{(\dx)^2}=\frac{\D^2y}{\D x^2}=f''(x).
+\]
+\end{itemize}
+
+\textbf{结论}：$\D$ 从头到尾没有被约掉。被约掉的只有 $\dx$ 这个数。那个"孤立的 $\D$"是把记号看错造成的幻觉——
+$\dfrac{\D^2y}{\dx}$ 里并没有一个"单独的 $\D$"，分子是 $\D^2y$（一个整体的二阶微分），分母是 $\dx$。
+
+\begin{center}
+\begin{tabular}{@{}p{0.34\textwidth}p{0.28\textwidth}p{0.30\textwidth}@{}}
+\toprule
+写法 & 合法吗 & 说明\\
+\midrule
+$\dfrac{\dy}{\dx}\cdot\dfrac{\dx}{\dt}=\dfrac{\dy}{\dt}$ & \textbf{合法} & 一阶形式不变性；$\dx$ 作为数可以约\\
+$\dfrac{\D^2y}{\D x^2}=\dfrac{\D^2y}{(\dx)^2}$ & \textbf{合法} & 这是同一个记号\\
+$\dfrac{\D^2y}{\D(x^2)}=\dfrac{f''(x)(\dx)^2}{2x\,\dx}$ & \textbf{合法但没用} & 分母换了对象，结果不是 $f''$\\
+"约掉一个 $\D$" & \textbf{不合法} & $\D$ 是算子，不参与约分\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{二阶为什么不具形式不变性}
+
+既然一阶那么漂亮，二阶能不能照搬？不能。这是本文最实用的一节。
+
+设 $y=f(x)$，而 $x=\varphi(t)$ 也是 $t$ 的函数。这时 $\dx=\varphi'(t)\dt$ 依赖 $t$，\emph{不再}是常数，所以 $\D(\dx)\ne0$：
+
+\[
+\D^2y=\D\bigl[f'(x)\dx\bigr]
+=f''(x)(\dx)^2+f'(x)\,\D^2x .
+\]
+
+于是
+\[
+\boxed{\ \D^2y=f''(x)(\dx)^2+f'(x)\,\D^2x\ }
+\]
+
+多出来的第二项 $f'(x)\D^2x$ 就是"$\dx$ 不是常数"的代价。只有当 $x$ 是自变量（等价地 $\D^2x=0$）时，它才退化成 $\D^2y=f''(x)(\dx)^2$。
+这就是为什么教材在定义 $\D^2y$ 时一定要先声明"$x$ 是自变量"。
+
+\textbf{一个具体的数字例子。} 取 $y=x^2$，$x=t^2$，在 $t=1$ 处看（此时 $x=1$，$\dt=0.1$）。
+
+\begin{itemize}[leftmargin=1.2em]
+\item 一阶照样没问题：$\dfrac{\dy}{\dt}=4t^3=4$，$\dfrac{\dx}{\dt}=2t=2$，相除得 $2$，
+而 $\dfrac{\dy}{\dx}=2x=2$。两条路一致——这是形式不变性在起作用。
+\item 二阶就不能这样除了：$\D^2y$ 关于 $\dt$ 是 $12t^2(\dt)^2=0.12$，$(\dx)^2=(2t\dt)^2=0.04$，
+相除得 $3$，可是真正的 $\dfrac{\D^2y}{\D x^2}=2$。差了 $1$，正是被丢掉的那一项。
+\item 用正确的链式法则验算：
+\[
+\frac{\D^2y}{\D x^2}
+=\frac{\dfrac{\D^2y}{\dt^2}\cdot\dfrac{\dx}{\dt}-\dfrac{\dy}{\dt}\cdot\dfrac{\D^2x}{\dt^2}}{\left(\dfrac{\dx}{\dt}\right)^3}
+=\frac{12t^2\cdot2t-4t^3\cdot2}{(2t)^3}=\frac{24t^3-8t^3}{8t^3}=2 .
+\]
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{@{}p{0.30\textwidth}p{0.26\textwidth}p{0.36\textwidth}@{}}
+\toprule
+ & 一阶 & 二阶\\
+\midrule
+形式不变性 & \textbf{有}：$\dy=f'(u)\du$ 恒成立 & \textbf{没有}：多出 $f'(x)\D^2x$ 一项\\
+能否当分数用 & 可以（在复合中乘起来） & 不能（照搬会少一项）\\
+积分里能直接换元吗 & 能（两类换元法都靠它） & ——（积分只处理一阶微分）\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\redbox{\textbf{这解释了积分里为什么只用 $\dx$ 形式换元}\quad 不定积分 $\displaystyle\int f(x)\dx$ 里出现的只有\emph{一阶}微分，
+而一阶微分具有形式不变性，所以"$\dx=\varphi'(t)\dt$"永远可以放心地代进去。
+如果哪一天你要对二阶微分做类似的替换，那次替换必须额外补上 $f'(x)\D^2x$ 那一项。}
+
+\section{一套自洽的规定（收尾）}
+
+把上面的讨论压缩成五条。这五条不"证明"任何定理，它们是关于\emph{如何使用记号}的约定；
+但每一条都对应一个真实的数学事实（在括号里注明），所以这套约定是自洽的，不是随心所欲。
+
+\begin{center}
+\begin{tabular}{@{}p{0.06\textwidth}p{0.86\textwidth}@{}}
+\toprule
+\textbf{R1} & $\D$ 是算子，不是因式。$\D f$ 表示"对 $f$ 求微分"，$\dx$ 里没有乘法。
+（对应事实：微分是线性映射 $h\mapsto f'(x)h$。）\\
+\textbf{R2} & 当 $x$ 是自变量时，$\dx:=\Delta x$ 可自由给定；在同一次一阶运算里把 $\dx$ 当常数，故 $\D(\dx)=0$。
+（对应事实：自变量增量的微分就是它自己。）\\
+\textbf{R3} & $\D^2y:=\D(\dy)$，且按 R2 把 $\dx$ 当常数。（对应事实：二阶微分是关于 $\dx$ 的齐二次式。）\\
+\textbf{R4} & $\D x^2$ 一律读作 $(\dx)^2$；$\D(x^2)$ 是另一件事，等于 $2x\,\dx$。分母永远用前一种读法。
+（对应事实：记号的历史来源，见第一节的对照表。）\\
+\textbf{R5} & 一阶微分形式不变（可自由换元）；二阶没有形式不变性，只有 $x$ 为自变量时才有 $\D^2y=f''(x)(\dx)^2$。
+（对应事实：链式法则对一阶线性、对二阶不线性。）\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{与积分的连接：$\dx$ 为什么必须写在积分号里}
+
+如果只把不定积分看成"求一个函数"，那么
+\[
+\int f(x)\,\dx=F(x)+C\quad\Longleftrightarrow\quad F'(x)=f(x)
+\]
+里的 $\dx$ 确实像是装饰。但按本文的读法，积分是\emph{微分的逆运算}：
+\[
+\boxed{\ \int g(x)\,\dx\ \text{的含义是：求一个 }F\text{，使 }\D F=g(x)\,\dx\ }
+\]
+于是被积表达式 $f(x)\dx$ 是"我要找的那个微分"，而 $\dx$ 是它的\emph{一部分}，不是附加的标签。
+这解释了三件事：
+
+\begin{itemize}[leftmargin=1.2em]
+\item $\displaystyle\int \dx=x+C$：因为 $\D(x)=1\cdot\dx$，$\dx$ 本身就是某个微分。
+\item $\displaystyle\int f(u)\,\du=\int f(u(x))\,u'(x)\,\dx$：两边的微分式相等（形式不变性），所以它们的"原函数"是同一个族。
+\item 换元之后一定要把 $t$ 回代成 $x$，并且保留 $\dt\to\dx$ 的痕迹——因为整个计算是在"微分式"层面做的，最后要回到原来的自变量。
+\end{itemize}
+
+\subsection{再给一个"测量"的直觉}
+
+也可以把 $\dx$ 读成"我沿着 $x$ 轴走的一小步"，$f(x)\dx$ 是"这一步的贡献"，$\int$ 是"把这些贡献加起来"。
+这个读法在应用题（面积、功、体积）里很好用，它与"逆微分"的读法并不冲突：
+前者说明积分\emph{为什么有用}，后者说明积分\emph{怎么算}。两套语言都留着，比只留一套更安全。
+
+\subsection{如果还想更严格一点}
+
+现代数学里，$\dx$ 的正式身份是\textbf{1-形式}（一次微分形式）：在每一点 $x$ 处，它是切空间上的一个线性函数，
+把"方向 $h$"映成 $h$。于是：
+
+\begin{itemize}[leftmargin=1.2em]
+\item $\D f=f'(x)\,\dx$ 说的就是"$f$ 的微分在方向 $h$ 上的取值是 $f'(x)h$"；
+\item 换元公式 $\varphi^*(\D f)=\D(f\circ\varphi)$ 说的就是"微分可以被拉回"，这就是一阶形式不变性的严格版本；
+\item 二阶微分不是 1-形式，它需要额外结构（联络），所以"没有形式不变性"不是一个技术性缺陷，而是结构性的必然。
+\end{itemize}
+
+这一层知道有就好，做题时用不到；但它能解释"为什么 R5 那条约定不是人为的小气，而是数学本身的形状"。
+
+\section{常见错误对照表}
+
+\begin{center}
+\begin{tabular}{@{}p{0.40\textwidth}p{0.16\textwidth}p{0.38\textwidth}@{}}
+\toprule
+写法 & 判定 & 正确做法\\
+\midrule
+$\D x^2=\D(x^2)=2x\,\dx$ & 错 & $\D x^2=(\dx)^2$；$\D(x^2)=2x\,\dx$ 是另一件事\\
+$(\dx)^2=\D(x^2)$ & 错 & 量阶都不同（二阶 vs 一阶）\\
+$\dfrac{\D^2y}{\D x^2}=\dfrac{\D^2y}{\D(x^2)}$ & 错 & 分母是 $(\dx)^2$，不是 $\D(x^2)$\\
+在 $\dfrac{\D^2y}{\dx}$ 里"约掉 $\D$" & 错 & 分子整体是 $\D^2y$，没有单独的 $\D$\\
+$\dfrac{\dy}{\dx}\cdot\dfrac{\dx}{\dt}=\dfrac{\dy}{\dt}$ & 对 & 一阶形式不变性\\
+$\dfrac{\D^2y}{\D x^2}=\dfrac{\D^2y/\dt^2}{(\dx/\dt)^2}$ & 错 & 要用六节的三项公式\\
+$\D(\dx)=0$ & 对 & R2 的约定；在二阶运算里必须用它\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{一页速查}
+
+\begin{center}
+\begin{tabular}{@{}p{0.30\textwidth}p{0.62\textwidth}@{}}
+\toprule
+需要时查这里 & 公式\\
+\midrule
+一阶微分 & $\D f=f'(x)\,\dx$；$\du=u'(x)\,\dx$\\
+一阶不变性 & $\D f=f'(u)\,\du$\quad（$u$ 随便是什么）\\
+二阶微分 & $\D^2y=f''(x)(\dx)^2$（$x$ 为自变量）\\
+二阶（一般） & $\D^2y=f''(x)(\dx)^2+f'(x)\,\D^2x$\\
+二阶导记号 & $\dfrac{\D^2y}{\D x^2}=\dfrac{f''(x)(\dx)^2}{(\dx)^2}=f''(x)$\\
+二阶链式 & $\dfrac{\D^2y}{\D x^2}=\dfrac{y_{tt}''x_t'-y_t'x_{tt}''}{(x_t')^3}$\\
+乘积的二阶 & $\D^2(uv)=u\,\D^2v+2\,\du\,\dv+v\,\D^2u$\\
+积分 & $\displaystyle\int f\,\dx=F+C\iff \D F=f\,\dx$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{6pt}
+\begin{center}
+\begin{minipage}{0.94\textwidth}
+\small\color{deepblue}
+\textbf{最后一句}\quad 与其问"$\dx$ 到底是什么"，不如问"这个式子里我允许 $\dx$ 做什么"。
+本文的五条规则给出的回答是：在\emph{一阶}的世界里，$\dx$ 是一个可以随便取值、可以当因式搬运的数；
+在\emph{二阶}的世界里，$\dx$ 仍然可以取任意值，但不能再被当成常数到处搬——
+一旦它随 $t$ 变化，就必须补上 $\D^2x$ 那一项。
+
+记号的方便从来不是免费的：$\dfrac{\D^2y}{\D x^2}$ 借用了"商"的外形，代价是我们要记住分母里那个 $\D x^2$ 的括号。
+把这个代价付清，剩下的就都是熟练度问题了。
+\end{minipage}
+\end{center}
+
+\end{document}

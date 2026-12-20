@@ -1,0 +1,726 @@
+% !TEX program = xelatex
+% ============================================================
+%  数学每日一题  ·  Day 10
+%  主题：第二章后半 —— 高阶导数（2.3）、隐函数与参数方程求导（2.4/2.5）、
+%        微分（2.6）
+%  重心：2.4–2.5；2.3 次之；2.6 最轻
+%  编译：xelatex MathDaily_Day10.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.1cm,right=2.1cm,top=2.5cm,bottom=2.3cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+
+\theoremstyle{definition}
+\newtheorem{problem}{题目}
+\newtheorem*{remark}{注}
+
+\newcommand{\difbar}[2]{%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \draw[deepred,line width=1.3pt] ({#1*10/200},-0.22) -- ({#1*10/200},0.22);
+    \node[above,font=\scriptsize,deepred] at ({#1*10/200},0.22) {本题 #1};
+  \end{tikzpicture}\\[3pt]
+  {\small 参照系：#2}
+  \end{center}
+}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 10}
+\fancyhead[R]{\small\color{deepblue}隐函数 · 参数方程 · 高阶导数 · 微分}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 数学每日一题}\\[6pt]
+{\large Day 10 \quad|\quad 隐函数求导 · 参数方程求导 · 高阶导数}\\[4pt]
+{\small 基准：Day 01 的 B 题 $=100$}
+\end{center}
+
+\vspace{2pt}
+\hrule
+\vspace{6pt}
+
+\notebox{%
+\textbf{今日范围}\quad 第二章后半：2.3 高阶导数、2.4 隐函数求导（含对数求导法）、
+2.5 参数方程求导与相关变化率、2.6 微分。\textbf{重心在 2.4–2.5}，2.3 次之，2.6 最轻
+（微分在考试里用得少，但"可微 $\iff$ 可导"与微分形式不变性是两个必须清楚的点）。\\
+\textbf{关于 $dy/dx$ 这个记号}\quad 高中习惯把它当作"导数"的\textbf{整体符号}，本日要练的是它的另一重身份：
+在参数方程、隐函数、微分里，$\dfrac{dy}{dx}$ 可以像\textbf{真分式}一样参与运算——
+\[
+\frac{dy}{dx}=\frac{\dfrac{dy}{dt}}{\dfrac{dx}{dt}},\qquad
+\frac{d^2y}{dx^2}=\frac{\dfrac{d}{dt}\left(\dfrac{dy}{dx}\right)}{\dfrac{dx}{dt}},\qquad
+dy=f'(x)\,dx .
+\]
+这三条本质上都是链式法则，所以"能当分式用"是有前提的（各阶导数存在、分母不为零），
+但考试里绝大多数题正是靠这一点做的。\\
+\textbf{本日的三条主线}\quad
+（i）\textbf{抽象函数}：$f$ 没有具体表达式，只能对"位置"求导（如 $y=f[x\varphi(x^2)]$ 要用两次链式法则）；
+（ii）\textbf{连续与可导的关系}：可导 $\Rightarrow$ 连续，但导函数未必连续；
+（iii）\textbf{高阶导数}：逐阶求、用已知公式、或用莱布尼茨公式。\\
+\textbf{分组}\quad
+\textbf{A 组}：2.4/2.5 的标准方法（隐函数、参数方程、对数求导、微分），考手感；\quad
+\textbf{B 组}：抽象函数、连续与可导、高阶导数；\quad
+\textbf{C 组}：相关变化率、微分近似、以及隐函数与对数求导的综合。}
+
+\section*{一、题目}
+
+\subsection*{A 组 · 标准方法（2.4 / 2.5）}
+
+\begin{problem}[A1 · 隐函数的一阶与二阶导数 · 难度 110]
+设 $y=y(x)$ 由方程
+\[
+e^{y}+xy-e=0
+\]
+确定。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=2pt]
+\item 求 $y(0)$、$y'(0)$、$y''(0)$。
+\item 求该曲线在点 $(0,1)$ 处的切线方程。
+\end{enumerate}
+\end{problem}
+
+\difbar{110}{一阶导用"两边对 $x$ 求导、把 $y$ 看成 $x$ 的函数"即可，难点全在\textbf{二阶}：
+求完 $y'=\dfrac{-y}{e^{y}+x}$ 之后，右边仍含 $y$，对 $x$ 求导时必须再用一次链式法则（$y$ 也是 $x$ 的函数），
+不能把 $y$ 当常数。故定 110。}
+
+\begin{problem}[A2 · 参数方程的一阶与二阶导数 · 难度 110]
+设摆线的参数方程为
+\[
+\begin{cases}
+x=a(t-\sin t),\\[2pt]
+y=a(1-\cos t),
+\end{cases}\qquad a>0,\quad t\in\mathbb R .
+\]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=2pt]
+\item 求 $\dfrac{dy}{dx}$ 与 $\dfrac{d^2y}{dx^2}$（用 $t$ 表示）。
+\item 求 $t=\dfrac{\pi}{2}$ 处的 $\dfrac{dy}{dx}$、$\dfrac{d^2y}{dx^2}$，并写出该点处的切线方程。
+\end{enumerate}
+\end{problem}
+
+\difbar{110}{(1) $\dfrac{dy}{dx}=\dfrac{y'(t)}{x'(t)}$ 是直接套；真正的考点是\textbf{二阶}：
+$\dfrac{d^2y}{dx^2}$ 不是 $\dfrac{y''(t)}{x''(t)}$，而是"对 $\dfrac{dy}{dx}$ 再对 $t$ 求导，然后除以 $x'(t)$"。
+(2) 还要注意切线斜率用的是 $\dfrac{dy}{dx}$ 而不是 $\dfrac{dy}{dt}$。故定 110。}
+
+\begin{problem}[A3 · 对数求导法（幂指函数）· 难度 105]
+求下列函数的导数：
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=2pt]
+\item $y=x^{\sin x}$（$x>0$）；
+\item $y=\Bigl(1+\dfrac1x\Bigr)^{x}$（$x>0$）。
+\end{enumerate}
+\end{problem}
+
+\difbar{105}{两题都是幂指函数 $u(x)^{v(x)}$，必须"先取对数再求导"，或写成 $e^{v\ln u}$。
+常见错误是把它当幂函数（只对底数求导）或当指数函数（只对指数求导）——两种都只对了一半。
+第 (2) 问化简时要用 $1-\dfrac{1}{x+1}=\dfrac{x}{x+1}$ 一类变形。故定 105。}
+
+\begin{problem}[A4 · 微分的计算与形式不变性 · 难度 105]
+求下列函数的微分 $dy$：
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=2pt]
+\item $y=e^{\sin 2x}$；
+\item $y=f(1-2x)+\sin f(x)$，其中 $f$ 可微；
+\item $y=y(x)$ 由方程 $x-y+\sin y=0$ 确定。
+\end{enumerate}
+\end{problem}
+
+\difbar{105}{(1)(2) 是微分法则与\textbf{形式不变性}的直接应用：不管 $u$ 是自变量还是中间变量，$d(\sin u)=\cos u\,du$。
+(3) 是隐函数微分：两边取 $d$，得 $dx-dy+\cos y\,dy=0$，解出 $dy$ 即可；
+顺便要注意 $\cos y=1$ 时会出现什么情况。故定 105。}
+
+\subsection*{B 组 · 抽象函数、连续与可导、高阶导数}
+
+\begin{problem}[B5 · 抽象函数的二阶导数 · 难度 120]
+设 $f,\varphi$ 都具有二阶导数，$y=f\bigl[x\varphi(x^{2})\bigr]$。求 $\dfrac{dy}{dx}$ 与 $\dfrac{d^{2}y}{dx^{2}}$。
+\end{problem}
+
+\difbar{120}{先把 $x\varphi(x^2)$ 记作 $u$，则 $y=f(u)$，一阶导是 $f'(u)\cdot u'$；
+二阶导则是 $f''(u)(u')^{2}+f'(u)u''$——\textbf{两项}，漏掉第二项是最常见的错误。
+而 $u'=\varphi(x^{2})+2x^{2}\varphi'(x^{2})$、$u''=6x\varphi'(x^{2})+4x^{3}\varphi''(x^{2})$ 又要各自用链式法则。
+纯符号运算，没有任何可"试算"的地方，故定 120。}
+
+\begin{problem}[B6 · 连续与可导的关系 · 难度 125]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+\item 设 $f$ 在 $x=1$ 的某邻域内连续，在 $x=1$ 处可导，且当 $x\to0$ 时
+\[
+f(1+x)-2f(1-x)=3x+o(x).
+\]
+求 $f(1)$、$f'(1)$，并求曲线 $y=f(x)$ 在点 $(1,f(1))$ 处的切线方程。
+\item 设
+\[
+g(x)=\begin{cases}x^{2}\sin\dfrac1x,&x\ne0,\\[4pt] 0,&x=0.\end{cases}
+\]
+判断 $g'(0)$ 是否存在；若存在，再判断 $g'$ 在 $x=0$ 处是否连续。
+\end{enumerate}
+\end{problem}
+
+\difbar{125}{(1) 的要点是：先用\textbf{连续}取 $x\to0$ 得 $f(1)=0$，再把等式除以 $x$ 用\textbf{可导}得 $f'(1)$；
+很多人直接对等式两边求导，那是错的（$o(x)$ 不可导）。
+(2) 是"可导但导函数不连续"的标准反例：$g'(0)$ 只能用定义算，而 $x\ne0$ 时 $g'(x)$ 中含 $\cos\frac1x$，
+极限不存在。这一问直击"连续、可导、导函数连续"三者的差别。故定 125。}
+
+\begin{problem}[B7 · 高阶导数的两条路线 · 难度 120]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+\item 设 $y=\dfrac{1}{x(1-x)}$，求 $y^{(n)}$（$n$ 为正整数）。
+\item 设 $y=x^{2}e^{2x}$，求 $y^{(20)}(0)$。
+\end{enumerate}
+\end{problem}
+
+\difbar{120}{(1) 先\textbf{裂项}成 $\dfrac1x+\dfrac{1}{1-x}$，再用 $\Bigl(\dfrac1x\Bigr)^{(n)}=\dfrac{(-1)^{n}n!}{x^{n+1}}$ 与
+$\Bigl(\dfrac{1}{1-x}\Bigr)^{(n)}=\dfrac{n!}{(1-x)^{n+1}}$（注意后者的符号是正的）。
+(2) 用\textbf{莱布尼茨公式}，并且要看出在 $x=0$ 处只有 $k=2$ 那一项存活。
+两条路线分别考"裂项 + 用公式"与"莱布尼茨 + 抓主要项"，故定 120。}
+
+\begin{problem}[B8 · 反函数的二阶导数 · 难度 125]
+设 $y=f(x)$ 有反函数 $x=g(y)$，$f$ 二阶可导且 $f'(x)\ne0$。已知
+\[
+f(1)=2,\qquad f'(1)=3,\qquad f''(1)=4 .
+\]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=2pt]
+\item 导出 $g''(y)=-\dfrac{f''(x)}{\bigl[f'(x)\bigr]^{3}}$（其中 $x=g(y)$）。
+\item 求 $g'(2)$ 与 $g''(2)$，并写出 $x=g(y)$ 在 $y=2$ 处的切线斜率。
+\end{enumerate}
+\end{problem}
+
+\difbar{125}{(1) 的关键是：$g'(y)=\dfrac{1}{f'(x)}$ 里的 $x$ 仍是 $y$ 的函数，
+再对 $y$ 求导要\emph{先对 $x$ 求导、再乘 $\dfrac{dx}{dy}$}；$\dfrac{dx}{dy}$ 又等于 $\dfrac{1}{f'(x)}$。
+这个"再乘一次"最容易漏，漏了就会得到 $-\frac{f''}{(f')^{2}}$。
+(2) 只是代入。故定 125。}
+
+\subsection*{C 组 · 综合应用}
+
+\begin{problem}[C9 · 相关变化率 · 难度 125]
+一圆锥形容器，底面半径为 $10\,\mathrm{cm}$，高为 $20\,\mathrm{cm}$，锥尖朝下。
+以 $25\,\mathrm{cm^{3}/s}$ 的速率向容器内注水。求水深为 $15\,\mathrm{cm}$ 时水面的上升速率。
+\end{problem}
+
+\difbar{125}{三步缺一不可：(i) 用相似三角形把水面半径表成水深的函数 $r=\dfrac{H}{2}$；
+(ii) 写出体积 $V(H)$ 并对 $t$ 求导（\emph{链式法则}，$H$ 是 $t$ 的函数）；
+(iii) 代入 $H=15$ 与 $\dfrac{dV}{dt}=25$ 解出 $\dfrac{dH}{dt}$。
+多数错误发生在第一步：把 $r$ 当成常数，于是 $V$ 与 $H$ 的关系写错。故定 125。}
+
+\begin{problem}[C10 · 复合结构满足的微分方程 · 难度 130]
+设 $f$ 二阶可导，$y=f(\ln x)$（$x>0$）。证明
+\[
+x^{2}y''+xy'=f''(\ln x).
+\]
+\end{problem}
+
+\difbar{130}{看起来只是"算两个导数代进去"，但有两个坑：
+一是 $y'=\dfrac{f'(\ln x)}{x}$，再求导时要用\textbf{商法则}，分子上会出现 $f''$ 与 $f'$ 两项；
+二是 $y''$ 里的 $f'(\ln x)$ 那一项正是为最后"抵消"准备的——要能预先看出"$xy'$ 与 $x^{2}y''$ 中的 $f'$ 会相消"，
+才不会在中间怀疑算错。故定 130。}
+
+\begin{problem}[C11 · 微分在近似计算中的应用 · 难度 115]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=2pt]
+\item 用微分写出近似公式
+\[
+f(x_{0}+\Delta x)\approx f(x_{0})+f'(x_{0})\Delta x ,
+\]
+并由此计算 $\sqrt[3]{1.02}$ 的近似值。
+\item 用同一方法计算 $\ln 1.01$ 与 $\sin 1^{\circ}$ 的近似值\\
+（$\sin 1^{\circ}$ 中 $1^{\circ}$ 要先化为弧度）。
+\end{enumerate}
+\end{problem}
+
+\difbar{115}{关键是"选对 $x_{0}$ 与 $\Delta x$"：$\sqrt[3]{1.02}$ 要取 $x_{0}=1$、$\Delta x=0.02$；
+$\sin 1^{\circ}$ 要先把 $1^{\circ}$ 化成 $\dfrac{\pi}{180}$ 弧度，否则整个计算失去意义。
+另外要能说出近似的误差来源（$\Delta x$ 的高阶项），故定 115。}
+
+\begin{problem}[C12 · 隐函数与对数求导的综合 · 难度 130]
+设 $y=y(x)$ 由方程
+\[
+x^{y}=y^{x}\qquad(x>0,\ y>0)
+\]
+确定。求 $\dfrac{dy}{dx}$，并求该曲线在点 $(2,4)$ 处的切线斜率。
+\end{problem}
+
+\difbar{130}{底数与指数\emph{都}含变量，必须两边取对数得到 $y\ln x=x\ln y$——这一步之后它变成一个普通隐函数。
+再对 $x$ 求导时，左边 $y\ln x$ 要用\textbf{乘积法则}（$y$ 是函数），右边 $x\ln y$ 要用乘积法则加链式法则。
+整理时把含 $y'$ 的项收集到一边，容易在符号上出错。故定 130。}
+
+\section*{二、提示}
+
+\noindent\textbf{A1} 先把 $x=0$ 代入原方程定出 $y(0)$（注意 $e^{y}=e$）。两边对 $x$ 求导时 $y$ 要当成 $y(x)$。
+二阶导：对 $y'(e^{y}+x)=-y$ 再求导一次。
+
+\smallskip
+\noindent\textbf{A2} $x'(t)=a(1-\cos t)$，$y'(t)=a\sin t$。
+二阶导用 $\dfrac{d^2y}{dx^2}=\dfrac{\dfrac{d}{dt}\left(\dfrac{dy}{dx}\right)}{x'(t)}$，并注意 $1-\cos t=2\sin^{2}\dfrac t2$。
+
+\smallskip
+\noindent\textbf{A3} 两边取对数：$\ln y=\sin x\cdot\ln x$；$\ln y=x\ln\Bigl(1+\dfrac1x\Bigr)$。再隐式求导、乘回 $y$。
+
+\smallskip
+\noindent\textbf{A4} (1)(2) 用 $d(\cdot)=(\cdot)'\,dx$ 与形式不变性；(3) 两边取 $d$，把 $dy$ 当未知量解出来。
+
+\smallskip
+\noindent\textbf{B5} 令 $u=x\varphi(x^{2})$，先算 $u'$ 与 $u''$，再用 $y''=f''(u)(u')^{2}+f'(u)u''$。
+
+\smallskip
+\noindent\textbf{B6} (1) 令 $x\to0$ 用连续性；再除以 $x$ 用可导性。(2) $g'(0)$ 用定义；$x\ne0$ 时求 $g'(x)$ 看极限。
+
+\smallskip
+\noindent\textbf{B7} (1) 裂项；(2) 莱布尼茨公式中只保留 $(x^{2})''$ 的那一项。
+
+\smallskip
+\noindent\textbf{B8} $g'(y)=\dfrac{1}{f'(x)}$，再对 $y$ 求导时把 $x$ 看成 $g(y)$。
+
+\smallskip
+\noindent\textbf{C9} 相似三角形给出 $r=\dfrac H2$；$V=\dfrac{\pi H^{3}}{12}$；两边对 $t$ 求导。
+
+\smallskip
+\noindent\textbf{C10} $y'=\dfrac{f'(\ln x)}{x}$；求 $y''$ 时用商法则，分子会出现 $f''$ 与 $f'$ 两项。
+
+\smallskip
+\noindent\textbf{C11} $\sqrt[3]{1.02}=(1+0.02)^{1/3}$；$\ln 1.01=\ln(1+0.01)$；$\sin 1^{\circ}=\sin\dfrac{\pi}{180}$。
+
+\smallskip
+\noindent\textbf{C12} 取对数得 $y\ln x=x\ln y$，再对 $x$ 求导，注意 $y$ 是 $x$ 的函数。
+
+\section*{三、完整解答}
+
+\subsection*{A 组解答}
+
+\noindent\textbf{A1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item 令 $x=0$：$e^{y}+0-e=0$，即 $e^{y}=e$，故
+\[
+y(0)=1 .
+\]
+两边对 $x$ 求导（$y$ 是 $x$ 的函数，$e^{y}$ 要用链式法则）：
+\[
+e^{y}y'+y+xy'=0
+\quad\Longrightarrow\quad
+y'\bigl(e^{y}+x\bigr)=-y
+\quad\Longrightarrow\quad
+y'=-\frac{y}{e^{y}+x}.
+\]
+代入 $(x,y)=(0,1)$：
+\[
+y'(0)=-\frac{1}{e+0}=-\frac1e .
+\]
+再对上式 $y'(e^{y}+x)=-y$ 两边求导（这次 $y'$ 也要用链式法则）：
+\[
+y''(e^{y}+x)+y'\bigl(e^{y}y'+1\bigr)=-y'.
+\]
+代入 $x=0$、$y=1$、$y'=-\dfrac1e$：此时 $e^{y}y'=e\cdot\Bigl(-\dfrac1e\Bigr)=-1$，故 $e^{y}y'+1=0$，从而
+\[
+y''\cdot e+0=\frac1e
+\quad\Longrightarrow\quad
+y''(0)=\frac{1}{e^{2}} .
+\]
+所以
+\[
+\boxed{y(0)=1,\qquad y'(0)=-\frac1e,\qquad y''(0)=\frac{1}{e^{2}} } .
+\]
+\item 切线斜率 $k=y'(0)=-\dfrac1e$，过点 $(0,1)$：
+\[
+y-1=-\frac1e(x-0)
+\quad\Longrightarrow\quad
+\boxed{y=1-\frac{x}{e}} .
+\]
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{A2.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item 先算对 $t$ 的导数：
+\[
+x'(t)=a(1-\cos t),\qquad y'(t)=a\sin t .
+\]
+于是
+\[
+\frac{dy}{dx}=\frac{y'(t)}{x'(t)}=\frac{a\sin t}{a(1-\cos t)}=\frac{\sin t}{1-\cos t}=\cot\frac t2
+\]
+（用了 $1-\cos t=2\sin^{2}\dfrac t2$、$\sin t=2\sin\dfrac t2\cos\dfrac t2$）。
+二阶导要"再对 $t$ 求导、除以 $x'(t)$"：
+\[
+\frac{d^2y}{dx^2}
+=\frac{\dfrac{d}{dt}\Bigl(\cot\dfrac t2\Bigr)}{x'(t)}
+=\frac{-\dfrac12\csc^{2}\dfrac t2}{a(1-\cos t)} .
+\]
+再用 $1-\cos t=2\sin^{2}\dfrac t2$：
+\[
+\frac{d^2y}{dx^2}
+=\frac{-\dfrac12\csc^{2}\dfrac t2}{2a\sin^{2}\dfrac t2}
+=-\frac{1}{4a\sin^{4}\dfrac t2}.
+\]
+即
+\[
+\boxed{\frac{dy}{dx}=\cot\frac t2,\qquad \frac{d^2y}{dx^2}=-\frac{1}{4a\sin^{4}\dfrac t2}} .
+\]
+\item 在 $t=\dfrac{\pi}{2}$ 处：$\cot\dfrac{\pi}{4}=1$，$\sin^{4}\dfrac{\pi}{4}=\Bigl(\dfrac{\sqrt2}2\Bigr)^{4}=\dfrac14$，故
+\[
+\frac{dy}{dx}\Big|_{t=\pi/2}=1,\qquad
+\frac{d^2y}{dx^2}\Big|_{t=\pi/2}=-\frac{1}{4a\cdot\frac14}=-\frac1a .
+\]
+对应点为 $x=a\Bigl(\dfrac{\pi}{2}-1\Bigr)$、$y=a$，切线斜率为 $1$：
+\[
+y-a=1\cdot\Bigl[x-a\Bigl(\frac{\pi}{2}-1\Bigr)\Bigr]
+\quad\Longrightarrow\quad
+\boxed{y=x+a\Bigl(2-\frac{\pi}{2}\Bigr)} .
+\]
+（也可写成 $y=x+\dfrac{a(4-\pi)}{2}$。）
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{A3.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item 两边取对数：$\ln y=\sin x\cdot\ln x$。两边对 $x$ 求导：
+\[
+\frac{y'}{y}=\cos x\cdot\ln x+\sin x\cdot\frac1x ,
+\]
+故
+\[
+\boxed{y'=x^{\sin x}\Bigl(\cos x\ln x+\frac{\sin x}{x}\Bigr)} .
+\]
+\item 两边取对数：$\ln y=x\ln\Bigl(1+\dfrac1x\Bigr)$。对 $x$ 求导，右边用乘积法则：
+\[
+\frac{y'}{y}=\ln\Bigl(1+\frac1x\Bigr)+x\cdot\frac{1}{1+\frac1x}\cdot\Bigl(-\frac{1}{x^{2}}\Bigr).
+\]
+而 $\dfrac{1}{1+\frac1x}=\dfrac{x}{x+1}$，所以第二项为 $-\dfrac{1}{x+1}$，于是
+\[
+\frac{y'}{y}=\ln\frac{x+1}{x}-\frac{1}{x+1},
+\qquad
+\boxed{y'=\Bigl(1+\frac1x\Bigr)^{x}\Bigl[\ln\frac{x+1}{x}-\frac{1}{x+1}\Bigr]} .
+\]
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{A4.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item 由 $d\bigl(e^{u}\bigr)=e^{u}du$ 与 $d(\sin v)=\cos v\,dv$（形式不变性，$u=\sin 2x$、$v=2x$）：
+\[
+\boxed{dy=2\cos 2x\cdot e^{\sin 2x}\,dx} .
+\]
+\item 逐项求微分，注意 $f$ 是抽象函数：
+\[
+d\bigl[f(1-2x)\bigr]=f'(1-2x)\cdot d(1-2x)=-2f'(1-2x)\,dx,
+\]
+\[
+d\bigl[\sin f(x)\bigr]=\cos f(x)\cdot d\bigl[f(x)\bigr]=\cos f(x)\cdot f'(x)\,dx .
+\]
+两式相加：
+\[
+\boxed{dy=\Bigl[\,-2f'(1-2x)+f'(x)\cos f(x)\,\Bigr]dx } .
+\]
+\item 对方程 $x-y+\sin y=0$ 两边取微分：
+\[
+dx-dy+\cos y\,dy=0
+\quad\Longrightarrow\quad
+(1-\cos y)\,dy=dx .
+\]
+故当 $\cos y\ne1$ 时
+\[
+\boxed{dy=\frac{dx}{1-\cos y}} .
+\]
+\textbf{附带说明}：当 $\cos y=1$（即 $y=2k\pi$）时 $1-\cos y=0$，上式失效。此时方程化为 $x-y=0$，
+即 $y=x$ 在 $y=2k\pi$ 处；而由 $dy=\dfrac{dx}{1-\cos y}$ 可见 $\dfrac{dy}{dx}\to\infty$，
+说明曲线在该点有\textbf{垂直切线}，$y$ 关于 $x$ 不可导——这正是"分母为零"的几何含义。
+\end{enumerate}
+
+\subsection*{B 组解答}
+
+\noindent\textbf{B5.}\; 记 $u=x\varphi(x^{2})$，则 $y=f(u)$。先算 $u$ 的两阶导数：
+\[
+u'=\varphi(x^{2})+x\cdot\varphi'(x^{2})\cdot 2x=\varphi(x^{2})+2x^{2}\varphi'(x^{2}),
+\]
+\[
+u''=2x\varphi'(x^{2})+4x\varphi'(x^{2})+2x^{2}\cdot\varphi''(x^{2})\cdot2x
+=6x\varphi'(x^{2})+4x^{3}\varphi''(x^{2}).
+\]
+由链式法则，一阶导为
+\[
+\boxed{\frac{dy}{dx}=f'(u)\cdot u'
+=f'\bigl[x\varphi(x^{2})\bigr]\Bigl[\varphi(x^{2})+2x^{2}\varphi'(x^{2})\Bigr]} .
+\]
+二阶导要对 $f'(u)\cdot u'$ 用\textbf{乘积法则}，并对 $f'(u)$ 再用一次链式法则：
+\[
+\frac{d^{2}y}{dx^{2}}=f''(u)\,(u')^{2}+f'(u)\,u'' .
+\]
+代回 $u,u',u''$：
+\[
+\boxed{
+\frac{d^{2}y}{dx^{2}}
+=f''\bigl[x\varphi(x^{2})\bigr]\Bigl[\varphi(x^{2})+2x^{2}\varphi'(x^{2})\Bigr]^{2}
++f'\bigl[x\varphi(x^{2})\bigr]\Bigl[6x\varphi'(x^{2})+4x^{3}\varphi''(x^{2})\Bigr]
+} .
+\]
+\textbf{提醒}：第二项 $\bigl[f'(u)\bigr]'=f''(u)u'$ 只能产生第一项；$f'(u)\,u''$ 这一项来自 $u'$ 自身的导数，
+漏掉它就少了一半。
+
+\smallskip
+\noindent\textbf{B6.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item 在等式
+\[
+f(1+x)-2f(1-x)=3x+o(x)
+\]
+中令 $x\to0$。由 $f$ 在 $x=1$ 处\textbf{连续}，左端趋于 $f(1)-2f(1)=-f(1)$，右端趋于 $0$，故
+\[
+-f(1)=0\quad\Longrightarrow\quad f(1)=0 .
+\]
+把等式两边除以 $x$（$x\ne0$）：
+\[
+\frac{f(1+x)-f(1)}{x}-2\cdot\frac{f(1-x)-f(1)}{x}=3+o(1)
+\]
+（这里用了 $f(1)=0$）。注意第二项可写成
+\[
+\frac{f(1-x)-f(1)}{x}=-\frac{f(1+(-x))-f(1)}{-x}\longrightarrow-f'(1).
+\]
+于是令 $x\to0$，左端趋于
+\[
+f'(1)-2\cdot\bigl(-f'(1)\bigr)=3f'(1),
+\]
+右端趋于 $3$，故
+\[
+3f'(1)=3\quad\Longrightarrow\quad f'(1)=1 .
+\]
+切线：过 $(1,f(1))=(1,0)$、斜率 $1$，
+\[
+\boxed{y=x-1} .
+\]
+\item 先看 $g'(0)$。由\textbf{定义}（$g(0)=0$）：
+\[
+g'(0)=\lim_{x\to0}\frac{g(x)-g(0)}{x-0}
+=\lim_{x\to0}\frac{x^{2}\sin\frac1x}{x}
+=\lim_{x\to0}x\sin\frac1x=0
+\]
+（有界量 $\sin\frac1x$ 乘无穷小 $x$）。故 $g'(0)$ \textbf{存在}，且等于 $0$。
+
+再看 $g'$ 在 $0$ 是否连续。当 $x\ne0$ 时用乘积法则与链式法则：
+\[
+g'(x)=2x\sin\frac1x+x^{2}\cos\frac1x\cdot\Bigl(-\frac{1}{x^{2}}\Bigr)
+=2x\sin\frac1x-\cos\frac1x .
+\]
+当 $x\to0$ 时，$2x\sin\frac1x\to0$，但 $\cos\frac1x$ 在 $-1$ 与 $1$ 之间\textbf{无限振荡}、没有极限。
+故 $\lim\limits_{x\to0}g'(x)$ 不存在，于是
+\[
+\boxed{g'(0)\ \text{存在（}=0\text{），但 }g'\text{ 在 }x=0\text{ 处不连续}} .
+\]
+这说明"$f$ 在一点可导"不能推出"$f'$ 在该点连续"；连续、可导、导函数连续是三件不同的事。
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{B7.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item 先裂项：
+\[
+\frac{1}{x(1-x)}=\frac{A}{x}+\frac{B}{1-x}
+\quad\Longrightarrow\quad
+A(1-x)+Bx=1
+\quad\Longrightarrow\quad
+A=1,\ B=1 .
+\]
+故 $y=\dfrac1x+\dfrac{1}{1-x}$。用两个基本公式
+\[
+\Bigl(\frac1x\Bigr)^{(n)}=\frac{(-1)^{n}n!}{x^{n+1}},
+\qquad
+\Bigl(\frac{1}{1-x}\Bigr)^{(n)}=\frac{n!}{(1-x)^{n+1}}
+\]
+（第二个为\textbf{正}号：$\Bigl(\dfrac{1}{1-x}\Bigr)'=\dfrac{1}{(1-x)^{2}}$，以后每求一次导都保持正号）。于是
+\[
+\boxed{y^{(n)}=\frac{(-1)^{n}n!}{x^{n+1}}+\frac{n!}{(1-x)^{n+1}}} .
+\]
+核对 $n=1$：$\dfrac{-1}{x^{2}}+\dfrac{1}{(1-x)^{2}}=\dfrac{(x^{2}-(1-x)^{2})}{x^{2}(1-x)^{2}}
+=\dfrac{2x-1}{x^{2}(1-x)^{2}}$，与直接求导一致。$\checkmark$
+\item 用莱布尼茨公式，并注意到 $y=x^{2}e^{2x}$ 中 $x^{2}$ 只有前三阶导数非零（$(x^{2})'=2x$，$(x^{2})''=2$，三阶起为 $0$）：
+\[
+y^{(n)}=\sum_{k=0}^{2}\binom{n}{k}\,(x^{2})^{(k)}\,(e^{2x})^{(n-k)} .
+\]
+在 $x=0$ 处，$k=0$ 的项含因子 $x^{2}$、$k=1$ 的项含因子 $2x$，都为 $0$；只有 $k=2$ 存活：
+\[
+y^{(n)}(0)=\binom{n}{2}\cdot 2\cdot\bigl(e^{2x}\bigr)^{(n-2)}\Big|_{x=0}
+=\binom{n}{2}\cdot2\cdot2^{n-2}=n(n-1)\,2^{n-2}.
+\]
+取 $n=20$：
+\[
+y^{(20)}(0)=20\cdot19\cdot2^{18}=380\cdot262144=\boxed{99\,614\,720} .
+\]
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{B8.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item 由反函数求导法则，
+\[
+g'(y)=\frac{1}{f'(x)},\qquad \text{其中 } x=g(y).
+\]
+再对 $y$ 求导。注意 $x=g(y)$ 是 $y$ 的函数，所以要\textbf{先对 $x$ 求导、再乘以 $\dfrac{dx}{dy}$}：
+\[
+g''(y)=\frac{d}{dy}\Bigl[\frac{1}{f'(x)}\Bigr]
+=\frac{d}{dx}\Bigl[\frac{1}{f'(x)}\Bigr]\cdot\frac{dx}{dy}
+=\Bigl(-\frac{f''(x)}{[f'(x)]^{2}}\Bigr)\cdot\frac{1}{f'(x)} .
+\]
+（最后一步用了 $\dfrac{dx}{dy}=\dfrac{1}{f'(x)}$。）于是
+\[
+\boxed{g''(y)=-\frac{f''(x)}{[f'(x)]^{3}}} .
+\]
+\item 由 $f(1)=2$ 知 $y=2$ 对应 $x=1$。故
+\[
+g'(2)=\frac{1}{f'(1)}=\frac13,
+\qquad
+g''(2)=-\frac{f''(1)}{[f'(1)]^{3}}=-\frac{4}{27} .
+\]
+$x=g(y)$ 在 $y=2$ 处的切线斜率就是 $g'(2)$，即
+\[
+\boxed{g'(2)=\frac13,\qquad g''(2)=-\frac{4}{27},\qquad \text{切线斜率}=\frac13} .
+\]
+\end{enumerate}
+
+\subsection*{C 组解答}
+
+\noindent\textbf{C9.}\; 设水深为 $H$（单位 cm），此时水面半径为 $r$。由相似三角形
+\[
+\frac{r}{10}=\frac{H}{20}
+\quad\Longrightarrow\quad
+r=\frac H2 .
+\]
+水的体积
+\[
+V=\frac13\pi r^{2}H=\frac13\pi\cdot\frac{H^{2}}{4}\cdot H=\frac{\pi}{12}H^{3}.
+\]
+两边对 $t$ 求导（$H=H(t)$，用链式法则）：
+\[
+\frac{dV}{dt}=\frac{\pi}{12}\cdot3H^{2}\cdot\frac{dH}{dt}=\frac{\pi H^{2}}{4}\cdot\frac{dH}{dt}.
+\]
+代入 $\dfrac{dV}{dt}=25$、$H=15$：
+\[
+25=\frac{\pi\cdot225}{4}\cdot\frac{dH}{dt}
+\quad\Longrightarrow\quad
+\frac{dH}{dt}=\frac{100}{225\pi}=\frac{4}{9\pi}.
+\]
+故
+\[
+\boxed{\frac{dH}{dt}=\frac{4}{9\pi}\ \mathrm{cm/s}\approx0.141\ \mathrm{cm/s}} .
+\]
+
+\smallskip
+\noindent\textbf{C10.}\; 由链式法则，
+\[
+y'=f'(\ln x)\cdot\frac1x=\frac{f'(\ln x)}{x}.
+\]
+再求导，用\textbf{商法则}（分母 $x^{2}$）：
+\[
+y''=\frac{\bigl[f'(\ln x)\bigr]'\cdot x-f'(\ln x)\cdot1}{x^{2}}
+=\frac{f''(\ln x)\cdot\frac1x\cdot x-f'(\ln x)}{x^{2}}
+=\frac{f''(\ln x)-f'(\ln x)}{x^{2}} .
+\]
+（分子第一项里 $\dfrac1x\cdot x=1$，这就是"$\ln x$ 的导数恰好被 $x$ 约掉"的那一步。）
+于是
+\[
+x^{2}y''+xy'
+=\bigl[f''(\ln x)-f'(\ln x)\bigr]+x\cdot\frac{f'(\ln x)}{x}
+=f''(\ln x)-f'(\ln x)+f'(\ln x)=f''(\ln x).
+\]
+即
+\[
+\boxed{x^{2}y''+xy'=f''(\ln x)} \qquad\square
+\]
+
+\smallskip
+\noindent\textbf{C11.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item 由 $dy=f'(x_{0})\Delta x$ 且 $\Delta y=dy+o(\Delta x)$，得
+\[
+f(x_{0}+\Delta x)\approx f(x_{0})+f'(x_{0})\Delta x .
+\]
+取 $f(x)=\sqrt[3]{x}$、$x_{0}=1$、$\Delta x=0.02$。因 $f'(x)=\dfrac13x^{-2/3}$、$f'(1)=\dfrac13$，故
+\[
+\sqrt[3]{1.02}\approx1+\frac13\cdot0.02=1+\frac{1}{150}=\frac{151}{150}\approx1.00667 .
+\]
+（精确值约 $1.00662$，绝对误差约 $4.4\times10^{-5}$。）
+\item $\ln 1.01$：取 $f(x)=\ln x$、$x_{0}=1$、$\Delta x=0.01$，$f'(1)=1$，故
+\[
+\ln 1.01\approx0+1\times0.01=0.01 .
+\]
+（精确值 $0.00995$，误差约 $5\times10^{-5}$。）
+
+$\sin 1^{\circ}$：先把 $1^{\circ}$ 化为弧度 $\Delta x=\dfrac{\pi}{180}\approx0.01745$。取 $f(x)=\sin x$、$x_{0}=0$，
+$f'(0)=\cos0=1$，故
+\[
+\sin1^{\circ}\approx0+1\cdot\frac{\pi}{180}=\frac{\pi}{180}\approx0.01745 .
+\]
+\end{enumerate}
+\textbf{关于误差}：近似公式丢掉的是 $\dfrac12f''(\xi)(\Delta x)^{2}$ 这一项。例如 $\ln 1.01$ 的误差约为
+$\dfrac12\cdot\Bigl(-\dfrac{1}{\xi^{2}}\Bigr)(0.01)^{2}\approx-5\times10^{-5}$，与上面的估计吻合。
+
+\smallskip
+\noindent\textbf{C12.}\; 底数与指数都含变量，先取对数：
+\[
+y\ln x=x\ln y .
+\]
+两边对 $x$ 求导。左边用乘积法则（$y$ 是 $x$ 的函数）：
+\[
+y'\ln x+y\cdot\frac1x ;
+\]
+右边对 $x$ 求导（$\ln y$ 要用链式法则）：
+\[
+\ln y+x\cdot\frac{y'}{y}.
+\]
+于是
+\[
+y'\ln x+\frac yx=\ln y+\frac{x}{y}y' .
+\]
+把含 $y'$ 的项收到左边：
+\[
+y'\Bigl(\ln x-\frac xy\Bigr)=\ln y-\frac yx ,
+\]
+故
+\[
+\boxed{\frac{dy}{dx}=\frac{\ln y-\dfrac yx}{\ln x-\dfrac xy}
+=\frac{y\bigl(x\ln y-y\bigr)}{x\bigl(y\ln x-x\bigr)}} .
+\]
+（第二个等号是把分子分母同乘 $xy$。）
+
+在点 $(2,4)$ 处：先验证它满足方程，$2^{4}=16=4^{2}$，成立。代入
+\[
+\frac{dy}{dx}\Big|_{(2,4)}
+=\frac{4\bigl(2\ln4-4\bigr)}{2\bigl(4\ln2-2\bigr)}
+=\frac{4\bigl(4\ln2-4\bigr)}{2\bigl(4\ln2-2\bigr)}
+=\frac{16(\ln2-1)}{4(2\ln2-1)}
+=\frac{4(\ln2-1)}{2\ln2-1}.
+\]
+故切线斜率为
+\[
+\boxed{k=\frac{4(\ln2-1)}{2\ln2-1}\approx-3.177} .
+\]
+（$\ln2\approx0.6931$，分子 $4\times(-0.3069)\approx-1.228$，分母 $2\times0.6931-1\approx0.386$，比值为负，符合曲线在该点下降的直观。）
+
+\vspace{8pt}
+\hrule
+\vspace{6pt}
+\noindent{\small\textbf{本日难度记录}：A1 $=110$、A2 $=110$、A3 $=105$、A4 $=105$；
+B5 $=120$、B6 $=125$、B7 $=120$、B8 $=125$；
+C9 $=125$、C10 $=130$、C11 $=115$、C12 $=130$。基准：Day 01 的 B 题 $=100$。}
+
+\end{document}

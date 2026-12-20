@@ -1,0 +1,757 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.05cm,right=2.05cm,top=2.4cm,bottom=2.3cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+\definecolor{shadeblue}{RGB}{236,241,248}
+\definecolor{shadegreen}{RGB}{234,244,238}
+
+\newcommand{\D}{\mathrm{d}}
+\newcommand{\dx}{\D x}
+\newcommand{\dt}{\D t}
+\newcommand{\du}{\D u}
+
+\theoremstyle{definition}
+\newtheorem{problem}{题目}
+\newtheorem*{remark}{注}
+
+\newcommand{\difbar}[2]{%
+  \nopagebreak[4]%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \draw[deepred,line width=1.3pt] ({(#1-40)/12},-0.22) -- ({(#1-40)/12},0.22);
+    \node[above,font=\scriptsize,deepred] at ({(#1-40)/12},0.22) {本题 #1};
+  \end{tikzpicture}\\[3pt]
+  {\small #2}
+  \end{center}
+}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.99\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\bluebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadeblue}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\greenbox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadegreen}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\newcount\aslines
+\newcommand{\answerspace}[1]{%
+  \par\vspace{4pt}%
+  \aslines=0
+  \loop\ifnum\aslines<#1
+    \advance\aslines by 1
+    \noindent\textcolor{gray!50}{\rule{\linewidth}{0.4pt}}\par\vspace{0.71\baselineskip}%
+  \repeat
+  \vspace{4pt}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 24}
+\fancyhead[R]{\small\color{deepblue}第六章 · 定积分的应用}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=2pt,topsep=3pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+
+%%CONTENT
+
+\setlength{\headheight}{15pt}
+\usetikzlibrary{arrows.meta,calc}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist[enumerate]{label=(\arabic*),leftmargin=2em,itemsep=5pt,topsep=3pt}
+\newcommand{\titleline}[1]{\par{\large\bfseries\color{deepblue}#1}\par\smallskip}
+\newcommand{\step}[1]{\par\smallskip{\bfseries\color{deepblue}#1}\quad}
+\newcommand{\qpage}[4]{\clearpage\titleline{#1\quad #2\hfill{\small 难度 #3}}\textcolor{deepgreen}{\small\bfseries #4}\par}
+\newcommand{\sol}[2]{\clearpage\titleline{#1\quad #2}}
+\newcommand{\dy}{\D y}
+\newcommand{\dz}{\D z}
+\newcommand{\dr}{\D r}
+\newcommand{\da}{\D\theta}
+\newcommand{\figcap}[1]{\par{\small\color{deepblue}#1}}
+\tikzset{every picture/.style={>=Stealth,font=\small},axis/.style={->,gray!85!black},curve/.style={thick,deepblue},hi/.style={very thick,deepred}}
+\renewcommand{\answerspace}[1]{\par\vspace{3pt}\begingroup\color{gray!55}
+\aslines=0\loop\ifnum\aslines<#1\advance\aslines by 1
+\vskip 0pt plus 1fill\hrule height .4pt\repeat\endgroup}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{deepblue}数学每日一题}\\[6pt]
+{\large Day 24 \quad $\mid$ \quad 定积分的应用 · 从一小片到整个物体}
+\end{center}
+\hrule
+\medskip
+把一根粗细不匀的棒切成一百段，每段都按左端的粗细算质量。切得再细些，算出来的质量会更准。可是，把一条斜线画成很细的楼梯，沿着楼梯走一遍，路程会趋近斜线长吗？
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \n/\u in {2/0,6/5.4,24/10.8}{
+\begin{scope}[xshift=\u cm]
+\draw[curve] (0,0)--(3,1.65);
+\draw[hi,line width=.8pt] (0,0) \foreach \i in {1,...,\n} { -| ({3*\i/\n},{1.65*\i/\n}) };
+\node[below] at (1.5,-.07) {$n=\n$};
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+每个小台阶都在逼近斜线，横段加起来却始终是底，竖段加起来始终是高。若底、高都是 $1$，折线长永远是 $2$，斜线长只有 $\sqrt 2$。第 B2 题会把这个麻烦带到曲面上。
+
+\titleline{一、微元法里，哪一步需要证明？}
+设想你在高度 $y$ 处横切一刀，再往上挪 $\Delta y$ 切第二刀。两刀之间那一层的量记作 $\Delta Q$。高中物理里常把这一层看成均匀的，写下 $q(y)\Delta y$。从这里到
+\[
+             Q=\int_a^b q(y)\,\dy
+\]
+还差两件事。第一，各层的量能相加，拼完恰好是所求量。第二，所有近似误差加起来要趋于零。下面给一条容易检验的充分条件。
+
+\bluebox{\textbf{让误差跟着分割一起变小}\quad 设 $q$ 连续，最厚的一层厚度为 $\delta$。如果每一层都满足
+\[
+  |\Delta Q_i-q(y_i)\Delta y_i|\le \varepsilon(\delta)\Delta y_i,
+  \qquad \varepsilon(\delta)\longrightarrow0,
+\]
+那么总误差不超过 $\varepsilon(\delta)\sum_i\Delta y_i=(b-a)\varepsilon(\delta)\to0$。这里所有层共用同一个上界。于是原来的总量就等于黎曼和的极限。}
+
+这时把线性主部写作 $\D Q=q(y)\dy$。这里既要看局部近似的精度，也要看各层能否拼起来。即使每一个小柱壳的体积都算得很准，若有两个壳占了相同的空间，最后的和仍然会出错。B1 会专门研究这个问题。
+
+例如横截面积为 $A(y)$ 的水槽，若一层内截面嵌套，薄层体积夹在最小和最大截面积乘厚度之间。只要 $A$ 连续，区间足够短时，最大和最小截面积之差就能一致地小到任意程度。若还有 $|A'|\le M$，上面的 $\varepsilon(\delta)$ 直接取 $M\delta$ 即可。
+
+\greenbox{\textbf{回看楼梯}\quad 等分单位正方形的底边，每段多走 $(2-\sqrt 2)/n$。这个误差明明趋于零，为什么还不行？试把它除以这一段的横宽 $1/n$。}
+
+\clearpage
+\titleline{二、下笔前，给你切出的那一片起个名字}
+\step{先看一个会动的例子}一条长 $L$、线密度为 $\lambda$ 的均匀软链刚好垂在平台边缘。从静止开始，缓慢地把它全部拉上光滑平台，忽略弯折处的阻力，求外力做的功。试着给下面两个积分各配一句话。
+\begin{center}
+\begin{minipage}{.36\linewidth}\centering
+\begin{tikzpicture}
+\fill[black!8] (0,0) rectangle (2.9,-3.1);
+\draw[thick] (0,0)--(2.9,0)--(2.9,-3.1);
+\draw[curve,line width=2pt] (.85,.1)--(2.8,.1) arc (90:0:.2)--(3,-2.35);
+\draw[hi,line width=3pt] (3,-1.45)--(3,-1.7);
+\draw[->,deepred] (1.65,.45)--(.2,.45) node[midway,above] {$F$};
+\draw[<->] (3.48,0)--(3.48,-2.35) node[midway,right] {$L-x$};
+\node[below] at (1.45,-.15) {已拉上 $x$};
+\draw[->] (1.1,-1.57) node[left] {一段链}--(2.87,-1.57);
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}{.60\linewidth}
+\textbf{按过程分。}已拉上 $x$ 时，还有 $L-x$ 悬着。再拉 $\dx$，手上所需的力近似不变。
+\[
+ W=\int_0^L\lambda g(L-x)\,\dx.
+\]
+\textbf{按物体分。}原先在平台下方 $y$ 处的一段，重 $\lambda g\,\dy$，最终升高 $y$。
+\[
+ W=\int_0^L y\,\lambda g\,\dy=\tfrac12\lambda gL^2.
+\]
+\end{minipage}
+\end{center}
+第一个积分里，$\dx$ 是手拉过的距离。第二个积分里，$\dy$ 是一段链的原长。两个积分都能算功，第一个的被积函数还直接给出了手上的拉力。
+
+\step{再看一段弧}令 $x=x(t),\ y=y(t)$。当 $t$ 增大，$\dx$ 可能为负，走过的路却仍在增加。对分段光滑的曲线，有
+\[
+ \D s=\sqrt{x'(t)^2+y'(t)^2}\,\dt,\qquad
+ x=r\cos\theta,\ y=r\sin\theta\ \Longrightarrow\
+ \D s=\sqrt{r^2+(r')^2}\,\da .
+\]
+第二式只要把 $x,y$ 分别对 $\theta$ 求导、平方相加即可。若曲线被走了两遍，上式也会算两遍。只有在运动路程问题里，这通常才是你想要的。
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.0cm}p{5.3cm}p{7.1cm}@{}}
+\toprule
+切出的东西 & 它贡献多少 & 画图时先确认什么\\
+\midrule
+窄条或窄扇形 & $w(y)\,\dy$ 或 $\tfrac12 r^2\,\da$ & $w$ 是全宽吗？射线从极点起都在区域内吗？\\[3pt]
+圆环或柱壳 & $\pi(R^2-r^2)\,\dz$ 或 $2\pi r\ell\,\dr$ & 哪些点转完以后会落在同一处？\\[3pt]
+旋转出的一圈带 & $2\pi r\,\D s$ & 半径量到轴，带宽沿母线量。\\[3pt]
+水下的一条窄带 & $\rho g d\,\D A$ & $d$ 从当前水面竖直向下量。\\[3pt]
+一小段引力源 & $Gm\,\D m/\ell^2$ & 指向哪儿？哪些分量可以相消？\\
+\bottomrule
+\end{tabular}
+\end{center}
+\notebox{\textbf{做题顺序}\quad A 组练习切片与选边界，B 组检查重复与误差，C 组从测量结果倒推物体。六题均可单做。提示集中放在题后，想独立试一遍可先停在第 8 页。}
+
+\qpage{A1}{同一槽水，两个读数}{108}{A 组 · 选变量 \qquad 题目 1}
+长 $L$ 的水平水槽两端竖直，沿长度方向各截面相同。端面以最低点为原点，向上为 $y$ 轴，槽壁满足
+\[
+ y=H\frac{x^2}{a^2},\qquad -a\le x\le a .
+\]
+水深 $h$，$0<h\le H$。水的密度为 $\rho$，重力加速度为 $g$。槽外为大气，水面敞开。只计水的表压，抽水时忽略损耗及进出口动能差。
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\begin{scope}
+\clip (-3,0) rectangle (3,2.04);
+\fill[blue!11] plot[domain=-2.8:2.8,samples=70] (\x,{.36*\x*\x})--cycle;
+\fill[deepred!35] (-1.51,.81) rectangle (1.51,.94);
+\end{scope}
+\draw[axis] (-3.25,0)--(3.3,0) node[right] {$x$};
+\draw[axis] (0,-.15)--(0,3.36) node[right] {$y$};
+\draw[curve] plot[domain=-2.8:2.8,samples=70] (\x,{.36*\x*\x});
+\draw[curve] (-2.38,2.04)--(2.38,2.04) node[right] {水面};
+\draw[dashed] (-2.8,2.82)--(2.8,2.82);
+\draw[<->] (-1.48,.81)--(1.48,.81) node[pos=.72,below] {$w(y)$};
+\node[below left] at (0,0) {$O$};
+\draw[<->] (-3,0)--(-3,2.82) node[midway,left] {$H$};
+\begin{scope}[shift={(5,0)}]
+\fill[blue!11] (0,0) rectangle (5,2.04);
+\fill[deepred!35] (0,.81) rectangle (5,.94);
+\draw[thick] (0,2.82)--(0,0)--(5,0)--(5,2.82);
+\draw[curve] (0,2.04)--(5,2.04);
+\draw[dashed] (0,2.82)--(5,2.82) node[right] {槽口};
+\draw[<->] (.6,0)--(.6,2.04) node[midway,right] {$h$};
+\draw[->,deepred] (3.25,.88)--(3.25,2.82) node[midway,right] {$H-y$};
+\draw[<->] (0,-.25)--(5,-.25) node[midway,below] {$L$};
+\end{scope}
+\end{tikzpicture}
+\figcap{左为端面，右为纵剖面。红色标出同一高度的一条窄带和一层水。}
+\end{center}
+\begin{enumerate}
+\item 求端面上水的水平合力 $F(h)$ 和水的总体积 $V(h)$。若只知道 $F(h)$ 随水深的变化，怎样读出 $V(h)$？
+\item 将水全部抽到固定槽口高度 $H$，求最少做功 $W(h)$。有人发现满槽时 $W(H)=LF(H)$，便猜想对所有水深都有 $W(h)=LF(h)$。请给出精确的修正式，并解释多出来的功花在了哪里。
+\item 把端面换成任意连续全宽 $w(y)$ 的直槽，以上哪些关系仍成立？再用水面从 $h$ 降到 $0$ 的过程重算一次功。
+\end{enumerate}
+\difbar{108}{从计算走向建模。每次写高度差之前，先在图中指出它的两个端点。}
+\answerspace{9}
+
+\qpage{A2}{两张转动的心形纸片}{124}{A 组 · 选边界 \qquad 题目 2}
+两张纸片的尖点都钉在极点 $O$，每张覆盖从极点到边界的全部径向线段。它们的边界分别为
+\[
+ r_+(\theta)=a[1+\cos(\theta+\alpha)],\qquad
+ r_-(\theta)=a[1+\cos(\theta-\alpha)],
+ \qquad 0\le\alpha\le\frac{\pi}{2},\quad a>0 .
+\]
+记两张纸片的公共部分为 $D_\alpha$，其面积、边界总长分别为 $S(\alpha),P(\alpha)$。两块区域若只在极点相接，周长按两块的边界长度相加。
+\begin{center}
+\begin{tikzpicture}
+\foreach \ang/\u/\lab in {0/0/0,45/5.2/{\pi/4},90/10.4/{\pi/2}}{
+\begin{scope}[shift={(\u,0)},scale=.94]
+\fill[deepgreen!17] plot[domain=0:360,samples=241,variable=\t] ({(1+cos(\t)*cos(\ang)-abs(sin(\t))*sin(\ang))*cos(\t)},{(1+cos(\t)*cos(\ang)-abs(sin(\t))*sin(\ang))*sin(\t)})--cycle;
+\draw[axis] (-1.58,0)--(2.35,0);
+\foreach \s/\col in {1/deepblue,-1/deepred}{
+\draw[thick,\col] plot[domain=0:360,samples=241,variable=\t] ({(1+cos(\t+\s*\ang))*cos(\t)},{(1+cos(\t+\s*\ang))*sin(\t)});}
+\fill (0,0) circle(1.5pt);
+\node at (.35,-2.47) {$\alpha=\lab$};
+\end{scope}}
+\end{tikzpicture}
+\figcap{蓝线为 $r_+$，红线为 $r_-$，绿色为公共部分。左图两条线完全重合。}
+\end{center}
+\begin{enumerate}
+\item 对 $0<\alpha<\pi/2$，沿一条射线从 $O$ 出发，先越过哪一条边界？找出两条曲线的全部公共点。只解 $r_+(\theta)=r_-(\theta)$ 会漏掉什么？
+\item 求 $S(\alpha)$ 和 $P(\alpha)$。写出弧长积分后，指出在哪个角度要特别检查根号的符号。
+\item 在整个参数区间内，面积与周长是否同增同减？若从完全重合开始只转开一个很小的角，求
+$\displaystyle\lim_{\alpha\to0^+}\frac{S(0)-S(\alpha)}{P(0)-P(\alpha)}$，并说明它的量纲。
+\end{enumerate}
+\difbar{124}{同一个公共区域，面积要认准每条射线的终点，周长还要把各段弧走完一次。}
+\answerspace{8}
+
+\qpage{B1}{转轴可以滑动，体积在哪里最小？}{132}{B 组 · 重复计数 \qquad 题目 3}
+在统一的长度单位下，将三角形
+\[
+ T=\{(x,y):0\le y\le x\le1\}
+\]
+绕直线 $x=c$ 旋转一周，$0\le c\le1$。记所得立体的体积为 $V(c)$。同一处空间无论被扫过几次，都只算一次。
+\begin{center}
+\begin{tikzpicture}
+\begin{scope}[scale=4.2]
+\fill[shadeblue] (0,0)--(1,0)--(1,1)--cycle;
+\draw[axis] (-.1,0)--(1.18,0) node[right] {$x$};
+\draw[axis] (0,-.05)--(0,1.1) node[above] {$y$};
+\draw[curve] (0,0)--(1,1)--(1,0);
+\draw[dashed,deepred] (.64,-.1)--(.64,1.1) node[above] {$x=c$};
+\draw[hi] (.42,0)--(.42,.42);
+\draw[very thick,deepgreen] (.86,0)--(.86,.86);
+\draw[<->] (.42,.65)--(.64,.65) node[midway,above] {$r$};
+\draw[<->] (.64,.65)--(.86,.65) node[midway,above] {$r$};
+\node[below] at (.42,0) {$c-r$};
+\node[below] at (.86,0) {$c+r$};
+\node[right] at (1,1) {$(1,1)$};
+\node[below left] at (0,0) {$O$};
+\end{scope}
+\begin{scope}[shift={(8.2,0)},scale=4.2]
+\fill[shadeblue] (0,0)--(1,0)--(1,1)--cycle;
+\draw[axis] (-.1,0)--(1.18,0) node[right] {$x$};
+\draw[axis] (0,-.05)--(0,1.1) node[above] {$y$};
+\draw[curve] (0,0)--(1,1)--(1,0);
+\draw[dashed,deepred] (.64,-.1)--(.64,1.1) node[above] {$x=c$};
+\foreach \v in {.13,.47,.8}{\draw[hi] (\v,\v)--(1,\v);}
+\node[below] at (1,0) {$1$};
+\node[below left] at (0,0) {$O$};
+\end{scope}
+\end{tikzpicture}
+\figcap{左图取等距的两条竖线，右图在三个高度取水平线段。}
+\end{center}
+\begin{enumerate}
+\item 某同学列出 $\displaystyle U(c)=2\pi\int_0^1 |x-c|\,x\,\dx$。先取 $c=\frac12$，用水平截面算出真体积，再求 $U(\frac12)-V(\frac12)$。指出多算的是哪部分。
+\item 保留柱壳法，改用半径 $r$ 为积分变量。写出每个壳的实际高度，求 $V(c)$ 的分段表达式。再用水平截面核对 $c>\frac12$ 的情形。
+\item 求使体积最小的转轴和最小体积。若将三角形换成 $0\le y\le f(x)$，其中 $f$ 在 $[0,1]$ 连续且非负，同一半径处的壳高怎样写？给出一个使 $U$ 的相应算法恰好正确的充要条件。
+\end{enumerate}
+\difbar{132}{完整分类的难处在于，平面里两条互不相交的线段，在空间里可能生成同一片曲面。}
+\answerspace{7}
+
+\qpage{B2}{加工一只阶梯形套筒}{137}{B 组 · 近似的精度 \qquad 题目 4}
+把曲线 $r=r(z)>0$ 绕 $z$ 轴旋转一周，$0\le z\le H$。设 $r$ 有连续导数，且 $r'\ge0$。车床先把它加工成一叠同轴圆柱，第 $i$ 段的半径为 $r(z_{i-1})$，高为 $\Delta z_i=z_i-z_{i-1}$，其中 $0=z_0<\cdots<z_n=H$。
+\begin{center}
+\begin{tikzpicture}
+\foreach \u/\n/\lab in {0/3/{粗车},5.3/8/{细车},10.6/4/{用圆台连接}}{
+\begin{scope}[shift={(\u,0)},x=1.3cm,y=1.55cm]
+\draw[axis] (0,0)--(2.52,0) node[right] {$r$};
+\draw[axis] (0,0)--(0,1.94) node[above] {$z$};
+\draw[deepblue,line width=1pt] plot[domain=0:1.5,samples=60,variable=\t] ({sqrt(1+2*\t)},\t);
+\draw[dashed,gray] (0,1.5)--(2,1.5);
+
+\foreach \i in {1,...,\n}{
+\pgfmathsetmacro{\za}{1.5*(\i-1)/\n}
+\pgfmathsetmacro{\zb}{1.5*\i/\n}
+\pgfmathsetmacro{\ra}{sqrt(1+2*\za)}
+\pgfmathsetmacro{\rb}{sqrt(1+2*\zb)}
+\ifnum\n=4
+\draw[deepred,dashed,very thick] (\ra,\za)--(\rb,\zb);
+\fill[deepred] (\ra,\za) circle(1.2pt);
+\else
+\draw[deepred,thick] (\ra,\za)--(\ra,\zb);
+\ifnum\i<\n\draw[deepgreen,very thick] (\ra,\zb)--(\rb,\zb);\fi
+\fi}
+\node[below] at (1,-.12) {\lab};
+\end{scope}}
+\end{tikzpicture}
+\figcap{只画轴的一侧。红色竖边旋出圆柱侧壁，绿色横边旋出外露的水平圆环。}
+\end{center}
+加工后在外表面镀膜，\textbf{上、下端面均不镀}，段与段之间露出的水平面要镀。设只计圆柱侧壁的面积为 $C_n$，实际镀膜面积为 $T_n$，理想光滑曲面的侧面积为 $S$。
+\begin{enumerate}
+\item 当最大段高趋于零，求 $C_n,T_n$ 的极限 $C,T$。水平面越来越窄，它们的总面积会消失吗？
+\item 从小圆台的侧面积出发，说明怎样得到 $S$。求对所有上述母线都成立的最小常数 $K$，使得
+$C\le S\le T\le KS$，并分别讨论三处等号。
+\item 取 $r(z)=\sqrt{a^2+2az}$，$H=3a/2$，$a>0$。求 $C,S,T$。若按光滑成品的用量备料，给足够细的阶梯件镀膜够用吗？
+\end{enumerate}
+\difbar{137}{第 1 页的楼梯绕轴旋转之后，每一段路程还要乘一个随位置改变的周长。}
+\answerspace{9}
+
+\qpage{C1}{轴上的引力能认出一只匀质圆环吗？}{141}{C 组 · 从读数反推分布 \qquad 题目 5}
+半径 $R$ 的细圆环位于 $xy$ 平面，圆心在原点。极角 $\theta$ 处的线密度 $\lambda(\theta)$ 连续、正且以 $2\pi$ 为周期。质量 $m$ 的质点放在 $P=(0,0,h)$，$h>0$。万有引力常量为 $G$。
+\begin{center}
+\begin{tikzpicture}
+\draw[axis] (0,-.3)--(0,3.1) node[above] {$z$};
+\draw[axis] (-3,0)--(3.3,0) node[right] {$x$};
+\draw[axis] (1.9,-1.24)--(-1.9,1.24) node[above] {$y$};
+\draw[curve] (0,0) ellipse (2.5 and .95);
+\coordinate (Q) at ({2.5*cos(-48)},{.95*sin(-48)});
+\draw[dashed] (0,0)--(Q) node[midway,below] {$R$};
+\draw[hi,->] (0,2.6)--(Q) node[pos=.25,right] {$\sqrt{R^2+h^2}$};
+\fill (0,2.6) circle(1.6pt) node[left] {$P$};
+\fill (Q) circle(1.6pt) node[below right] {$Q$};
+\node[left] at (0,1.45) {$h$};
+\begin{scope}[shift={(9,1)}]
+\draw[axis] (-2.4,0)--(2.5,0) node[right] {$x$};
+\draw[axis] (0,-1.9)--(0,2.15) node[right] {$y$};
+\draw[gray,dashed] (0,0) circle(1.73);
+\draw[hi] (25:1.73) arc(25:205:1.73);
+\draw[curve] (205:1.73)--(25:1.73);
+\draw[->] (.98,0) arc(0:25:.98);
+\node[right] at (25:1.73) {$\varphi$};
+\node[left] at (205:1.73) {$\varphi+\pi$};
+\end{scope}
+\end{tikzpicture}
+\figcap{左图为整环，右图俯视。第三问只保留红色半环，角度始终相对固定的坐标轴测量。}
+\end{center}
+\begin{enumerate}
+\item 写出整环对 $P$ 的三个引力分量。若总质量已知，向下的分力是否还取决于质量的分布？在哪个高度向下的分力最大？
+\item 在轴上每一个高度，测到的\textbf{整个力向量}都与某线密度为 $\lambda_0$ 的匀质环一致。能断定 $\lambda\equiv\lambda_0$ 吗？写出判据并证明你的判断。
+\item 固定 $h$，每次仅保留从极角 $\varphi$ 到 $\varphi+\pi$ 的那一半圆弧，测完复原。所有起角下都测得向下分力相同，能断定匀质吗？若还记录两个水平分力，试给出由这三条读数曲线求 $\lambda(\varphi)$ 的公式。
+\end{enumerate}
+\difbar{141}{同样是无穷多个读数，改变观测高度和改变圆弧的起点，能提供的信息有何差别？}
+\answerspace{9}
+
+\qpage{C2}{水往上涨，压力中心跟着走}{148}{C 组 · 从读数反推形状 \qquad 题目 6}
+回到 A1 的竖直端面，这次遮住轮廓。只知高度 $y\in[0,H]$ 处的水平截线是一条关于竖直中线对称的线段，全宽 $w(y)$ 连续，且在 $y>0$ 时为正。水深为 $h$ 时，合力大小为 $F(h)$。
+\begin{center}
+\begin{minipage}{.39\linewidth}\centering
+\begin{tikzpicture}
+\fill[shadeblue] (-2,3.6)--(2,3.6)--(1.3,0)--(-1.3,0)--cycle;
+\draw[curve] (-2,3.6)--(2,3.6) node[right] {水面};
+\draw[dashed] (0,0)--(0,4);
+\draw[<->] (-1.456,.8)--(1.456,.8) node[pos=.7,below] {$w(y)$};
+\draw[<->,deepred] (0,3.6)--(0,1.29) node[midway,left] {$d(h)$};
+\fill[deepred] (0,1.29) circle(2pt) node[right] {$C$};
+\draw[<->] (-2.23,0)--(-2.23,3.6) node[midway,left] {$h$};
+\draw[gray] (-2,0)--(2,0);
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}{.57\linewidth}
+水面下 $d(h)$ 处的点 $C$ 称为压力中心。若把全部压力集中到 $C$，它对水面处水平轴的力矩与原来各条窄带的力矩之和相等。这里力矩取大小，等于力乘垂直力臂。于是
+\[
+             F(h)d(h)=\int_0^h(h-y)\,\D F,
+\]
+其中 $\D F$ 表示高度 $y$ 处窄带所受的力。左图以梯形为例说明记号。
+\end{minipage}
+\end{center}
+\begin{enumerate}
+\item 不直接计算压力中心，先证
+\[
+             F(h)d(h)=2\int_0^h F(t)\,\dt .
+\]
+若已知整条 $F(h)$ 曲线，能否唯一确定端面？
+\item 实验显示每个水深下都恰有 $d(h)=4h/7$。能否据此认定端面是 A1 的抛物线形？还差哪一个读数才能确定它的尺寸？
+\item 把 $4/7$ 换成常数 $k$。完整刻画哪些 $k$ 可能出现，以及对应的所有 $w$。若另要求槽底宽度严格为正，答案如何改变？
+\item 如果仅在满槽时测得 $F(H)$ 和 $d(H)=4H/7$，构造两个轮廓不同却都符合记录的端面。能否让它们连槽口宽度也相同？
+\end{enumerate}
+\difbar{148}{承接 Day 22 的变限积分。结论里的“每个水深”一旦改为“满槽时”，就要重新考虑唯一性。}
+\answerspace{8}
+
+\sol{提示}{先看第一句，仍然卡住再看下一句}
+\step{A1 \quad 同一层水有两种高度差}
+端面上的窄条面积是 $w(y)\dy$。沿槽的长度方向把它拉长 $L$，就得到一层水。水压取决于头顶有多少水，提升功取决于离出口还有多远。
+
+把 $h$ 当作变量时，先把 $\int_0^h(h-y)w(y)\dy$ 拆成两项再求导。水面下降时，用正的厚度记录被抽走的水，别让功的符号跟着下降方向走。
+
+\step{A2 \quad 先用一条射线试探}
+两式作差，只看 $\sin\theta$ 的符号。极点是单独的一种情形，角度不同也能表示同一点。
+
+上半平面的边界弧中间可能经过极点。化简弧长时写出 $\sqrt{2+2\cos u}=2|\cos(u/2)|$，再决定积分要拆成几段。最后一问可只比较两个右导数。
+
+\step{B1 \quad 先把半径固定下来}
+把左图的两条线段移到同一条竖线上，涂色看它们合在一起有多高。比较 $c$ 和 $1-c$，看哪边先用完。
+
+改成水平截面，线段 $[y,1]$ 转完后，若 $y>c$，中间有孔。若 $y\le c$，还需比较 $c-y$ 和 $1-c$。检查分段式在 $c=\frac12$ 处是否接上。
+
+\step{B2 \quad 圆环可以先加完再取极限}
+相邻两段之间外露的面积是两个圆面积之差。仔细看最上面一段圆柱实际使用的是哪个半径。
+
+若母线在一小段上升高 $u$、向外伸出 $v$，比较 $u$、$\sqrt{u^2+v^2}$ 和 $u+v$。想知道常数能否更小，可以先找一条让每一小段都取等的直线。
+
+\step{C1 \quad 改变高度时，哪些量始终没有变？}
+先写从 $P$ 指向环上一点的单位向量。造反例时，让直径两端的线密度相同，再让总质量不变。
+
+半环起点略微前移，后端少一小段，前端多一小段。两端相差 $\pi$，竖直投影同号，水平投影反号。对三个变限积分求导，看看能得到端点密度的和还是差。
+
+\step{C2 \quad 把力矩和合力分别看成水深的函数}
+先对力矩求导，再想想 $F(0)$ 和力矩的初值。若 $d(h)=kh$，可把条件变成 $hF'=pF$，试对 $F(h)/h^p$ 求导。
+
+\greenbox{\textbf{第 (4) 问的额外提示}\quad 设 $u=y/H$。想让满槽的力和力矩都不变，可给原宽度加一个小扰动 $q(u)$。若 $q$ 是某个函数的三阶导数，分部积分三次会怎样？怎样让所有端点项都消失？}
+
+\sol{A1 解答}{水面以下的深度与水层要走的路}
+\step{(1) 一条窄带，一层水}
+从 $x=\pm a\sqrt{y/H}$ 读出全宽 $w(y)=2a\sqrt{y/H}$。在高度 $y$ 取厚度 $\dy$，该处离水面的距离是 $h-y$。端面上这一条受的水平力与这一层的体积分别为
+\[
+ \D F=\rho g(h-y)w(y)\dy,\qquad
+ \D V=Lw(y)\dy .
+\]
+水对同一块平面上各处的压力方向相同，所以这里能直接加大小。于是
+\begin{align*}
+ F(h)&=\frac{2a\rho g}{\sqrt H}\int_0^h(h\sqrt y-y^{3/2})\dy
+ =\frac{2a\rho g}{\sqrt H}\left(\frac23-\frac25\right)h^{5/2}
+ =\boxed{\frac{8a\rho g}{15\sqrt H}h^{5/2}},\\
+ V(h)&=\frac{2aL}{\sqrt H}\int_0^h\sqrt y\,\dy
+ =\boxed{\frac{4aL}{3\sqrt H}h^{3/2}} .
+\end{align*}
+直接求导可见 $LF'(h)=\rho gV(h)$。为什么对水深求一次导，压强里的深度就消失了？不妨把宽度保留下来算一次。
+\[
+ \frac{F(h)}{\rho g}=h\int_0^h w(y)\dy-\int_0^h yw(y)\dy
+ \quad\Longrightarrow\quad
+ \frac{F'(h)}{\rho g}=\int_0^h w(y)\dy+hw(h)-hw(h).
+\]
+导数就是浸水面积乘 $\rho g$。水多涨一点，原来浸湿的各点压强都等量增加。新浸湿的那条带子既窄，压强又小，对合力没有一阶贡献。
+
+\step{(2) 水要提到槽口}
+每层水的重力是 $\rho g Lw(y)\dy$，升高 $H-y$。把这个距离拆成 $(h-y)+(H-h)$ 就有
+\begin{align*}
+ W(h)&=\rho gL\int_0^h(H-y)w(y)\dy
+ =\boxed{LF(h)+\rho gV(h)(H-h)}\\
+ &=\frac{4a\rho g L}{15\sqrt H}\,h^{3/2}(5H-3h).
+\end{align*}
+$LF(h)$ 恰好够把全部水提到原水面。余下的水面至槽口这一段，每层都要走同样远。只要 $0<h<H$，修正项就严格为正。
+
+\step{(3) 再按抽水的先后次序算}
+水面经过高度 $t$ 时，抽走体积为 $Lw(t)\dt$ 的薄层需要提升 $H-t$。把各层按高度从低到高相加，得到
+\[
+ W(h)=\int_0^h \rho g(H-t)V'(t)\dt
+ =\rho g\left[(H-h)V(h)+\int_0^h V(t)\dt\right].
+\]
+最后一步用了分部积分及 $V(0)=0$。代入 $V=LF'/(\rho g)$，再得上式。可见导数关系、功的修正式都与抛物线无关，只有具体的幂次和系数用到了轮廓。
+
+\greenbox{\textbf{留给 C2 的一步}\quad 再求一次导数就有 $F''(h)=\rho g w(h)$。合力曲线的二阶导数越大，该高度的端面就越宽。}
+
+\sol{A2 解答}{同一条边界，扇形取面积，弧段取长度}
+\step{(1) 先判里外，再单看极点}
+\[
+ r_+(\theta)-r_-(\theta)=-2a\sin\theta\sin\alpha .
+\]
+在 $0<\theta<\pi$ 时，先碰到 $r_+$，在 $\pi<\theta<2\pi$ 时先碰到 $r_-$。若某半径为零，沿该方向刚出发便离开纸片。两条曲线在非极点处必须有相同极角，故公共点中有
+\[
+ \bigl(a(1+\cos\alpha),0\bigr),\qquad
+ \bigl(-a(1-\cos\alpha),0\bigr)
+\]
+（直角坐标）。另有 $O$，它分别对应 $\theta=\pi-\alpha$ 和 $\pi+\alpha$。当 $0<\alpha<\pi/2$ 时这三个点互异。只联立同角的半径方程，找不到最后一个点。
+
+\step{(2) 上半部的面积和弧长}
+关于横轴反射恰好交换两张纸片，所以上半部算完乘二。换元 $u=\theta+\alpha$ 得
+\begin{align*}
+ S(\alpha)&=2\cdot\frac12\int_0^\pi r_+^2(\theta)\da\\
+ &=a^2\int_\alpha^{\pi+\alpha}\left(\frac32+2\cos u+\frac12\cos 2u\right)\du
+ =\boxed{a^2\left(\frac{3\pi}{2}-4\sin\alpha\right)}.
+\end{align*}
+周长要沿上半部较小的那条极径的端点走。极点把弧分成两段，只有一个点重合，不会多计长度。在这条弧上
+\[
+ \sqrt{r_+^2+(r_+')^2}
+ =a\sqrt{(1+\cos u)^2+\sin^2 u}=2a|\cos(u/2)|.
+\]
+在 $u=\pi$，也就是 $\theta=\pi-\alpha$ 处，余弦变号。故
+\begin{align*}
+ P(\alpha)&=4a\left(\int_\alpha^\pi \cos\frac u2\,\du
+ -\int_\pi^{\pi+\alpha}\cos\frac u2\,\du\right)\\
+ &=\boxed{8a\left(2-\sin\frac\alpha2-\cos\frac\alpha2\right)}.
+\end{align*}
+$\alpha=0$ 时直接按一张纸片计算得 $S=3\pi a^2/2,\ P=8a$，公式仍然成立。$\alpha=\pi/2$ 时上下两弧各自回到极点，仍可逐段相加。
+
+\step{(3) 刚转开时}
+内点处 $S'=-4a^2\cos\alpha<0$，$P'=-4a(\cos\frac\alpha2-\sin\frac\alpha2)<0$。两者都严格递减。将分子分母同时除以 $\alpha$，再取右极限，得到
+\[
+ \lim_{\alpha\to0^+}\frac{S(0)-S(\alpha)}{P(0)-P(\alpha)}
+ =\frac{-S'_+(0)}{-P'_+(0)}=\frac{4a^2}{4a}=\boxed a .
+\]
+面积除以长度，结果具有长度量纲。若把两张纸片同时放大一倍，这个比值也应放大一倍。
+
+\sol{B1 解答}{一只柱壳究竟有多高？}
+\step{(1) 让转轴先停在正中间}
+在高度 $y$，原来的水平线段是 $[y,1]$。当 $y\le\frac12$ 时它跨过转轴，右端离轴更远，旋出半径 $\frac12$ 的圆盘。当 $y>\frac12$ 时，它只在轴的右边，圆盘中心要挖去一个半径 $y-\frac12$ 的孔。因此
+\[
+ V(\tfrac12)=\pi\int_0^1\tfrac14\dy-\pi\int_{1/2}^1(y-\tfrac12)^2\dy
+ =\frac{5\pi}{24}.
+\]
+另一方面，$U(\frac12)=2\pi(\frac1{48}+\frac5{48})=\pi/4$。多算的 $\pi/24$ 正是左半三角形旋出的圆锥体积。每个左侧点的镜像都在右半三角形中。
+
+\step{(2) 柱壳法}
+半径为 $r$ 的壳有两个可能来源。左边提供 $[0,c-r]$，前提是 $r\le c$。右边提供 $[0,c+r]$，前提是 $r\le1-c$。两段同时存在时，短的完全落在长的里面。记 $b=1-c$。
+\[
+ \ell(r)=
+ \begin{cases}
+ c+r,&0\le r\le b,\\
+ c-r,& b<r\le c\quad(c>b),\\
+ 0,&r>\max\{b,c\}.
+ \end{cases}
+\]
+所以先算右侧，再补上只有左侧才能到达的那些壳。由 $V=2\pi\int r\ell(r)\dr$ 得
+\[
+ \frac{V(c)}{\pi}=
+ \begin{cases}
+ cb^2+\frac23 b^3=b^2-\frac13 b^3,&0\le c\le\frac12,\\[2pt]
+ cb^2+\frac23 b^3+\left[cr^2-\frac23r^3\right]_b^c
+ =\frac13(c^3+4b^3),&\frac12<c\le1.
+ \end{cases}
+\]
+\textbf{截面复核。}当 $c>b$，在 $y=c-b$ 处两端等距，$y=c$ 处开始出现孔。于是
+\[
+ \frac V\pi=\int_0^{c-b}(c-y)^2\dy+\int_{c-b}^1 b^2\dy-\int_c^1(y-c)^2\dy
+ =\frac{c^3-b^3}3+2b^3-\frac{b^3}3 .
+\]
+\begin{center}
+\begin{tikzpicture}[scale=.83]
+\foreach \u/\outer/\inner/\lab in {0/1.1/0/{y<c-b},6/.78/0/{c-b<y<c},12/.78/.36/{c<y<1}}{
+\begin{scope}[shift={(\u,0)}]
+\filldraw[draw=deepblue,fill=shadeblue] (0,0) circle (\outer);
+\ifdim\inner pt>0pt \filldraw[draw=deepblue,fill=white] (0,0) circle (\inner);\fi
+\draw[hi] (\inner,0)--(\outer,0);
+\fill (0,0) circle (1.2pt);
+\node[below] at (0,-1.14) {$\lab$};
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+\step{(3) 最小值与一般判据}
+左段 $V'/\pi=-2b+b^2<0$，右段 $V'/\pi=c^2-4b^2$ 在 $c=2/3$ 处由负变正。两段在 $1/2$ 处连续，故最优轴为 $\boxed{x=2/3}$，最小体积 $\boxed{4\pi/27}$。
+
+将 $f$ 在区间外补零。真实壳高为 $\max\{f(c-r),f(c+r)\}$，相加法多算了
+\[
+ 2\pi\int_0^{\min(c,1-c)}r\min\{f(c-r),f(c+r)\}\dr .
+\]
+因原区间上连续且非负，差为零当且仅当每个 $0<r\le\min(c,1-c)$ 都有 $f(c-r)f(c+r)=0$。若某处两者都正，附近一段也都正。轴在端点时条件自动满足。
+
+\sol{B2 解答}{两种越来越细的加工方法}
+\step{(1) 侧壁与台肩分开算}
+记 $r_i=r(z_i)$。圆柱侧壁面积是一个左端点和。每道台肩的内、外半径恰是前后两段圆柱的半径。
+\begin{align*}
+ C_n&=2\pi\sum_{i=1}^n r_{i-1}\Delta z_i
+ \longrightarrow C=2\pi\int_0^H r(z)\dz,\\
+ T_n-C_n&=\pi\sum_{i=1}^{n-1}(r_i^2-r_{i-1}^2)
+ =\pi(r_{n-1}^2-r_0^2)\longrightarrow\pi[r(H)^2-r(0)^2].
+\end{align*}
+最后一个下标是 $n-1$，因为最高的圆柱用的就是这个半径。由牛顿--莱布尼茨公式，
+\[
+ T=2\pi\int_0^H r(1+r')\dz .
+\]
+只要上下端半径不同，台肩的总面积就不会消失。
+
+\step{(2) 小圆台怎样逼近}
+将相邻取样点用弦连接。斜边长由勾股定理给出，乘上下底周长的平均值，得这一小段圆台的侧面积
+\[
+ \pi(r_i+r_{i-1})\sqrt{(\Delta z_i)^2+(r_i-r_{i-1})^2}
+ =2\pi\frac{r_i+r_{i-1}}2\sqrt{1+r'(\xi_i)^2}\,\Delta z_i .
+\]
+这里 $\xi_i$ 来自拉格朗日中值定理。由 $r$ 的一致连续性，两端半径的平均值换成 $r(\xi_i)$ 时误差一致趋零，根号因子有界。故圆台侧面积和的极限正是讲义中的光滑旋转面面积
+\[
+ S=2\pi\int_0^H r\sqrt{1+r'^2}\dz .
+\]
+现在令 $v=r'\ge0$。逐点有
+\[
+ 1\le\sqrt{1+v^2}\le 1+v\le\sqrt2\sqrt{1+v^2}.
+\]
+第二个不等式平方后只差 $2v$，最后一个平方后只差 $(v-1)^2$。乘 $2\pi r$ 再积分即可。因权重严格为正且各差连续，积分取等要求处处取等。$C=S$ 或 $S=T$ 均当且仅当 $r$ 为常数。$T=\sqrt2S$ 当且仅当 $r(z)=r(0)+z$，故 $\boxed{K=\sqrt2}$ 确为最小。
+
+\step{(3) 实际用量}
+由 $r'=a/r$，有 $r\sqrt{1+r'^2}=\sqrt{2a^2+2az}$。于是
+\begin{align*}
+ C&=2\pi\left[\frac{(a^2+2az)^{3/2}}{3a}\right]_0^{3a/2}
+ =\frac{14\pi a^2}3,\qquad T=C+3\pi a^2=\frac{23\pi a^2}3,\\
+ S&=\frac{2\pi}{3a}\left[(2a^2+2az)^{3/2}\right]_0^{3a/2}
+ =\frac{2\pi a^2}{3}(5\sqrt5-2\sqrt2).
+\end{align*}
+由于 $T>S$ 且 $T_n\to T$，充分细的阶梯件按 $S$ 备料一定不够。单看外形贴合程度，会低估台肩所占的面积。
+
+\sol{C1 解答}{整环只留下三个积分，半环保留了端点}
+\step{(1) 先投影，再积分}
+记 $s=\sqrt{R^2+h^2}$，$B=GmR/s^3$。一小段弧的质量为 $\lambda(\theta)R\da$，从 $P$ 指向它的单位向量为 $(R\cos\theta,R\sin\theta,-h)/s$。因此
+\[
+ (F_x,F_y,F_z)=B\int_0^{2\pi}\lambda(\theta)
+ (R\cos\theta,R\sin\theta,-h)\da ,
+\]
+这里括号内的三项分别积分。总质量 $M=R\int_0^{2\pi}\lambda(\theta)\da$，故向下分力
+\[
+ D(h)=-F_z=\frac{GmMh}{(R^2+h^2)^{3/2}},\qquad
+ D'(h)=GmM\frac{R^2-2h^2}{(R^2+h^2)^{5/2}} .
+\]
+只要总质量一定，$D$ 就与分布无关，在 $h=R/\sqrt2$ 处由增转减，取得最大值 $2GmM/(3\sqrt3R^2)$。
+
+\step{(2) 所有高度的观察合在一起}
+匀质环的水平力为零。比较三个分量知，与它完全相同的充要条件是
+\[
+ \int_0^{2\pi}\lambda\,\da=2\pi\lambda_0,\qquad
+ \int_0^{2\pi}\lambda\cos\theta\,\da=
+ \int_0^{2\pi}\lambda\sin\theta\,\da=0 .
+\]
+调节 $h$ 只会改变积分外的系数。任取 $0<\varepsilon<1$，令
+$\lambda(\theta)=\lambda_0(1+\varepsilon\cos 2\theta)$。它严格为正且非常数，余弦项整周积分为零。又因 $\lambda(\theta+\pi)=\lambda(\theta)$，直径两端的水平分力恰好抵消。这个环通过了全部检验。
+
+\step{(3) 移动半环的两个端点}
+固定 $h$，记半环的实际读数为 $X,Y,D$，分别沿 $x$ 正向、$y$ 正向、竖直向下。先去掉已知系数，令
+\[
+ A(\varphi)=\frac{D(\varphi)}{Bh}=\int_\varphi^{\varphi+\pi}\lambda(\theta)\da,
+ \qquad (U,V)=\frac{(X,Y)}{BR}
+ =\int_\varphi^{\varphi+\pi}\lambda(\theta)(\cos\theta,\sin\theta)\da .
+\]
+记 $p=\lambda(\varphi)$，$q=\lambda(\varphi+\pi)$。变限积分求导给出
+\[
+ A'=q-p,\qquad U'=-(q+p)\cos\varphi,\qquad V'=-(q+p)\sin\varphi .
+\]
+因此只知道 $D$ 不变，等价于 $p=q$，上一问的反例依然奏效。若三个分量都测了，把后两式分别乘 $\cos\varphi,\sin\varphi$ 再相加，就得到 $-(q+p)$。消去 $q$ 得
+\[
+ \boxed{\lambda(\varphi)=-\tfrac12\big[A'(\varphi)+U'(\varphi)\cos\varphi+V'(\varphi)\sin\varphi\big]} .
+\]
+\greenbox{\textbf{为什么把两个水平分量一起用？}\quad 这样从头到尾都无需除以 $\cos\varphi$ 或 $\sin\varphi$，在坐标轴方向公式也成立。代回匀质环，$A'=0$，后两项之和为 $-2\lambda_0$，符号正好。}
+
+\sol{C2 解答}{整条记录能告诉我们什么？}
+\step{(1) 力矩里有两个相同的因子}
+一条窄带所受的力是 $\rho g(h-y)w(y)\dy$。对水面处的水平轴取矩时，力臂又是 $h-y$。记总力矩为 $J(h)$，于是
+\[
+ F(h)=\rho g\int_0^h(h-y)w(y)\dy,\qquad
+ J(h)=\rho g\int_0^h(h-y)^2w(y)\dy.
+\]
+把平方展开，再对各个变限积分求导。上端点产生的项合起来是 $(h-h)^2w(h)=0$，其余项给出
+\[
+ J'(h)=2\rho g\left(h\int_0^h w(y)\dy-\int_0^h yw(y)\dy\right)=2F(h).
+\]
+由 $J(0)=0$ 得 $\boxed{F(h)d(h)=J(h)=2\int_0^h F(t)\dt}$。类似地，
+\[
+ F'(h)=\rho g\int_0^h w(y)\dy,\qquad F''(h)=\rho g w(h).
+\]
+已知整条 $F$ 就能恢复全宽，端点取单侧极限。由于题设约定左右对称且每条截线是单一线段，左右边界就是 $x=\pm w(y)/2$。若撤去对称性，把各层分别水平平移，读数不会察觉。
+
+\step{(2) 压力中心在水面下 $4h/7$ 处}
+代入上式后求导，得到
+\[
+ \frac47\big[F(h)+hF'(h)\big]=2F(h)
+ \quad\Longrightarrow\quad hF'(h)=\tfrac52 F(h)\qquad(h>0).
+\]
+不用另外学习微分方程。把等式移到一边，乘以合适的幂，就能认出一个导数。
+\[
+ \left(\frac{F(h)}{h^{5/2}}\right)'=
+ \frac{hF'(h)-\tfrac52 F(h)}{h^{7/2}}=0 .
+\]
+由中值定理，$F(h)=Ah^{5/2}$，其中 $A>0$。再求两次导数得
+\[
+ w(y)=\frac{15A}{4\rho g}\sqrt y .
+\]
+边界满足 $|x|=w(y)/2$，确为抛物线。把所有宽度同时放大一倍，合力和力矩都加倍，压力中心却不动。因此这个比例只能确定形状，还要在任一已知正水深 $h_0$ 测一次力，才可由 $A=F(h_0)/h_0^{5/2}$ 定出尺寸。直接量槽口宽度也行。
+
+\bluebox{\textbf{从答案走回题目}\quad 若 $F(h)=Ah^{5/2}$，则
+$\displaystyle d(h)=\frac{2A\int_0^h t^{5/2}\dt}{Ah^{5/2}}=\frac47h$。
+这一回代很重要。求导时两边可能相差一个常数，回代可以排除这种可能。}
+
+\sol{C2 续解}{比例的范围与满槽时的反例}
+\step{(3) 先别把 $h=0$ 代进幂函数}
+由于 $d(h)$ 是各条窄带深度按所受压力加权的平均值，且内部各带权重为正，有 $0<d(h)<h$。故 $0<k<1$。与上一页同理，
+\[
+ hF'=pF,\qquad p=\frac2k-1>1,\qquad
+ F(h)=Ah^p,\qquad w(y)=\frac{Ap(p-1)}{\rho g}y^{p-2}\quad(y>0).
+\]
+若 $1<p<2$，靠近槽底时宽度会趋于无穷，与连续性矛盾。因此 $p\ge2$。反过来，设 $w(y)=By^s$，$B>0,\ s\ge0$，当 $s=0$ 时指常宽端面。直接积分得
+\[
+ F(h)=\frac{\rho g B h^{s+2}}{(s+1)(s+2)},\qquad
+ \frac{d(h)}h=\frac{2}{s+3}.
+\]
+于是全部答案为
+$\boxed{0<k\le 2/3,\quad w(y)=By^{2/k-3},\ B>0}$，在 $y=0$ 按连续性延拓。若还要求 $w(0)>0$，只剩 $k=2/3$ 和常宽矩形端面。
+
+\step{(4) 满槽的两个读数怎样被同时保留？}
+令 $u=y/H$。从上一页的抛物线端面 $w_1(y)=b\sqrt u$ 出发，$b>0$ 为槽口全宽。满槽时，力和力矩只分别用到两个权重 $1-u$、$(1-u)^2$。希望给宽度加一个不为零的函数 $q$，却使
+\[
+ \int_0^1(1-u)q(u)\du=\int_0^1(1-u)^2q(u)\du=0 .
+\]
+注意两个权重求三次导数都等于零。令
+\[
+ P(u)=u^4(1-u)^4,\qquad q(u)=P'''(u)
+ =24u(1-u)(1-2u)(1-7u+7u^2).
+\]
+对任意次数不超过二的多项式 $v$，分部积分三次可得
+\[
+ \int_0^1 vP'''\du=
+ \big[vP''-v'P'+v''P\big]_0^1-\int_0^1 v'''P\du=0 .
+\]
+端点项为零，因为 $P,P',P''$ 在两端同时为零。多留的一次零点还保证 $q(0)=q(1)=0$。取
+\[
+ \boxed{w_2(y)=b\left(\sqrt u+\frac{q(u)}{48}\right)} .
+\]
+在 $[0,1]$ 上有 $|1-7u(1-u)|\le1$，所以 $|q(u)|\le24u$，$w_2\ge b\sqrt u/2$。故新轮廓合法且与原轮廓不同。槽口宽度仍是 $b$，满槽的合力和力矩均未变，压力中心当然也未变。
+
+\greenbox{\textbf{回到 A1}\quad 只要两条宽度曲线在某处不同，$F''$ 就在该处不同，因而整条 $F$ 曲线不可能相同。这里的反例能通过满槽检验，却一定会在某个中间水深露出差别。}
+
+\end{document}

@@ -1,0 +1,735 @@
+% !TEX program = xelatex
+% ============================================================
+%  数学每日一题  ·  Day 16
+%  主题：第四章 4.4 方程组解的结构（基础解系 · 解空间 · 非齐次通解）
+%  卷首：三个数总纲 + 同一件事的六种说法 + 定理网络 + 入口判定表
+%  编译：xelatex MathDaily_Day16.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.05cm,right=2.05cm,top=2.4cm,bottom=2.3cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+\definecolor{shadeblue}{RGB}{236,241,248}
+\definecolor{shadegreen}{RGB}{234,244,238}
+
+\newcommand{\D}{\mathrm{d}}
+\newcommand{\dx}{\D x}
+\newcommand{\rA}{r(A)}
+\newcommand{\rB}{r(A\mid b)}
+\newcommand{\N}{\mathcal{N}}
+
+\theoremstyle{definition}
+\newtheorem{problem}{题目}
+\newtheorem*{remark}{注}
+
+\newcommand{\difbar}[2]{%
+  \nopagebreak[4]%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \draw[deepred,line width=1.3pt] ({#1*10/200},-0.22) -- ({#1*10/200},0.22);
+    \node[above,font=\scriptsize,deepred] at ({#1*10/200},0.22) {本题 #1};
+  \end{tikzpicture}\\[3pt]
+  {\small 参照系：#2}
+  \end{center}
+}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.99\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\bluebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadeblue}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\greenbox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadegreen}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\newcount\aslines
+\newcommand{\answerspace}[1]{%
+  \par\vspace{4pt}%
+  \aslines=0
+  \loop\ifnum\aslines<#1
+    \advance\aslines by 1
+    \noindent\textcolor{gray!50}{\rule{\linewidth}{0.4pt}}\par\vspace{0.9\baselineskip}%
+  \repeat
+  \vspace{4pt}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 16}
+\fancyhead[R]{\small\color{deepblue}方程组解的结构 · 基础解系 · 解空间}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=2pt,topsep=3pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 数学每日一题}\\[6pt]
+{\large Day 16 \quad$\mid$\quad 方程组解的结构：把"反复三遍"并成一次}\\[4pt]
+{\small 难度基准按最近同主题题校准（Day 13 B3 $=130$、Day 15 C3 $=140$）}
+\end{center}
+
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.8pt}
+\vspace{4pt}
+
+\notebox{%
+\textbf{今日范围}\quad 4.4 方程组解的结构：齐次解的性质与解空间、基础解系（定义 4.16）、$\dim\N(A)=n-r$、
+通解结构、非齐次解的性质与定理 4.11（通解 $=$ 特解 $+$ 导出组通解）。
+今天不引入内积、特征值；一切论证只能落在"$r$、$n$、$r(A\mid b)$"这三个数上。
+
+\textbf{先回答你最想问的那句："这不都是同一件事情吗？"}\quad 是同一件事。整个第四章只由三个数决定：
+\[
+n\ (\text{未知量个数}),\qquad r=\rA\ (\text{有效信息的条数}),\qquad r'=\rB\ (\text{把 }b\text{ 也算进去之后的条数}).
+\]
+\begin{itemize}[leftmargin=1.2em]
+\item $r'=r+1$：$b$ 带来了新信息，方程组\emph{被矛盾掉}——无解。
+\item $r'=r$：有解。再看 $r$ 与 $n$：$r=n$ 时\emph{信息刚好够}，唯一解；
+$r<n$ 时\emph{信息不够}，差 $n-r$ 条，于是解集是一个 $n-r$ 维的"平面"：$\eta+\N(A)$。
+\end{itemize}
+这两行就是全部。后面所有定义、定理，都是在用不同的语言描述这两行里的同一个结构。
+
+\textbf{关于难度}\quad 你说线代比高数难，我同意：高数的难在"算"，线代的难在"选"。所以今天不靠加大计算量，
+而是把"该选哪个入口"变成题目的一部分——每题解答都标了它用的是哪一条定理（对应你笔记里的编号）。
+}
+
+\vspace{2pt}
+\noindent\textbf{\large 一、同一件事的六种说法}\quad{\small（把这张表背下来，比背定义省力）}
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}p{6.0cm}p{7.4cm}p{2.6cm}@{}}
+\toprule
+你在书上看到的话 & 它其实在说什么 & 由哪个数读出\\
+\midrule
+$\rA=r$ & 行最简形里有 $r$ 个主元，其余行全是零 & $r$\\
+主元列 & 列向量组的一个极大无关组（列的位置就告诉我们选哪几个） & $r$\\
+非主元列 & 可以写成前面主元列的组合；它对应一个\emph{自由变量} & $n-r$\\
+$\alpha_{1},\dots,\alpha_{m}$ 线性相关 $\iff\rA<m$ & 有列是别人的组合，即"有冗余信息" & $r$ 与 $m$\\
+$\alpha_{1},\dots,\alpha_{m}$ 线性无关 $\iff\rA=m$ & 每条信息都是新的，没有冗余 & $r$ 与 $m$\\
+基础解系含 $n-r$ 个向量 & 差 $n-r$ 条信息，所以有 $n-r$ 个"可自由取"的方向 & $n-r$\\
+$\dim\N(A)=n-r$ & 解集是 $n-r$ 维子空间（基础解系就是它的基） & $n-r$\\
+自由变量个数 $=n-r$ & 与上一行完全是同一句话 & $n-r$\\
+$\rB=\rA$（相容） & $b$ 可以被列向量组表示，即"$b$ 不新" & $r'$\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\vspace{2pt}
+\greenbox{\textbf{一句话}：上表九行其实是同一个等式的九个投影——
+$\;r+(n-r)=n$。秩数主元，维数数自由变量，两者互补。
+所以"线性无关""解空间维数""自由变量个数"从来不是三件事，而是同一个数的两种读法：
+\emph{数主元得 $r$，数非主元得 $n-r$}。}
+
+\vspace{4pt}
+\noindent\textbf{\large 二、为什么你会觉得"反反复复来了三遍"}
+
+\vspace{2pt}
+因为课程确实换过三次语言，而这三次是三个不同的\emph{观察层级}：
+
+\begin{center}
+{\small
+\begin{tabular}{@{}p{3.2cm}p{4.6cm}p{7.4cm}@{}}
+\toprule
+第几遍 & 看的是什么 & 问的问题 / 对应的题型\\
+\midrule
+第三章（秩） & 一个\emph{数} & "够不够"：能不能表示？系数矩阵与增广矩阵的秩是否相等？\\
+第四章前半（相关/无关） & 一\emph{组}向量 & "有没有多余的"：判定无关性、找极大无关组、证秩不等式\\
+第四章后半（解空间） & 一个\emph{集合} & "解的全体长什么样"：基础解系、通解、解的个数\\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+\vspace{2pt}
+三次的题型截然不同，正是因为它们问的是不同层级的问题（\emph{够不够} / \emph{多不多} / \emph{像什么}）。
+但底层永远是同一张行最简形。你觉得"定义在反复说同一件事"，这个直觉是对的；
+而"做题时却完全没有思路"，是因为\emph{题面没有告诉你该降到哪一层}——这正是下一节要解决的。
+
+\vspace{4pt}
+\noindent\textbf{\large 三、你的定理网络（按你的笔记重排）}
+
+\vspace{2pt}
+把 4.1–4.10（再加今天的 4.11）按"谁推出谁"排成一条主链，它只有一条主线：
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}c@{\ }c@{\ }c@{\ }c@{\ }c@{}}
+$\underbrace{\text{D4.2}}_{\text{线性表示}}$ & $\Rightarrow$ & $\underbrace{\text{T4.1}}_{\text{表示}\iff\text{有解}}$ & $\Rightarrow$ &
+$\underbrace{\text{T3.2}}_{\text{解的三种情形}}$
+\\[6pt]
+ & & $\Downarrow$ & & $\Downarrow$
+\\[2pt]
+$\underbrace{\text{D4.3}}_{\text{相关/无关}}$ & $\Rightarrow$ & $\underbrace{\text{T4.2}}_{r<m\iff\text{相关}}$ & $\Rightarrow$ &
+$\underbrace{\text{T3.3}}_{Ax=0\text{ 的解}}$
+\\[6pt]
+ & & $\Downarrow$ & & $\Downarrow$
+\\[2pt]
+$\underbrace{\text{T4.3}}_{\text{有人可被其余表示}}$ & $\Rightarrow$ & $\underbrace{\text{T4.4}}_{\text{无关}+\beta\Rightarrow\text{唯一表示}}$ & $\Rightarrow$ &
+$\underbrace{\text{T4.10}}_{\text{基础解系 }n-r\text{ 个}}$
+\\[6pt]
+ & & $\Downarrow$ & & $\Downarrow$
+\\[2pt]
+$\underbrace{\text{T4.6}}_{\text{初变保持列关系}}$ & $\Rightarrow$ & $\underbrace{\text{T4.7}}_{\text{行秩}=\text{列秩}}$ & $\Rightarrow$ &
+$\underbrace{\text{T4.11}}_{\text{非齐次通解}}$
+\\
+\end{tabular}
+\end{center}}
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}p{1.4cm}p{7.5cm}p{3.2cm}p{3.1cm}@{}}
+\toprule
+编号 & 一句话内容 & 由谁推出 & 它回答哪一面\\
+\midrule
+D4.2 & $\beta$ 可写成 $k_{1}\alpha_{1}+\cdots+k_{m}\alpha_{m}$ & （定义） & 存在性\\
+T4.1 & 可表示 $\iff$ 以 $\alpha_{i}$ 为列的方程有解 $\iff\rB=\rA$ & D4.2 + T3.2 & 存在性\\
+T4.2 & 相关 $\iff\rA<m$；无关 $\iff\rA=m$ & D4.3 + T3.3 & 冗余\\
+T4.3 & 相关 $\iff$ 至少有一个可由其余表示 & D4.3 & 冗余\\
+T4.4 & $\alpha_{i}$ 无关、添 $\beta$ 后相关 $\Rightarrow\beta$ 的表示唯一 & D4.2/D4.3 & 唯一性\\
+T4.5 & 两组互相表示 $\Rightarrow$ 组数关系，必有一组相关 & T4.1 & 冗余\\
+T4.6 & 初等\emph{行}变换不改变列向量间的线性关系 & T1.5 & 工具\\
+T4.7 & 行秩 $=$ 列秩（所以"秩"才是一个数） & T4.6 & 统一\\
+T4.8 & 表示关系 $\Rightarrow$ 秩的不等式 & T4.5 & 冗余\\
+T4.9 & 两两正交且非零的向量组必无关（此条要等内积一章） & D4.11 & 冗余\\
+T4.10 & $r<n$ 时基础解系恰含 $n-r$ 个，$\dim\N(A)=n-r$ & T4.2 + T3.3 & 结构\\
+T4.11 & $Ax=b$ 的通解 $=\eta_{0}+\text{导出组通解}$ & T4.10 & 结构\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\vspace{4pt}
+\noindent\textbf{\large 四、入口判定表}\quad{\small（拿到一道题，先用四个提问定位，再动手）}
+
+\vspace{2pt}
+\begin{enumerate}[label=\textbf{问\arabic*.},leftmargin=3.2em]
+\item \textbf{有没有 $b$？} 有 $b$（非齐次）→ 先算 $\rA$ 与 $\rB$，这一步就决定了"有解/无解"。
+\item \textbf{要求什么？} 求秩、判无关性、求通解、判参数——四类题四个出口（见下表）。
+\item \textbf{有没有符号？} 有参数时不能硬算，只能按"秩的分类"讨论：让某个子式为零的分界点，就是参数的分界点。
+\item \textbf{给的是矩阵还是向量组？} 给向量组就\emph{按列}拼成矩阵；一切定理的出口都是 $r$。
+\end{enumerate}
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{6.1cm}p{4.4cm}@{}}
+\toprule
+题面长什么样 & 走哪个入口 & 出口（用哪条）\\
+\midrule
+"求秩 / 求极大无关组" & 化行最简形，读主元列 & $r$，主元列编号\\
+"判断相关还是无关" & 拼成矩阵求 $r$，与列数比 & T4.2\\
+"求基础解系 / 通解" & 化行最简形，认自由变量 & T4.10\\
+"几解？" & 先 $\rB$ 与 $\rA$ 比，再比 $r$ 与 $n$ & T3.2 + T4.11\\
+"含参数，问何时有解/无穷多" & 先算行列式或子式找分界值 & 分类讨论 + T4.11\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\section*{五、题目}
+
+\noindent\textbf{题目 1}\quad（A1 · 先把六种说法对上账 · 难度 110）\quad
+设
+\[
+A=(\alpha_{1},\alpha_{2},\alpha_{3},\alpha_{4},\alpha_{5})
+=\begin{pmatrix}
+1&2&0&1&3\\
+0&0&1&2&1\\
+1&2&1&3&4
+\end{pmatrix}.
+\]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 只作一次行变换求出 $\rA$，并指出主元列（写出列号）。
+\item 判断 $\alpha_{1},\dots,\alpha_{5}$ 线性相关还是无关，依据是哪一条定理。
+\item 求 $\N(A)$ 的一组基与 $\dim\N(A)$；基础解系含几个向量？
+\item 把 $Ax=0$ 的通解写成"自由变量取 $c_{1},c_{2},c_{3}$"的形式，并说明 $c$ 的个数为什么必须等于 (3) 中的维数。
+\item 取 $\beta=(1,1,2)^{T}$，验证 $\beta=\alpha_{1}+\alpha_{3}$；写出 $Ax=\beta$ 的通解，并求 $\rB$。
+\item 一句话总结：这道题里出现了几个 \textbf{2}、几个 \textbf{3}？它们分别是什么东西？
+\end{enumerate}
+
+\difbar{110}{纯计算只有一步（$R_{3}-R_{1}$），难在 (6)：同一道题里"2"既是秩、又是主元个数、又是 $\rB$；
+"3"既是 $\dim\N$、又是自由变量个数、又是基础解系里向量的个数。\emph{能把它们数清楚，才算真懂}。}
+\answerspace{18}
+
+\noindent\textbf{题目 2}\quad（B1 · 同一组数据的四个问题 · 难度 125）\quad
+设
+\[
+B=\begin{pmatrix}
+1&0&2&1&1\\
+0&1&-1&1&5\\
+1&1&1&0&2\\
+0&0&0&1&2
+\end{pmatrix},\qquad
+c=\begin{pmatrix}3\\0\\1\\1\end{pmatrix},\qquad
+c'=\begin{pmatrix}1\\0\\0\\0\end{pmatrix}.
+\]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 求 $r(B)$ 与主元列；写出列向量组的一个极大无关组，并把其余每一列用它们表示。
+\item 求 $\N(B)$ 的一组基与 $\dim\N(B)$。
+\item 验证 $x^{(0)}=(0,0,1,1,0)^{T}$ 是 $Bx=c$ 的解，并写出 $Bx=c$ 的全部解。
+\item 判断 $Bx=c'$ 是否有解，写出你用的判据；再用"由某一行的等式直接看出矛盾"的方式解释一遍。
+\item 指出 (1)–(4) 分别对应"秩 / 维数 / 解的结构 / 相容性"中的哪一个，并说明它们为什么是同一个行最简形的四个侧面。
+\end{enumerate}
+
+\difbar{125}{四问共用一次化简，所以真正的难点是\emph{不要重复劳动}：化到行最简形一次，四个答案全部读出来。
+(4) 的两个判据（秩相等 / 某一行的左端全零而右端非零）必须都写——它们是同一个事实的代数版与算术版。}
+\answerspace{18}
+
+\noindent\textbf{题目 3}\quad（C1 · 特解与齐次解的组合 · 难度 130）\quad
+设 $A$ 为 $m\times n$ 矩阵，$b\ne0$，且 $Ax=b$ 有解。设 $\eta,\eta'$ 是 $Ax=b$ 的两个解，
+$\xi_{1},\xi_{2}$ 是导出组 $Ax=0$ 的基础解系。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 下列向量中哪些仍是 $Ax=b$ 的解？逐个判断并说明理由：
+$\eta+\xi_{1}$；\quad $\eta-\xi_{1}$；\quad $\eta+\eta'$；\quad $2\eta$；\quad
+$\tfrac12(\eta+\eta')$；\quad $3\eta-2\eta'$。
+\item 把上面判断的依据压缩成一条规则（关于系数的和）。
+\item 证明：$Ax=b$ 的任意两个解之差是 $Ax=0$ 的解；反过来，$Ax=b$ 的任一解加 $Ax=0$ 的任一解仍是解。
+\item 由此说明定理 4.11 的形式为什么只能是"$\eta_{0}+$ 导出组通解"，而不能漏掉任何一项。
+\end{enumerate}
+
+\difbar{130}{这一题的答案就是一张表：(1) 六个向量里哪些在"仿射平面"上。
+关键观察是"系数和为 $1$ 的组合仍是解"，$(\eta+\eta')/2$ 与 $3\eta-2\eta'$ 是这一条的两个不同应用。
+(4) 要说出"解集 = 一个点 + 一个子空间"这个几何图像。}
+\answerspace{14}
+
+\noindent\textbf{题目 4}\quad（C2 · 把 $r$、$r'$、$n$ 的关系排成一张表 · 难度 132）\quad
+设 $A$ 为 $m\times n$ 矩阵，$b\in\mathbb R^{m}$。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 填出下表（每一格写"有解/无解/唯一解/无穷多解"，并注明判据）：
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+情形 & $\rB$ 与 $\rA$ 的关系 & 解的个数 & 判据（用哪条定理）\\
+\midrule
+(i) & $\rB>\rA$ & & \\
+(ii) & $\rB=\rA=n$ & & \\
+(iii) & $\rB=\rA<n$ & & \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\item 为 (i)(ii)(iii) 各举一个 $3\times3$ 的具体例子（给出 $A$ 与 $b$，并写出解）。
+\item 齐次情形（$b=0$）只需两个数就能完全分类。把这张"两行表"写出来，并说明为什么齐次时\emph{不可能}无解。
+\item 用这张表解释一句话："非齐次方程组的解集或者是空集，或者是一个平移过的子空间"。
+\end{enumerate}
+
+\difbar{132}{表本身不难，难的是 (2) 的三个例子都要\emph{自己造}：造"无穷多"要让 $r<n$ 但 $r'=r$；
+造"无解"要让 $b$ 落在列空间外（例子里最好用一行"$0=$ 非零"的矛盾形式呈现）。
+(4) 是这张表的几何读法。}
+\answerspace{16}
+
+\noindent\textbf{题目 5}\quad（C3 · 含参数：先分界，再讨论 · 难度 138）\quad
+设
+\[
+A=\begin{pmatrix}1&1&1\\1&2&3\\1&4&a\end{pmatrix},\qquad b=\begin{pmatrix}1\\2\\4\end{pmatrix}.
+\]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 计算 $|A|$，找出参数的分界值。
+\item 分界值以外，方程组有唯一解。求出这个解，并注意它与 $a$ 的关系。
+\item 在分界值处，判断 $\rA$ 与 $\rB$，写出全部解（通解）。
+\item 说明：在分界值处，你在 (2) 求出的那个解扮演什么角色？它与 (3) 的通解是什么关系？
+\end{enumerate}
+
+\difbar{138}{含参数题的标准流程：先算行列式找分界值 → 分界值外直接用逆矩阵或 Cramer → 分界值处代入化成行最简形。
+(4) 是本题的意义所在：退化时"唯一解"并没有消失，它变成了通解里的那一个\emph{特解}。}
+\answerspace{14}
+
+\noindent\textbf{题目 6}\quad（C4 · 解的个数只有两种 · 难度 145）\quad
+设 $A$ 为 $m\times n$ 矩阵，$r=\rA$，$b\in\mathbb R^{m}$，且已知 $Ax=b$ 有解。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 证明：$r=n$ 时 $Ax=b$ 恰有一个解。
+\item 证明：$r<n$ 时 $Ax=b$ 有无穷多个解（不能只说"$n-r$ 个自由变量"，要真的造出无穷多个互不相同的解）。
+\item 反过来：若某个方程组的解集恰好有 $3$ 个解，能推出什么矛盾？请写清楚。
+\item 设 $\eta\ne\eta'$ 是 $Ax=b$ 的两个解。问 $\lambda\eta+(1-\lambda)\eta'$（$\lambda\in\mathbb R$）是否总是解？由此说明解集的几何形状。
+\end{enumerate}
+
+\difbar{145}{纯粹的推理题，一步计算都没有。(2) 的关键是"取一个非零的齐次解 $\xi$，则 $\eta_{0}+k\xi$ 两两不同"；
+(3) 要真的用 (1)(2) 反证，不能含糊；(4) 的答案是"永远是解"，它把解集描成一个仿射子空间。}
+\answerspace{16}
+
+\section*{六、提示}
+
+\noindent\textbf{A1}\quad
+(1) 用 $R_{3}-R_{1}$，第三行变成零行；此后前两行已经"阶梯"，主元在第 $1$、$3$ 列。
+(2) 列数 $5$，秩 $2$，$2<5$ $\Rightarrow$ 相关（T4.2）。
+(3) 自由变量是 $x_{2},x_{4},x_{5}$，各取 $1$ 其余取 $0$，解出主元变量。
+(4) 通解 $x=c_{1}\xi_{1}+c_{2}\xi_{2}+c_{3}\xi_{3}$，三个 $c$ 就是三个自由变量。
+(5) $\rB$ 与 $\rA$ 比：若相等则相容，且 $\rB$ 也等于 $2$。
+(6) 数一数：$r=2$、主元列 $2$ 个、$\rB=2$；$n-r=3$、自由变量 $3$ 个、基础解系 $3$ 个。
+
+\vspace{3pt}
+\noindent\textbf{B1}\quad
+先把 $B$ 化成行最简形（$R_{3}-R_{1}$ 之后还要处理第 $2$ 行）。行最简形为
+$\begin{pmatrix}1&0&2&0&-1\\0&1&-1&0&3\\0&0&0&1&2\\0&0&0&0&0\end{pmatrix}$，主元列 $1,2,4$。
+(1) 极大无关组是 $\{\beta_{1},\beta_{2},\beta_{4}\}$；$\beta_{3}=2\beta_{1}-\beta_{2}$，$\beta_{5}=-\beta_{1}+3\beta_{2}+2\beta_{4}$。
+(2) 自由变量 $x_{3},x_{5}$，两根基 $\xi_{1}=(-2,1,1,0,0)^{T}$、$\xi_{2}=(1,-3,0,-2,1)^{T}$。
+(3) 先验证 $Bx^{(0)}=c$；再写 $x=x^{(0)}+s\xi_{1}+t\xi_{2}$。
+(4) 比较 $\rB$ 与 $r(B\mid c')$；另一条路：行最简形第 $4$ 行给的是"$0=\,$某数"，算一下那个数。
+(5) 四个答案用的是同一个 $r$、同一个自由变量组、同一个行最简形。
+
+\vspace{3pt}
+\noindent\textbf{C1}\quad 判据只有一句：$A(\sum k_{i}\eta_{i})=\bigl(\sum k_{i}\bigr)b$。
+所以"系数的和 $=1$"的线性组合仍是解；和 $\ne1$ 的（如 $\eta+\eta'$ 系数和 $2$、$2\eta$ 系数和 $2$）不是。
+注意 $\eta-\xi_{1}$ 里 $b$ 的系数是 $1$、$\xi_{1}$ 的系数是 $-1$，但 $\xi_{1}$ 是"$b=0$ 的解"，所以仍成立。
+
+\vspace{3pt}
+\noindent\textbf{C2}\quad (i) 无解；(ii) 唯一解；(iii) 无穷多解，且自由度 $n-r$。
+例：(ii) 取 $\begin{pmatrix}1&1&0\\0&1&1\\1&0&1\end{pmatrix}$、$b=(1,2,3)^{T}$；(iii) 取
+$\begin{pmatrix}1&2&3\\2&4&6\\1&1&1\end{pmatrix}$、$b=(1,2,1)^{T}$；(i) 用同一个 $A$、改 $b=(1,3,1)^{T}$。
+齐次时 $\rB=\rA$ 恒成立（因为 $b=0$ 列不增加主元），所以永远不会"无解"。
+
+\vspace{3pt}
+\noindent\textbf{C3}\quad $|A|=a-7$。$a\ne7$ 时 $x=(0,1,0)^{T}$（与 $a$ 无关！）。$a=7$ 时 $\rA=\rB=2$，
+导出组的基础解系只有 $1$ 个向量 $(1,-2,1)^{T}$，通解为 $(0,1,0)^{T}+t(1,-2,1)^{T}=(t,\,1-2t,\,t)^{T}$。
+
+\vspace{3pt}
+\noindent\textbf{C4}\quad (1) 两解之差属于 $\N(A)$，而 $r=n$ 时 $\N(A)=\{0\}$。
+(2) $r<n$ 时 $\dim\N(A)=n-r\ge1$，取非零 $\xi\in\N(A)$，则 $\eta_{0}+k\xi$ 互不相同。
+(3) 若恰有 $3$ 个解，则 $n-r$ 只能是 $1$（否则无穷多），于是解集是一条"直线"，点数是无穷多——矛盾。
+(4) 直接算 $A\bigl(\lambda\eta+(1-\lambda)\eta'\bigr)$。
+
+\section*{七、完整解答}
+
+\subsection*{A 组}
+
+\noindent\textbf{A1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 作 $R_{3}-R_{1}$（这就是那"一次行变换"）：
+\[
+A=\begin{pmatrix}1&2&0&1&3\\0&0&1&2&1\\1&2&1&3&4\end{pmatrix}
+\xrightarrow{R_{3}-R_{1}}
+\begin{pmatrix}1&2&0&1&3\\0&0&1&2&1\\0&0&0&0&0\end{pmatrix}.
+\]
+已有两个非零行，且第 $1$、$3$ 列的主元位置不同，故 $\rA=2$，\textbf{主元列为第 $1$、$3$ 列}。
+
+\item 列数 $m=5$，而 $\rA=2<5$。由 \textbf{T4.2}（$\alpha_{1},\dots,\alpha_{m}$ 相关 $\iff\rA<m$）知
+$\alpha_{1},\dots,\alpha_{5}$ \textbf{线性相关}。
+直观地说：$5$ 个 $\mathbb R^{3}$ 中的向量必然相关（T4.2 的推论"信息过载"），但这里的"多余"更多——
+秩只有 $2$，说明这 $5$ 个向量其实\emph{全在一个平面内}。
+
+\item 行最简形给出同解方程组
+\[
+\begin{cases}
+x_{1}+2x_{2}+x_{4}+3x_{5}=0,\\
+x_{3}+2x_{4}+x_{5}=0 .
+\end{cases}
+\]
+主元变量 $x_{1},x_{3}$；自由变量 $x_{2},x_{4},x_{5}$。依次令自由变量中一个取 $1$、其余取 $0$：
+\[
+\xi_{1}=\begin{pmatrix}-2\\1\\0\\0\\0\end{pmatrix},\qquad
+\xi_{2}=\begin{pmatrix}-1\\0\\-2\\1\\0\end{pmatrix},\qquad
+\xi_{3}=\begin{pmatrix}-3\\0\\-1\\0\\1\end{pmatrix}.
+\]
+它们线性无关（每个只在一个自由变量位置上取 $1$，其余为 $0$），且张成全部解，
+故 $\{\xi_{1},\xi_{2},\xi_{3}\}$ 是一个\textbf{基础解系}，$\dim\N(A)=3$，基础解系含 $\mathbf{3}$ 个向量。
+
+\item 通解
+\[
+x=c_{1}\xi_{1}+c_{2}\xi_{2}+c_{3}\xi_{3}
+=\begin{pmatrix}-2c_{1}-c_{2}-3c_{3}\\ c_{1}\\ -2c_{2}-c_{3}\\ c_{2}\\ c_{3}\end{pmatrix},\qquad c_{1},c_{2},c_{3}\in\mathbb R .
+\]
+$c$ 的个数必须等于 $\dim\N(A)$：任何解都由"自由变量的取值"唯一决定（主元变量随之被定死），
+而自由变量恰有 $n-r=5-2=3$ 个，所以解空间的每个向量都对应唯一一组 $c$——这就是"基"的含义。
+
+\item 直接验证：
+\[
+\alpha_{1}+\alpha_{3}=\begin{pmatrix}1\\0\\1\end{pmatrix}+\begin{pmatrix}0\\1\\1\end{pmatrix}
+=\begin{pmatrix}1\\1\\2\end{pmatrix}=\beta .
+\]
+既然 $\beta$ 是列的组合，$Ax=\beta$ 有解，且 $\rB=\rA=2$。一个特解取 $\eta_{0}=(1,0,1,0,0)^{T}$（由上式读出），故
+\[
+x=\begin{pmatrix}1\\0\\1\\0\\0\end{pmatrix}+c_{1}\xi_{1}+c_{2}\xi_{2}+c_{3}\xi_{3},\qquad c_{i}\in\mathbb R .
+\]
+（这就是定理 4.11：$\eta_{0}+$ 导出组通解。）
+
+\item 把所有"数"清点一遍：
+\begin{center}
+{\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+数值 & 它在这道题里同时是\\
+\midrule
+$\mathbf{2}$ & $\rA$；主元个数；主元列个数；$\rB$；极大无关组里向量的个数\\
+$\mathbf{3}$ & $n-r$；自由变量个数；$\dim\N(A)$；基础解系里向量的个数\\
+$\mathbf{5}$ & $n$；$A$ 的列数；$\alpha$ 的个数\\
+\bottomrule
+\end{tabular}}
+\end{center}
+\textbf{结论}：所谓"三种语言"，其实只有两个数在动：$r$ 与 $n-r$，且它们相加为 $n$。
+以后看到一个数，先问自己"这是在数主元，还是在数自由变量"。
+\end{enumerate}
+
+\subsection*{B 组}
+
+\noindent\textbf{B1.} 先把 $B$ 化成行最简形（这一份化简要用四次，值得写在最前面）：
+\[
+B=\begin{pmatrix}1&0&2&1&1\\0&1&-1&1&5\\1&1&1&0&2\\0&0&0&1&2\end{pmatrix}
+\xrightarrow[R_{3}-R_{1}]{}
+\begin{pmatrix}1&0&2&1&1\\0&1&-1&1&5\\0&1&-1&-1&1\\0&0&0&1&2\end{pmatrix}
+\xrightarrow{R_{3}-R_{2}}
+\begin{pmatrix}1&0&2&1&1\\0&1&-1&1&5\\0&0&0&-2&-4\\0&0&0&1&2\end{pmatrix}
+\]
+\[
+\xrightarrow[R_{3}\leftrightarrow R_{4}]{R_{3}\div(-2)}
+\begin{pmatrix}1&0&2&1&1\\0&1&-1&1&5\\0&0&0&1&2\\0&0&0&0&0\end{pmatrix}
+\xrightarrow[R_{1}-R_{3}]{R_{2}-R_{3}}
+\boxed{\begin{pmatrix}1&0&2&0&-1\\0&1&-1&0&3\\0&0&0&1&2\\0&0&0&0&0\end{pmatrix}} .
+\]
+于是 $\rB=3$，主元列为第 $1,2,4$ 列，自由变量为 $x_{3},x_{5}$。
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item \textbf{极大无关组}：主元列对应的 $\{\beta_{1},\beta_{2},\beta_{4}\}$。由行最简形的第 $1,2,4$ 列
+（它们就是 $I_{3}$ 的列顺序）读出组合系数——非主元列 $j$ 在第 $1,2,4$ 列上的那三个数，就是表示系数：
+\[
+\beta_{3}=2\beta_{1}-\beta_{2},\qquad \beta_{5}=-\beta_{1}+3\beta_{2}+2\beta_{4}.
+\]
+（校验 $\beta_{3}$：$2(1,0,1,0)-(0,1,1,0)=(2,-1,1,0)$ $\checkmark$；$\beta_{5}$：$-(1,0,1,0)+3(0,1,1,0)+2(1,1,0,1)=(1,5,2,2)$ $\checkmark$。）
+
+\item 由行最简形得同解方程组
+\[
+x_{1}=-2x_{3}+x_{5},\qquad x_{2}=x_{3}-3x_{5},\qquad x_{4}=-2x_{5}.
+\]
+令 $(x_{3},x_{5})=(1,0)$、$(0,1)$：
+\[
+\xi_{1}=\begin{pmatrix}-2\\1\\1\\0\\0\end{pmatrix},\qquad
+\xi_{2}=\begin{pmatrix}1\\-3\\0\\-2\\1\end{pmatrix},\qquad
+\dim\N(B)=2\quad(=5-3).
+\]
+
+\item 直接算 $Bx^{(0)}$ 的四行：
+$0+0+2\cdot1+1\cdot1+0=3$；$0+0-1+1+0=0$；$1\cdot0+1\cdot0+1+0+0=1$；$0+0+0+1+2\cdot0=1$。
+四行分别是 $3,0,1,1$，正是 $c$。故 $x^{(0)}$ 是解，且
+\[
+x=x^{(0)}+s\xi_{1}+t\xi_{2},\qquad s,t\in\mathbb R .
+\]
+
+\item 判据一（\textbf{秩相等}，T4.1）：把 $c'$ 添成增广列，得 $\rB'=4>3=\rB$，故\textbf{无解}。
+判据二（\textbf{直接看矛盾行}）：把上面那一串行变换同样作用在 $(B\mid c')$ 上，
+最后一行变成 $(0,0,0,0\mid -1)$，即"$0=-1$"——矛盾。
+两个判据是同一件事：那一行"$0=$ 非零"正是"$\rB$ 比 $\rB$ 多了一个主元"的具体表现。
+
+\item 对应关系：(1) 秩（$r$ 与主元列）；(2) 维数（$n-r$ 与自由变量）；(3) 解的结构（T4.11）；
+(4) 相容性（$\rB$ 与 $\rA$ 的比较）。四者的共同来源是那个行最简形：
+主元给出 $r$、非主元列给出 $n-r$、最后一列给出相容性、前三者一起给出通解。
+\end{enumerate}
+
+\subsection*{C 组}
+
+\noindent\textbf{C1.} 一切判断都基于一个恒等式：对任意实数 $k_{1},\dots,k_{s}$ 与任意向量 $v_{1},\dots,v_{s}$，
+\[
+A\Bigl(\sum_{i}k_{i}v_{i}\Bigr)=\sum_{i}k_{i}(Av_{i}).
+\]
+特别地，若每个 $v_{i}$ 都满足 $Av_{i}=b$，则 $A\bigl(\sum k_{i}v_{i}\bigr)=\bigl(\sum k_{i}\bigr)b$。
+所以：\emph{系数和为 $1$ 的组合仍是 $Ax=b$ 的解；系数和不为 $1$ 时，一般不是。}
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item \quad
+\begin{center}
+{\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+向量 & 系数和 & 是否解 & 理由\\
+\midrule
+$\eta+\xi_{1}$ & $1+0=1$ & \textbf{是} & $A\eta+A\xi_{1}=b+0=b$\\
+$\eta-\xi_{1}$ & $1-0=1$ & \textbf{是} & 注意 $\xi_{1}$ 的"系数"是 $0$ 的倍数，$A(-\xi_{1})=0$\\
+$\eta+\eta'$ & $1+1=2$ & \textbf{不是}（$b\ne0$ 时） & $A(\eta+\eta')=2b\ne b$\\
+$2\eta$ & $2$ & \textbf{不是} & $A(2\eta)=2b\ne b$\\
+$\frac12(\eta+\eta')$ & $\frac12+\frac12=1$ & \textbf{是} & $A\bigl(\tfrac{\eta+\eta'}2\bigr)=b$\\
+$3\eta-2\eta'$ & $3-2=1$ & \textbf{是} & $A(3\eta-2\eta')=3b-2b=b$\\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\item 规则：\textbf{若 $\sum k_{i}+k'=1$（其中 $k'$ 是 $\xi$ 类向量的总系数），则组合仍是解}。
+更简洁的说法：$Ax=b$ 的解集对"系数和为 $1$ 的仿射组合"封闭。
+
+\item 设 $\eta,\eta'$ 都是解，则 $A(\eta-\eta')=b-b=0$，故 $\eta-\eta'\in\N(A)$——
+这就是"两解之差是齐次解"。反之，若 $\xi\in\N(A)$，则 $A(\eta+\xi)=b+0=b$，
+所以"解 $+$ 齐次解"仍是解。
+两句合起来说明：\emph{从任意一个解出发，把它加上齐次解，就能走遍所有解}。
+
+\item 因为（3）给了双向的包含：任意解与 $\eta_{0}$ 之差是齐次解，故任意解都能写成 $\eta_{0}+\xi$；
+而每个 $\eta_{0}+\xi$ 又都是解。于是
+\[
+\{x:Ax=b\}=\eta_{0}+\N(A)=\bigl\{\eta_{0}+c_{1}\xi_{1}+\cdots+c_{n-r}\xi_{n-r}\bigr\}.
+\]
+定理 4.11 的"$\eta_{0}+$"这一项不能省：若只写齐次通解，那只描述了 $b=0$ 的情形，
+而 $b\ne0$ 时解集根本不含原点（$A0=0\ne b$）。
+\end{enumerate}
+
+\vspace{4pt}
+\noindent\textbf{C2.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item \quad
+\begin{center}
+{\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+情形 & $\rB$ 与 $\rA$ 的关系 & 解的个数 & 判据\\
+\midrule
+(i) & $\rB>\rA$ & \textbf{无解}（解集为空） & T3.2（矛盾行"$0=$ 非零"）\\
+(ii) & $\rB=\rA=n$ & \textbf{唯一解} & T4.10（$n-r=0$，$\N(A)=\{0\}$）\\
+(iii) & $\rB=\rA<n$ & \textbf{无穷多解}，自由度 $n-r$ & T4.11（$\eta_{0}+n-r$ 个自由参数）\\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\item \textbf{(ii) 唯一解}：取 $A=\begin{pmatrix}1&1&0\\0&1&1\\1&0&1\end{pmatrix}$（$|A|=2\ne0$），$b=(1,2,3)^{T}$，
+解得 $x=(1,0,2)^{T}$。
+
+\textbf{(iii) 无穷多解}：取 $A=\begin{pmatrix}1&2&3\\2&4&6\\1&1&1\end{pmatrix}$、$b=(1,2,1)^{T}$。
+$R_{2}-2R_{1}=0$，$R_{3}-R_{1}=(0,-1,-2\mid0)$，得 $\rA=\rB=2<3$，通解
+$x=(1+t,\,-2t,\,t)^{T}$。
+
+\textbf{(i) 无解}：同一个 $A$，改 $b=(1,3,1)^{T}$。此时 $R_{3}-R_{1}=(0,-1,-2\mid 2)$，
+与 $R_{2}-2R_{1}=(0,0,0\mid 0)$ 不矛盾，但再与第一行配平会出现"$0=2\cdot0+?$"的矛盾行；
+按秩算：$\rA=2$，$\rB=3$，故无解。
+（也可以用列空间的判据：本例的列空间是 $\{y:y_{2}=2y_{1}\}$，而 $3\ne2\cdot1$，故 $b$ 不在其中。）
+
+\item 齐次情形（$b=0$）：此时 $\rB=\rA$ \emph{恒成立}，因为添上的零列不会产生新的主元。于是只有两行：
+\begin{center}
+{\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+条件 & 结论\\
+\midrule
+$r=n$ & 只有零解\\
+$r<n$ & 无穷多解，通解 $=c_{1}\xi_{1}+\cdots+c_{n-r}\xi_{n-r}$\\
+\bottomrule
+\end{tabular}}
+\end{center}
+\emph{齐次永远不可能"无解"}：$x=0$ 永远是解。这就是两者最本质的差别。
+
+\item 由上面两表：非齐次时，或者 $\rB>\rA$（解集 $=\varnothing$），或者 $\rB=\rA$（解集 $=\eta_{0}+\N(A)$）。
+而 $\N(A)$ 是子空间（对加法、数乘封闭），"$\eta_{0}+$ 子空间"就是把它平移一个向量——
+几何上是一个不过原点的"平面"。所以：\textbf{解集要么是空集，要么是平移过的子空间}，
+这正好对应"方程组的相容性"与"解的自由度"两件事。
+\end{enumerate}
+
+\vspace{4pt}
+\noindent\textbf{C3.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 沿第一行展开（或直接算）：
+\[
+|A|=\begin{vmatrix}1&1&1\\1&2&3\\1&4&a\end{vmatrix}
+=1\,(2a-12)-1\,(a-3)+1\,(4-2)=a-7 .
+\]
+故分界值为 $a=7$：$a\ne7$ 时 $|A|\ne0$，$a=7$ 时 $|A|=0$。
+
+\item $a\ne7$ 时 $A$ 可逆。直接解 $Ax=b$ 得
+\[
+x=(0,1,0)^{T},
+\]
+\emph{与 $a$ 无关}——因为把 $x=(0,1,0)^{T}$ 代入第三个方程得 $0+4+a\cdot0=4$，
+恰是 $b_{3}$，第一个方程 $0+1+0=1$、第二个 $0+2+0=2$ 也都对。
+换句话说：$b=(1,2,4)^{T}$ 恰好就是 $A$ 的第 $2$ 列，所以 $x=e_{2}$ 永远是解；$a\ne7$ 时它还是唯一的解。
+
+\item $a=7$ 时 $|A|=0$，故 $\rA\le2$；而前两行显然无关，所以 $\rA=2$。
+相容性不能靠"看"，只能把 $b$ 一起化：
+\[
+(A\mid b)\xrightarrow[R_{3}-R_{1}]{R_{2}-R_{1}}
+\begin{pmatrix}1&1&1&1\\0&1&2&1\\0&3&6&3\end{pmatrix}
+\xrightarrow{R_{3}-3R_{2}}
+\begin{pmatrix}1&1&1&1\\0&1&2&1\\0&0&0&0\end{pmatrix},
+\]
+（第三行被消成零行，说明 $b$ 与 $A$ 的第三行"同步"退化，这正是 $\rB=\rA$ 的样子。）
+故 $\rA=\rB=2<3$，无穷多解。同解方程组
+\[
+x_{1}+x_{2}+x_{3}=1,\qquad x_{2}+2x_{3}=1 .
+\]
+取 $x_{3}=t$：$x_{2}=1-2t$，$x_{1}=1-(1-2t)-t=t$。故
+\[
+x=(t,\,1-2t,\,t)^{T}=(0,1,0)^{T}+t\,(1,-2,1)^{T},\qquad t\in\mathbb R .
+\]
+
+\item 那个 $(0,1,0)^{T}$ 正是\emph{特解} $\eta_{0}$：$a\ne7$ 时它是唯一解，$a=7$ 时它退化成通解里
+$t=0$ 的那一个点。而 $(1,-2,1)^{T}$ 是属于 $\N(A)$ 的那个唯一的方向。
+一个漂亮的连续性：参数越过分界值时，"唯一的点"没有消失，只是多出了一条可走的方向。
+\end{enumerate}
+
+\vspace{4pt}
+\noindent\textbf{C4.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 设 $\eta_{1},\eta_{2}$ 都是解。由 C1(3)，$\eta_{1}-\eta_{2}\in\N(A)$。
+若 $r=n$，则 $\dim\N(A)=n-r=0$，即 $\N(A)=\{0\}$，于是 $\eta_{1}-\eta_{2}=0$，
+$\eta_{1}=\eta_{2}$——解至多一个。又已知有解，故\textbf{恰有一个}。
+
+\item 设 $r<n$，则 $\dim\N(A)=n-r\ge1$，$\N(A)\not=\{0\}$。取非零的 $\xi\in\N(A)$，
+令 $x_{k}=\eta_{0}+k\xi$（$k\in\mathbb R$）。对任意 $k$：$Ax_{k}=b+k\cdot0=b$，故它们都是解。
+再说明它们\emph{两两不同}：若 $x_{k}=x_{k'}$，则 $(k-k')\xi=0$；因 $\xi\ne0$，得 $k=k'$。
+所以 $\{x_{k}:k\in\mathbb R\}$ 已经给出无穷多个互不相同的解（不同的 $k$ 给出不同的点）。
+
+\item 反证：设某个方程组恰有 $3$ 个解。由 (1)(2) 的二分法，$r=n$ 时解数只能是 $1$，
+$r<n$ 时解数必为无穷多；两者都不等于 $3$，矛盾。
+（更细一点：$r<n$ 时解集与 $\mathbb R^{n-r}$ 一一对应，故解集的"大小"只可能是 $1$ 或无穷，
+不会出现 $2,3,\dots$ 这种有限多数。）
+
+\item 直接算：
+\[
+A\bigl(\lambda\eta+(1-\lambda)\eta'\bigr)=\lambda A\eta+(1-\lambda)A\eta'=\lambda b+(1-\lambda)b=b .
+\]
+所以对一切 $\lambda\in\mathbb R$，它都是解——这与 C1(2) 的"系数和为 $1$"是同一条规则
+（$\lambda+(1-\lambda)=1$）。因此解集是\textbf{过 $\eta$ 与 $\eta'$ 的整条仿射直线}（更一般地，是仿射子空间），
+它由"一个特解 $+$ $\N(A)$"构成，并且对任意仿射组合封闭。
+\end{enumerate}
+
+\newpage
+\begin{center}
+{\color{deepblue}\bfseries 本日要点回顾}
+\end{center}
+\vspace{-4pt}
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{4pt}
+
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{三个数}：$n$、$r=\rA$、$r'=\rB$。$r'>r$ 无解；$r'=r$ 时有解，再看 $r=n$（唯一）还是 $r<n$（无穷多）。
+\item \textbf{一个等式}：$r+(n-r)=n$。秩与维数是同一个 $n$ 的两半。
+\item \textbf{六种说法是一件事}：$r<m$（相关）、$\dim\N=n-r$、自由变量 $n-r$ 个、基础解系 $n-r$ 个、主元列 $=$ 极大无关组、$\rB=\rA$（相容）。
+\item \textbf{三遍语言}：数（秩）$\to$ 组（相关/无关）$\to$ 集（解空间）。题型不同是因为问的层级不同。
+\item \textbf{解的结构}：$Ax=b$ 的解集 $=\eta_{0}+\N(A)$；两解之差 $\in\N(A)$；系数和为 $1$ 的仿射组合仍是解。
+\item \textbf{解的个数}：只可能是 $1$ 或无穷多；"恰好 $3$ 个"这类情形不可能出现。
+\item \textbf{入口}：先问"有没有 $b$、求什么、有没有符号、给的是矩阵还是向量组"。
+四个问题的答案直接决定用哪条定理。
+\item \textbf{含参数}：先算行列式（或某个子式）找分界值；分界值外直接解，分界值处化成行最简形再写通解。
+\item \textbf{一个几何图像}：解集是"一个点 $+$ 一个子空间"，即一个（可能退化的）平移过的平面。
+\end{itemize}
+
+\end{document}

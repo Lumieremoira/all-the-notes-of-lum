@@ -1,0 +1,680 @@
+% !TEX program = xelatex
+% ============================================================
+%  数学每日一题  ·  Day 11
+%  主题：第三章 3.1 微分中值定理（罗尔 → 拉格朗日 → 柯西）
+%  形式：引导式（每一步只用前一步的结论，逐步搭起来）
+%  编译：xelatex MathDaily_Day11.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.1cm,right=2.1cm,top=2.5cm,bottom=2.3cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+
+\theoremstyle{definition}
+\newtheorem{problem}{题目}
+\newtheorem*{remark}{注}
+
+\newcommand{\difbar}[2]{%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \draw[deepred,line width=1.3pt] ({#1*10/200},-0.22) -- ({#1*10/200},0.22);
+    \node[above,font=\scriptsize,deepred] at ({#1*10/200},0.22) {本题 #1};
+  \end{tikzpicture}\\[3pt]
+  {\small 参照系：#2}
+  \end{center}
+}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 11}
+\fancyhead[R]{\small\color{deepblue}微分中值定理 · 辅助函数}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=4pt,topsep=3pt}
+\allowdisplaybreaks
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 数学每日一题}\\[6pt]
+{\large Day 11 \quad|\quad 微分中值定理：从罗尔到柯西}\\[4pt]
+{\small 基准：Day 01 的 B 题 $=100$}
+\end{center}
+
+\vspace{2pt}
+\hrule
+\vspace{6pt}
+
+\notebox{%
+\textbf{今天的性质变了}\quad 前十天基本是"算"，从今天起主要是"证"。证明题与计算题最大的区别是：
+\textbf{没有固定算法}，每一步都要先问"我现在缺什么、哪个定理能补上"。
+所以今天的题一律写成\textbf{引导式}：每道题拆成若干小问，\emph{后一问只用前一问的结论}，
+把"怎么想到"的过程摊开，而不是直接给出一个漂亮的辅助函数。\\
+\textbf{本日的工具只有三件}\quad
+\textbf{费马引理}（内部极值点导数为零）$\Rightarrow$ \textbf{罗尔定理}（端点等高则内部有水平切线）
+$\Rightarrow$ \textbf{拉格朗日中值定理}（$f(b)-f(a)=f'(\xi)(b-a)$）
+$\Rightarrow$ \textbf{柯西中值定理}（$\dfrac{f(b)-f(a)}{F(b)-F(a)}=\dfrac{f'(\xi)}{F'(\xi)}$）。
+后一个都由前一个"造一个辅助函数 + 用罗尔"得到。\\
+\textbf{一句话的解题纲领}\quad 凡是要证"存在 $\xi$ 使（含 $f,f',f''$ 的某个等式）成立"，
+先把它改写成"某个函数 $F$ 在 $\xi$ 处导数为零"，再想办法让 $F$ 满足\textbf{端点值相等}——
+这就是全部技巧的来源。}
+
+\section*{一、题目}
+
+\subsection*{A 组 · 把三个定理搭起来}
+
+\begin{problem}[A1 · 从费马引理到柯西中值定理 · 难度 125]
+本题目的是让你\textbf{自己}把三个定理串起来，每一步只允许用前面已经证过的结论。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+\item 设 $f$ 在 $[a,b]$ 上连续、在 $(a,b)$ 内可导，且 $f(a)=f(b)$。
+证明：存在 $\xi\in(a,b)$，使 $f'(\xi)=0$。\\
+（提示：$f$ 在闭区间上取得最大值与最小值；先说明"最值一定不在端点处同时取得"这一情形，
+再对内部的极值点用费马引理。）
+\item 罗尔定理需要三个条件：\textbf{闭区间连续}、\textbf{开区间可导}、\textbf{端点值相等}。
+请各举一个反例，说明去掉其中任意一条，结论都可能不成立。
+\item 现在去掉"端点值相等"这个条件。设 $f$ 只满足前两条，记
+\[
+k=\frac{f(b)-f(a)}{b-a}.
+\]
+为用 (1) 证明"存在 $\xi$ 使 $f'(\xi)=k$"，下面有三个候选辅助函数：
+\[
+\varphi_{1}(x)=f(x)-kx,\qquad
+\varphi_{2}(x)=f(x)+kx,\qquad
+\varphi_{3}(x)=xf(x).
+\]
+(3.1) 分别计算 $\varphi_{1}(a)$ 与 $\varphi_{1}(b)$，判断哪一个候选能满足"端点值相等"；
+(3.2) 对选中的那个，验证 $\varphi'(\xi)=0$ 恰好等价于 $f'(\xi)=k$；
+(3.3) 写出完整的证明（这就是\textbf{拉格朗日中值定理}）。
+\item 设 $f,F$ 都在 $[a,b]$ 上连续、在 $(a,b)$ 内可导，且 $F'(x)\ne0$（$a<x<b$）。
+仿照 (3)，考虑
+\[
+\varphi(x)=f(x)-\frac{f(b)-f(a)}{F(b)-F(a)}\,F(x).
+\]
+(4.1) 验证 $\varphi(a)=\varphi(b)$；
+(4.2) 对 $\varphi$ 用 (1)，并说明 $F'(\xi)\ne0$，从而得到\textbf{柯西中值定理}；
+(4.3) 说明：为什么这里必须假设 $F(b)\ne F(a)$？
+\item 用一句话说明三个定理的包含关系，并指出：柯西中值定理取 $F(x)=\,\cdot\,$ 就退化为拉格朗日，
+拉格朗日再加上什么条件就退化为罗尔。
+\end{enumerate}
+\end{problem}
+
+\difbar{125}{这题不是"考定理"，而是让你\textbf{亲手推一遍}。难点在 (3)：三个候选里只有 $f-kx$ 端点相等，
+而"为什么想到减一个一次函数"正是中值定理的核心思想（把斜弦"压平"）。
+(4) 又把同一招式用第二次。(2) 的反例需要自己构造。故定 125。}
+
+\begin{problem}[A2 · 中值点在哪里：$\theta$ 的极限 · 难度 115]
+设 $x>0$。对 $f(t)=e^{t}$ 在区间 $[0,x]$ 上使用拉格朗日中值定理，得到存在 $\theta\in(0,1)$，使
+\[
+e^{x}-1=x\,e^{\theta x}.
+\]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+\item 验证 $f$ 在 $[0,x]$ 上满足拉格朗日中值定理的条件，并据此写出 $\theta$ 的表达式
+（把 $\theta$ 用 $x$ 表示出来）。
+\item 求 $\displaystyle\lim_{x\to0^{+}}\theta$ 与 $\displaystyle\lim_{x\to+\infty}\theta$。
+\item 由 (2) 的结果说明：中值定理中的 $\theta$ \textbf{不是}一个常数，它随 $x$ 变化；
+并解释当 $x$ 很小时 $\theta\to\frac12$ 的直观含义（想想 $e^{t}$ 在 $0$ 附近的图像与它的二阶展开）。
+\end{enumerate}
+\end{problem}
+
+\difbar{115}{(1) 只是解一个关于 $\theta$ 的方程，是"把存在性变成可计算"的标准手法。
+(2) 的两个极限要分别用"$\ln$ 的二阶展开"与"$e^{x}$ 增长远快于 $x$"来判断——
+前者考极限基本功，后者考对函数量级的直觉。(3) 是概念题。故定 115。}
+
+\begin{problem}[A3 · 导数为零 $\Rightarrow$ 常值：证明恒等式 · 难度 110]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+\item 用拉格朗日中值定理证明：若 $f$ 在区间 $I$ 上连续、在 $I$ 内每一点 $f'(x)=0$，则 $f$ 在 $I$ 上为常数。
+\item 设 $F(x)=\arctan x+\arctan\dfrac1x$（$x\ne0$）。求 $F'(x)$，并说明 $F$ 在 $(0,+\infty)$ 与
+$(-\infty,0)$ 上分别是常数。
+\item 取 $x=1$ 与 $x=-1$ 定出这两个常数，并解释：为什么同一函数的两段区间上常数\emph{不相等}？
+\end{enumerate}
+\end{problem}
+
+\difbar{110}{(1) 是 (2)(3) 的基础；(2) 的关键是求导后"两项正好抵消"；(3) 的陷阱在于
+$F$ 在 $x=0$ 处无定义、区间被分成两段，所以"导数为零 $\Rightarrow$ 常数"只能在\emph{每一段内}用。
+结论是 $x>0$ 时为 $\frac\pi2$、$x<0$ 时为 $-\frac\pi2$，很多人只写一个。故定 110。}
+
+\subsection*{B 组 · 构造辅助函数}
+
+\begin{problem}[B1 · 从结论倒推辅助函数 · 难度 130]
+本题目的是训练"看结论造 $F$"的能力。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+\item 目标：证明存在 $\xi\in(a,b)$ 使 $f'(\xi)+kf(\xi)=0$（$k$ 为常数）。
+如果直接对 $f$ 用罗尔定理，还缺什么条件？为什么不能直接将就？
+\item 把目标改写成"$\bigl[\,?\,\bigr]'=0$ 的形状"。试验证：
+\[
+F(x)=e^{kx}f(x)\quad\Longrightarrow\quad F'(x)=e^{kx}\bigl[f'(x)+kf(x)\bigr].
+\]
+由此说明：$F'(\xi)=0$ 与 $f'(\xi)+kf(\xi)=0$ \textbf{完全等价}（因为 $e^{kx}\ne0$）。
+\item 补充条件：设 $f$ 在 $[a,b]$ 上连续、在 $(a,b)$ 内可导，且 $f(a)=f(b)=0$。
+用 (2) 完成证明，并说明此时 $F(a)=F(b)$ 为什么成立。
+\item 仿照 (2) 的"乘一个因子"的思路，为下列目标各找一个辅助函数 $F$：
+\[
+\text{(4.1)}\ xf'(x)+f(x)=0;\qquad
+\text{(4.2)}\ xf'(x)-kf(x)=0\ (\xi\ne0);\qquad
+\text{(4.3)}\ f'(x)=2x\,f(x).
+\]
+\item 小结：设要证的等式可整理成 $f'(x)+p(x)f(x)=0$。请说明此时辅助函数应取
+$F(x)=e^{\int p}$，并解释这个"积分因子"是怎么想出来的（用乘积求导法则反推）。
+\end{enumerate}
+\end{problem}
+
+\difbar{130}{全题的技巧只有一句"乘一个因子把和变成积"，但每一步都要自己动脑：
+(1) 先意识到"缺端点等高"；(2) 验证 $(e^{kx}f)'$；(4) 三小问分别对应乘 $x$、除以 $x^{k}$、乘 $e^{-x^{2}}$；
+(5) 把招式总结成"积分因子"的通用形式，这一步是从"会做一题"到"会做一类"的跨越。故定 130。}
+
+\begin{problem}[B2 · 二阶导数：两次中值定理 · 难度 125]
+设 $f$ 在 $[0,2]$ 上二阶可导，且
+\[
+f(0)=f(2)=0,\qquad f(1)>0 .
+\]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+\item 在 $[0,1]$ 上对 $f$ 用拉格朗日中值定理，证明存在 $\xi_{1}\in(0,1)$，使 $f'(\xi_{1})>0$；
+\item 在 $[1,2]$ 上同样操作，证明存在 $\xi_{2}\in(1,2)$，使 $f'(\xi_{2})<0$；
+\item 现在手上有了"$f'$ 在两个点上的值与符号"，把它们当作新的"端点"，对 $f'$ 再用一次中值定理，
+证明存在 $\eta\in(0,2)$，使 $f''(\eta)<0$。
+\item 追问：如果把条件 $f(1)>0$ 改成 $f(1)<0$，结论变成什么？为什么？
+\end{enumerate}
+\end{problem}
+
+\difbar{125}{(1)(2) 是标准的"把函数值翻译成导数符号"；(3) 的关键是意识到\textbf{中值定理可以对任何可导函数用，
+包括 $f'$ 本身}——这是二次用中值定理的入口。
+(4) 考的是"符号跟着条件走"，不能死记结论。故定 125。}
+
+\begin{problem}[B3 · 柯西中值定理的用处 · 难度 120]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+\item 写出柯西中值定理（条件与结论），并说明它与拉格朗日中值定理的关系。
+\item 设 $0<a<b$，$f$ 在 $[a,b]$ 上连续、在 $(a,b)$ 内可导。取 $F(x)=\ln x$，证明存在 $\xi\in(a,b)$，使
+\[
+\frac{f(b)-f(a)}{\ln b-\ln a}=\xi f'(\xi).
+\]
+\item 取 $f(x)=x^{3}$、$[a,b]=[0,1]$，分别在拉格朗日与柯西（$F(x)=x^{2}$）两种情形下求出中值点，
+并比较二者是否相同。由此说明什么？
+\end{enumerate}
+\end{problem}
+
+\difbar{120}{(2) 是柯西中值定理最常用的"换个分母"技巧：把 $b-a$ 换成 $\ln b-\ln a$，结论就出现 $\xi f'(\xi)$；
+(3) 用具体函数算一遍，让你亲眼看到两种中值定理给出的 $\xi$ 一般\emph{不是同一个点}——
+这一点在"双中值"题目里最容易出错。故定 120。}
+
+\subsection*{C 组 · 应用与巧思}
+
+\begin{problem}[C1 · 用中值定理证明不等式 · 难度 125]
+设 $a>b>0$。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+\item 在 $[b,a]$ 上对 $f(x)=\ln x$ 用拉格朗日中值定理，证明
+\[
+\frac{a-b}{a}<\ln\frac{a}{b}<\frac{a-b}{b}.
+\]
+\item 取 $a=1.01$、$b=1$，写出 $\ln 1.01$ 的上下界（保留六位小数），并说明这个估计\textbf{为什么}必然夹住真值。
+\item 取 $a=1.5$、$b=1$，再算一次上下界，并与 $\ln1.5\approx0.405465$ 比较，说明为什么这时的估计比 (2) 宽得多。
+\end{enumerate}
+\end{problem}
+
+\difbar{125}{(1) 是"把中值点 $\xi$ 夹在区间两端"的标准动作：$\ln a-\ln b=\frac{a-b}{\xi}$，再用 $\frac1a<\frac1\xi<\frac1b$。
+(3) 是理解性追问：$a/b$ 越大，$\frac1\xi$ 在两个端点之间的"相对变化"越大，估计自然越松。故定 125。}
+
+\begin{problem}[C2 · 单参数构造 $\lambda$ · 难度 130]
+设 $f$ 在 $[a,b]$ 上连续、在 $(a,b)$ 内可导，且 $f(a)=f(b)=0$。
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+\item 对任意实数 $\lambda$，证明存在 $\xi\in(a,b)$，使
+\[
+f'(\xi)=\lambda f(\xi).
+\]
+（提示：考虑 $F(x)=e^{-\lambda x}f(x)$，并注意 $\lambda$ 可以是负数，此时"积分因子"的写法要小心。）
+\item 追问：若把条件 $f(a)=f(b)=0$ 减弱为 $f(a)=f(b)$（不一定为 $0$），(1) 的结论还对吗？
+请给出一个具体的反例（试取 $f(x)=x+1$、$[a,b]=[0,1]$、$\lambda=1$：端点值相等但都不为零）。
+\item 由 (2) 说明：在构造辅助函数时，"端点值相等"这个条件到底在\textbf{哪一步}起作用。
+\end{enumerate}
+\end{problem}
+
+\difbar{130}{(1) 看起来与 B1 相同，但 $\lambda$ 是\textbf{任意实数}、且 $f$ 的端点值为零，
+需要说明 $F(a)=F(b)=0$ 对任何 $\lambda$ 都成立；
+(2) 的反例很关键：$f(x)=x$ 在 $[0,1]$ 上、$\lambda=1$ 时，$f'=1=\lambda f=x$ 只有 $x=1$，
+不在 $(0,1)$ 内。这说明"$f(a)=f(b)$"不够，必须是"$F(a)=F(b)$"。故定 130。}
+
+\begin{problem}[C3 · 中值定理证单调性判别法 · 难度 120]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+\item 设 $f$ 在 $[a,b]$ 上连续、在 $(a,b)$ 内可导，且 $f'(x)>0$（$a<x<b$）。
+证明 $f$ 在 $[a,b]$ 上\textbf{严格单调增加}。
+\item 反过来：若 $f$ 在 $[a,b]$ 上严格单调增加且可导，是否一定有 $f'(x)>0$？
+若没有，能退到什么程度？请举例。
+\item 若已知 $f'(x)\ge0$，且在 $(a,b)$ 内只有\emph{有限个}点使 $f'(x)=0$，能否断言 $f$ 严格递增？
+\end{enumerate}
+\end{problem}
+
+\difbar{120}{(1) 是"取 $x_{1}<x_{2}$，对 $[x_{1},x_{2}]$ 用中值定理"的标准操作；
+(2) 的答案是"只能到 $f'\ge0$"，反例 $f(x)=x^{3}$ 在 $0$ 处导数为 $0$；
+(3) 是 (2) 的加强，考"零点有限"这个条件怎么用。故定 120。}
+
+\section*{二、提示}
+
+\noindent\textbf{A1}\; (1) 最值在内部取得 $\Rightarrow$ 费马引理；最值只在端点取得 $\Rightarrow$ $f$ 为常数。
+(2) 三个反例分别破坏"连续"（如 $[0,1)$ 上 $f=x$、$f(1)=0$）、"可导"（如 $|x|$ 于 $[-1,1]$）、
+"端点等高"（如 $x$ 于 $[0,1]$）。(3.1) 算 $\varphi_{1}(a)=f(a)-ka$、$\varphi_{1}(b)=f(b)-kb$，看是否相等。
+
+\smallskip
+\noindent\textbf{A2}\; (1) 由 $e^{x}-1=xe^{\theta x}$ 解出 $e^{\theta x}=\frac{e^{x}-1}{x}$，再取对数。
+(2) $x\to0^{+}$ 时用 $\frac{e^{x}-1}{x}=1+\frac x2+O(x^{2})$；$x\to+\infty$ 时 $e^{x}-1\sim e^{x}$。
+
+\smallskip
+\noindent\textbf{A3}\; (1) 任取 $x_{1}<x_{2}$，$f(x_{2})-f(x_{1})=f'(\xi)(x_{2}-x_{1})=0$。
+(2) $F'(x)=\frac{1}{1+x^{2}}-\frac{1}{1+x^{2}}=0$。(3) 在 $(0,+\infty)$ 取 $x=1$，在 $(-\infty,0)$ 取 $x=-1$。
+
+\smallskip
+\noindent\textbf{B1}\; (1) 缺 $f(a)=f(b)$。(2) 直接求导验证。(3) $F(a)=e^{ka}f(a)=0=F(b)$。
+(4.1) 乘 $x$；(4.2) 除以 $x^{k}$；(4.3) 乘 $e^{-x^{2}}$。(5) 由 $(uv)'=u'v+uv'$ 反推。
+
+\smallskip
+\noindent\textbf{B2}\; (1) $f'(\xi_{1})=\frac{f(1)-f(0)}{1-0}=f(1)>0$。(2) $f'(\xi_{2})=\frac{f(2)-f(1)}{2-1}=-f(1)<0$。
+(3) 对 $f'$ 在 $[\xi_{1},\xi_{2}]$ 上用中值定理。(4) 符号全部反过来。
+
+\smallskip
+\noindent\textbf{B3}\; (1) 照抄条件与结论。(2) $\frac{f'(\xi)}{F'(\xi)}=\frac{f'(\xi)}{1/\xi}=\xi f'(\xi)$。
+(3) 拉格朗日：$3\xi^{2}=1$，$\xi=1/\sqrt3$；柯西：$\frac{3\xi^{2}}{2\xi}=1$，$\xi=2/3$。
+
+\smallskip
+\noindent\textbf{C1}\; (1) $\ln a-\ln b=\frac{a-b}{\xi}$，$\xi\in(b,a)$，故 $\frac{1}{a}<\frac{1}{\xi}<\frac{1}{b}$。
+(3) $a/b$ 越接近 $1$，两端越接近。
+
+\smallskip
+\noindent\textbf{C2}\; (1) $F=e^{-\lambda x}f$，$F(a)=F(b)=0$，$F'=e^{-\lambda x}(f'-\lambda f)$。
+(2) 反例 $f(x)=x$。 (3) 端点条件用在"$F(a)=F(b)$"，而不是用在 $f(a)=f(b)$。
+
+\smallskip
+\noindent\textbf{C3}\; (1) 任取 $x_{1}<x_{2}$ 用中值定理。(2) $f=x^{3}$。(3) 把区间按"零点"分段，每段上用严格单调。
+
+\section*{三、完整解答}
+
+\subsection*{A 组解答}
+
+\noindent\textbf{A1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item 因 $f$ 在闭区间 $[a,b]$ 上连续，由最值定理，$f$ 在 $[a,b]$ 上取得最大值 $M$ 与最小值 $m$。
+
+\textbf{情形一}：$M=m$。此时 $f$ 恒为常数，故 $f'(x)=0$ 对一切 $x\in(a,b)$ 成立，任取 $\xi$ 即可。
+
+\textbf{情形二}：$M>m$。由于 $f(a)=f(b)$，最大值与最小值之中\emph{至少有一个}不在端点处取得
+（否则 $M=m=f(a)$，与 $M>m$ 矛盾）。设 $f$ 在 $c\in(a,b)$ 处取得这个最值。
+又 $f$ 在 $(a,b)$ 内可导，故 $c$ 是内部极值点，由\textbf{费马引理} $f'(c)=0$。取 $\xi=c$ 即可。$\square$
+
+\item 三个反例（各自破坏一个条件）：
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item \textbf{破坏"闭区间连续"}：$f(x)=x$（$0\le x<1$），$f(1)=0$。
+则 $f(0)=f(1)=0$，在 $(0,1)$ 内 $f'(x)=1\ne0$，结论不成立。
+\item \textbf{破坏"开区间可导"}：$f(x)=|x|$ 于 $[-1,1]$。
+$f(-1)=f(1)=1$，但在 $x=0$ 不可导，且在 $(-1,0)\cup(0,1)$ 上 $f'(x)=\pm1\ne0$。
+\item \textbf{破坏"端点等高"}：$f(x)=x$ 于 $[0,1]$。$f(0)\ne f(1)$，$f'\equiv1\ne0$。
+\end{itemize}
+
+\item
+(3.1) 对 $\varphi_{1}$：
+\[
+\varphi_{1}(a)=f(a)-ka,\qquad \varphi_{1}(b)=f(b)-kb=f(b)-\frac{f(b)-f(a)}{b-a}\,b .
+\]
+由 $k=\dfrac{f(b)-f(a)}{b-a}$ 得 $f(b)-f(a)=k(b-a)$，即 $f(b)-kb=f(a)-ka$，
+故 $\varphi_{1}(a)=\varphi_{1}(b)$，即 $\varphi_{1}=f-kx$ 满足\textbf{端点等高}。
+（$\varphi_{2}=f+kx$ 一般不等高；$\varphi_{3}=xf(x)$ 更不相等。）
+
+(3.2) 计算
+\[
+\varphi_{1}'(x)=f'(x)-k .
+\]
+故
+\[
+\varphi_{1}'(\xi)=0\iff f'(\xi)=k=\frac{f(b)-f(a)}{b-a} .
+\]
+\textbf{几何意义}：$y=kx$ 是连接 $(a,f(a))$ 与 $(b,f(b))$ 的\emph{弦}，
+把 $f$ 减去这条弦，就把"斜的弦"压成了"水平的弦"，于是罗尔定理可用。
+
+(3.3) 完整证明：令 $\varphi(x)=f(x)-kx$。则 $\varphi$ 在 $[a,b]$ 上连续、在 $(a,b)$ 内可导
+（$kx$ 是多项式），且由 (3.1) 有 $\varphi(a)=\varphi(b)$。由 (1)（罗尔定理），存在 $\xi\in(a,b)$ 使
+$\varphi'(\xi)=0$，即 $f'(\xi)=k$。这就是\textbf{拉格朗日中值定理}：
+\[
+\boxed{f(b)-f(a)=f'(\xi)(b-a)} . \qquad\square
+\]
+
+\item
+(4.1) 记 $k_{F}=\dfrac{f(b)-f(a)}{F(b)-F(a)}$，则
+\[
+\varphi(a)=f(a)-k_{F}F(a),\qquad
+\varphi(b)=f(b)-k_{F}F(b)=f(b)-\frac{f(b)-f(a)}{F(b)-F(a)}F(b).
+\]
+由 $f(b)-f(a)=k_{F}\bigl(F(b)-F(a)\bigr)$ 整理得
+\[
+\varphi(b)=f(a)-k_{F}F(a)=\varphi(a).
+\]
+故 $\varphi(a)=\varphi(b)$。
+
+(4.2) $\varphi$ 在 $[a,b]$ 连续、在 $(a,b)$ 可导，由 (1)，存在 $\xi\in(a,b)$ 使 $\varphi'(\xi)=0$。而
+\[
+\varphi'(x)=f'(x)-k_{F}F'(x),
+\]
+故
+\[
+f'(\xi)=k_{F}F'(\xi)=\frac{f(b)-f(a)}{F(b)-F(a)}\,F'(\xi)
+\quad\Longrightarrow\quad
+\boxed{\frac{f(b)-f(a)}{F(b)-F(a)}=\frac{f'(\xi)}{F'(\xi)}} .
+\]
+这里能作除法，是因为题设 $F'(x)\ne0$，故 $F'(\xi)\ne0$。
+
+(4.3) 必须 $F(b)\ne F(a)$：若 $F(b)=F(a)$，则 $k_{F}$ 的分母为零、辅助函数根本写不出来；
+实际上此时对 $F$ 用罗尔定理可得某点 $F'=0$，与 $F'\ne0$ 矛盾。
+所以只要 $F'\ne0$，就自动有 $F(b)\ne F(a)$——条件 $F'\ne0$ 更本质。
+
+\item 包含关系：
+\[
+\text{罗尔}\ \subset\ \text{拉格朗日}\ \subset\ \text{柯西}.
+\]
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item 柯西中值定理取 $F(x)=x$（此时 $F'\equiv1\ne0$），就得到拉格朗日中值定理；
+\item 拉格朗日中值定理再附加 $f(a)=f(b)$，则 $f'(\xi)=\frac{f(b)-f(a)}{b-a}=0$，即罗尔定理。
+\end{itemize}
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{A2.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item $f(t)=e^{t}$ 在 $[0,x]$ 上连续（$x>0$）、在 $(0,x)$ 内可导，满足拉格朗日中值定理条件，
+故存在 $\theta\in(0,1)$ 使
+\[
+e^{x}-e^{0}=e^{\theta x}\,(x-0),
+\]
+即 $e^{x}-1=xe^{\theta x}$。由 $xe^{\theta x}=e^{x}-1$ 得 $e^{\theta x}=\dfrac{e^{x}-1}{x}$，取对数：
+\[
+\boxed{\theta=\frac1x\ln\frac{e^{x}-1}{x}} .
+\]
+\item \textbf{$x\to0^{+}$}：由 $e^{x}=1+x+\dfrac{x^{2}}{2}+O(x^{3})$，
+\[
+\frac{e^{x}-1}{x}=1+\frac x2+O(x^{2}),
+\qquad
+\ln\frac{e^{x}-1}{x}=\ln\Bigl(1+\frac x2+O(x^{2})\Bigr)=\frac x2+O(x^{2}),
+\]
+故
+\[
+\theta=\frac1x\cdot\Bigl(\frac x2+O(x^{2})\Bigr)\longrightarrow\frac12 .
+\]
+\textbf{$x\to+\infty$}：此时 $e^{x}-1\sim e^{x}$，故
+\[
+\ln\frac{e^{x}-1}{x}=\ln\bigl(e^{x}(1-e^{-x})\bigr)-\ln x
+=x+\ln(1-e^{-x})-\ln x,
+\]
+于是
+\[
+\theta=\frac{1}{x}\Bigl[x+\ln(1-e^{-x})-\ln x\Bigr]
+=1+\frac{\ln(1-e^{-x})}{x}-\frac{\ln x}{x}\longrightarrow1 .
+\]
+所以
+\[
+\boxed{\lim_{x\to0^{+}}\theta=\frac12,\qquad \lim_{x\to+\infty}\theta=1} .
+\]
+\item $\theta$ 是 $x$ 的函数，不是常数；中值定理只保证"存在"，不保证"唯一且固定"。
+$x$ 很小时，区间 $[0,x]$ 很短，$e^{t}$ 在其中的弯曲程度可以用 $1+\theta x$ 这一段"平均斜率"刻画：
+由 (2) 的展开可知 $\theta\to\frac12$，正好对应 $e^{x}$ 的二阶泰勒项 $\frac{x^{2}}2$ 中"中点"的位置——
+在很小的区间上，割线斜率近似等于\emph{中点}处的导数。
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{A3.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item 任取 $x_{1},x_{2}\in I$，$x_{1}<x_{2}$。$f$ 在 $[x_{1},x_{2}]$ 上连续、在 $(x_{1},x_{2})$ 内可导，
+由拉格朗日中值定理，存在 $\xi\in(x_{1},x_{2})$ 使
+\[
+f(x_{2})-f(x_{1})=f'(\xi)(x_{2}-x_{1})=0 .
+\]
+故 $f(x_{1})=f(x_{2})$。由 $x_{1},x_{2}$ 的任意性，$f$ 在 $I$ 上为常数。$\square$
+\item
+\[
+F'(x)=\frac{1}{1+x^{2}}+\frac{1}{1+\frac{1}{x^{2}}}\cdot\Bigl(-\frac{1}{x^{2}}\Bigr)
+=\frac{1}{1+x^{2}}-\frac{1}{x^{2}+1}=0 .
+\]
+故由 (1)，$F$ 在 $(0,+\infty)$ 上为常数，在 $(-\infty,0)$ 上也分别为常数。
+\item 在 $(0,+\infty)$ 上取 $x=1$：
+\[
+F(1)=\arctan 1+\arctan 1=\frac\pi4+\frac\pi4=\frac\pi2 .
+\]
+在 $(-\infty,0)$ 上取 $x=-1$：
+\[
+F(-1)=\arctan(-1)+\arctan(-1)=-\frac\pi4-\frac\pi4=-\frac\pi2 .
+\]
+故
+\[
+\arctan x+\arctan\frac1x=
+\begin{cases}
+\dfrac\pi2, & x>0,\\[4pt]
+-\dfrac\pi2, & x<0 .
+\end{cases}
+\]
+\textbf{为什么两段常数不同}：$F$ 在 $x=0$ 处\emph{无定义}，定义域被 $0$ 分成两个\emph{互不相连}的区间；
+"导数为零 $\Rightarrow$ 常数"只能在\emph{一个}区间内用。若把两段看成一体，$F$ 在 $x=0$ 两侧发生跳跃
+（$\lim_{x\to0^{+}}F=\frac\pi2$，$\lim_{x\to0^{-}}F=-\frac\pi2$），故不可能整体为常数。
+\end{enumerate}
+
+\subsection*{B 组解答}
+
+\noindent\textbf{B1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item 直接对 $f$ 用罗尔定理，需要 $f(a)=f(b)$；而题目只给了 $f$ 在 $[a,b]$ 连续、$(a,b)$ 可导，
+\emph{没有}端点相等的条件。若强行用，所得的是 $f'(\xi)=0$，而目标却是 $f'(\xi)=-kf(\xi)$，
+两者不等价。所以必须\emph{换一个函数}去用罗尔。
+\item 计算
+\[
+F(x)=e^{kx}f(x),\qquad
+F'(x)=ke^{kx}f(x)+e^{kx}f'(x)=e^{kx}\bigl[f'(x)+kf(x)\bigr].
+\]
+因 $e^{kx}>0$ 恒不为零，
+\[
+F'(\xi)=0\iff f'(\xi)+kf(\xi)=0 .
+\]
+也就是说：把目标等式"乘上一个永不消失的因子"，就变成了"某个函数导数为零"。
+\item 由 $f(a)=f(b)=0$ 得
+\[
+F(a)=e^{ka}f(a)=0,\qquad F(b)=e^{kb}f(b)=0,
+\]
+故 $F(a)=F(b)$。又 $F$ 在 $[a,b]$ 连续、$(a,b)$ 可导，由罗尔定理，存在 $\xi\in(a,b)$ 使 $F'(\xi)=0$，
+即 $f'(\xi)+kf(\xi)=0$。$\square$
+\item
+(4.1) $xf'(x)+f(x)=0$：注意 $(xf(x))'=xf'(x)+f(x)$，故取
+\[
+\boxed{F(x)=xf(x)} .
+\]
+(4.2) $xf'(x)-kf(x)=0$：考虑 $\Bigl(\dfrac{f}{x^{k}}\Bigr)'=\dfrac{x^{k}f'-kx^{k-1}f}{x^{2k}}
+=\dfrac{xf'-kf}{x^{k+1}}$，故取
+\[
+\boxed{F(x)=\frac{f(x)}{x^{k}}}\qquad(x\ne0) .
+\]
+(4.3) $f'(x)=2x\,f(x)$，即 $f'-2xf=0$：注意 $(e^{-x^{2}})'=-2xe^{-x^{2}}$，且
+\[
+\bigl(e^{-x^{2}}f\bigr)'=e^{-x^{2}}\bigl(f'-2xf\bigr),
+\]
+故取
+\[
+\boxed{F(x)=e^{-x^{2}}f(x)} .
+\]
+\item 若 $f'+pf=0$，则想找一个"权重" $w(x)>0$ 使
+\[
+(wf)'=w f'+w'f=w\bigl(f'+pf\bigr)\quad\Longleftrightarrow\quad w'=pw ,
+\]
+即 $w=e^{\int p(x)\,dx}$。于是 $f'+pf=0\iff (e^{\int p}f)'=0$。
+这就是"积分因子"的来历：它来自乘积求导法则的反推。本组的三小问分别是
+$p=k$、$p=-\frac kx$、$p=-2x$。
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{B2.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item $f$ 在 $[0,1]$ 上连续、在 $(0,1)$ 内可导，由拉格朗日中值定理，存在 $\xi_{1}\in(0,1)$ 使
+\[
+f'(\xi_{1})=\frac{f(1)-f(0)}{1-0}=f(1)>0 .
+\]
+\item 同理，在 $[1,2]$ 上存在 $\xi_{2}\in(1,2)$ 使
+\[
+f'(\xi_{2})=\frac{f(2)-f(1)}{2-1}=0-f(1)=-f(1)<0 .
+\]
+\item 现在 $f'$ 是"可导函数"（因为 $f$ 二阶可导），且 $\xi_{1}<\xi_{2}$。对 $f'$ 在 $[\xi_{1},\xi_{2}]$ 上
+用拉格朗日中值定理：存在 $\eta\in(\xi_{1},\xi_{2})\subset(0,2)$，使
+\[
+f''(\eta)=\frac{f'(\xi_{2})-f'(\xi_{1})}{\xi_{2}-\xi_{1}} .
+\]
+分子 $f'(\xi_{2})-f'(\xi_{1})<0-0=0$，分母 $>0$，故
+\[
+\boxed{f''(\eta)<0} . \qquad\square
+\]
+\item 若 $f(1)<0$，则 $f'(\xi_{1})=f(1)<0$、$f'(\xi_{2})=-f(1)>0$，结论变为
+\[
+\text{存在 }\eta\in(0,2),\ f''(\eta)>0 .
+\]
+原因很简单：$f''(\eta)$ 的符号由 $\dfrac{f'(\xi_{2})-f'(\xi_{1})}{\xi_{2}-\xi_{1}}$ 决定，
+即由"$f'$ 从左到右是升还是降"决定，而这一点完全由 $f(1)$ 的符号决定。
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{B3.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item \textbf{柯西中值定理}：设 $f,F$ 满足
+(1) 在 $[a,b]$ 上连续；(2) 在 $(a,b)$ 内可导；(3) $F'(x)\ne0$（$a<x<b$）。
+则存在 $\xi\in(a,b)$，使
+\[
+\frac{f(b)-f(a)}{F(b)-F(a)}=\frac{f'(\xi)}{F'(\xi)} .
+\]
+关系：取 $F(x)=x$ 即得拉格朗日中值定理，故柯西是拉格朗日的推广
+（几何上，它是参数曲线 $\bigl(F(t),f(t)\bigr)$ 的"割线平行于切线"）。
+\item 取 $F(x)=\ln x$（$0<a<x<b$），$F'(x)=\dfrac1x\ne0$，满足条件。由柯西中值定理，存在
+$\xi\in(a,b)$ 使
+\[
+\frac{f(b)-f(a)}{\ln b-\ln a}
+=\frac{f'(\xi)}{\dfrac1\xi}=\xi f'(\xi) . \qquad\square
+\]
+\item \textbf{拉格朗日}：$f(x)=x^{3}$、$[0,1]$，
+\[
+f(1)-f(0)=1=f'(\xi)\cdot1=3\xi^{2}\ \Longrightarrow\ \xi=\frac{1}{\sqrt3}\approx0.5774 .
+\]
+\textbf{柯西}（$F(x)=x^{2}$，$F'(x)=2x$）：
+\[
+\frac{f(1)-f(0)}{F(1)-F(0)}=\frac{1}{1}=1,\qquad
+\frac{f'(\xi)}{F'(\xi)}=\frac{3\xi^{2}}{2\xi}=\frac{3\xi}{2}=1
+\ \Longrightarrow\ \xi=\frac23\approx0.6667 .
+\]
+两个 $\xi$ \textbf{不相等}。这说明：不同的中值定理（或取不同的 $F$）给出的中值点一般\emph{不是同一个}；
+在"双中值"题目里若把两次用出的 $\xi$ 当成同一个点，就会出错。
+\end{enumerate}
+
+\subsection*{C 组解答}
+
+\noindent\textbf{C1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item $f(x)=\ln x$ 在 $[b,a]$ 上连续、在 $(b,a)$ 内可导，$f'(x)=\dfrac1x$。由拉格朗日中值定理，
+存在 $\xi\in(b,a)$ 使
+\[
+\ln a-\ln b=\frac{1}{\xi}(a-b).
+\]
+由 $b<\xi<a$ 得 $\dfrac1a<\dfrac1\xi<\dfrac1b$，两边乘 $a-b>0$：
+\[
+\frac{a-b}{a}<\ln\frac ab<\frac{a-b}{b} . \qquad\square
+\]
+\item 取 $a=1.01$、$b=1$：
+\[
+\frac{0.01}{1.01}=0.009901<\ln1.01<\frac{0.01}{1}=0.01 .
+\]
+（真值 $\ln1.01\approx0.009950$，确实落在区间内。）\\
+\textbf{为什么必然夹住}：中值点 $\xi\in(1,1.01)$ 是\emph{真实存在}的，
+而 $\frac1\xi$ 在 $[1,1.01]$ 上的取值范围就是 $[\frac1{1.01},1]$，所以 $\ln1.01=\frac{0.01}{\xi}$ 必然落在
+$\bigl[\frac{0.01}{1.01},0.01\bigr]$ 中。这不是近似，而是精确的界。
+\item 取 $a=1.5$、$b=1$：
+\[
+\frac{0.5}{1.5}=0.333333<\ln1.5<0.5 .
+\]
+而 $\ln1.5\approx0.405465$。\\
+\textbf{为什么变宽}：区间的"相对宽度" $\frac{a-b}{b}=0.5$ 远大于 (2) 中的 $0.01$。
+$\frac1\xi$ 在 $[1,1.5]$ 上从 $1$ 变到 $0.6667$，变化幅度 $33\%$，而 (2) 中只有 $1\%$。
+所以 $a/b$ 越接近 $1$，这个估计越精确。
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{C2.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item 令
+\[
+F(x)=e^{-\lambda x}f(x),\qquad x\in[a,b] .
+\]
+则 $F$ 在 $[a,b]$ 上连续、在 $(a,b)$ 内可导，且
+\[
+F(a)=e^{-\lambda a}f(a)=0,\qquad F(b)=e^{-\lambda b}f(b)=0,
+\]
+故 $F(a)=F(b)$。由罗尔定理，存在 $\xi\in(a,b)$ 使 $F'(\xi)=0$。而
+\[
+F'(x)=-\lambda e^{-\lambda x}f(x)+e^{-\lambda x}f'(x)=e^{-\lambda x}\bigl[f'(x)-\lambda f(x)\bigr],
+\]
+$e^{-\lambda x}>0$，故
+\[
+f'(\xi)-\lambda f(\xi)=0,\quad\text{即}\quad f'(\xi)=\lambda f(\xi) . \qquad\square
+\]
+（$\lambda$ 为任意实数都可以，包括负数和 $0$；$\lambda=0$ 时就是罗尔定理本身。）
+\item 不一定成立。反例：取
+\[
+f(x)=x+1,\qquad [a,b]=[0,1],\qquad \lambda=1 .
+\]
+此时 $f(0)=f(1)=2$（端点值相等，但都不为零）。若结论成立，应有 $\xi\in(0,1)$ 使
+\[
+f'(\xi)=\lambda f(\xi),\qquad\text{即}\qquad 1=1\cdot(\xi+1)\ \Longrightarrow\ \xi=0\notin(0,1) .
+\]
+故不存在这样的 $\xi$，(1) 的结论失效。
+
+\item 由 (2) 可见：起作用的是 \textbf{$F(a)=F(b)$}，而不是 $f(a)=f(b)$。
+$F=e^{-\lambda x}f$ 多了一个权重 $e^{-\lambda x}$，只有当 $f(a)=f(b)=0$ 时，
+权重才"自动失效"（两边都乘成 $0$）；若 $f(a)=f(b)=c\ne0$，
+则 $F(a)=e^{-\lambda a}c$ 与 $F(b)=e^{-\lambda b}c$ 一般不相等。
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{C3.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item 任取 $x_{1},x_{2}\in[a,b]$，$x_{1}<x_{2}$。$f$ 在 $[x_{1},x_{2}]$ 上连续、在 $(x_{1},x_{2})$ 内可导，
+由拉格朗日中值定理，存在 $\xi\in(x_{1},x_{2})$ 使
+\[
+f(x_{2})-f(x_{1})=f'(\xi)(x_{2}-x_{1})>0
+\]
+（因 $f'(\xi)>0$、$x_{2}-x_{1}>0$）。故 $f(x_{1})<f(x_{2})$，即 $f$ 严格单调增加。$\square$
+\item 不一定。反例：$f(x)=x^{3}$ 在 $[-1,1]$ 上严格单调增加，但 $f'(0)=0$。
+所以只能推出 $f'(x)\ge0$：由 (1) 的论证，若 $f'$ 在某点小于 $0$，由导函数的符号（或直接由 $f'$ 连续时的保号性）
+会与单调性矛盾；更稳妥的结论是"$f$ 单调不减 $\iff f'\ge0$（在可导点）"。
+\item 能。设使 $f'=0$ 的点为 $t_{1}<\dots<t_{m}$，它们把 $[a,b]$ 分成有限多个小区间。
+在每个小区间内 $f'>0$，由 (1) 知 $f$ 在其上严格递增；而在分点处由连续性连接，
+故整体严格递增。$\square$
+\end{enumerate}
+
+\vspace{8pt}
+\hrule
+\vspace{6pt}
+\noindent{\small\textbf{本日难度记录}：A1 $=125$、A2 $=115$、A3 $=110$；
+B1 $=130$、B2 $=125$、B3 $=120$；
+C1 $=125$、C2 $=130$、C3 $=120$。基准：Day 01 的 B 题 $=100$。}
+
+\end{document}

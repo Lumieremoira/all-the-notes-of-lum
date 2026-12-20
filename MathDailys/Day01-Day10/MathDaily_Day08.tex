@@ -1,0 +1,624 @@
+% !TEX program = xelatex
+% ============================================================
+%  数学每日一题  ·  Day 08
+%  主题：第一章习题课 —— 极限的求法（十种方法）＋ 连续与间断点
+%  分组标准：按"要用的方法链"分 A/B/C，组内按难度递增
+%  编译：xelatex MathDaily_Day08.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.1cm,right=2.1cm,top=2.5cm,bottom=2.3cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+
+\theoremstyle{definition}
+\newtheorem{problem}{题目}
+\newtheorem*{remark}{注}
+
+\newcommand{\difbar}[2]{%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \draw[deepred,line width=1.3pt] ({#1*10/200},-0.22) -- ({#1*10/200},0.22);
+    \node[above,font=\scriptsize,deepred] at ({#1*10/200},0.22) {本题 #1};
+  \end{tikzpicture}\\[3pt]
+  {\small 参照系：#2}
+  \end{center}
+}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 08}
+\fancyhead[R]{\small\color{deepblue}极限的求法 · 连续与间断点}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 数学每日一题}\\[6pt]
+{\large Day 08 \quad|\quad 第一章习题课：极限的求法}\\[4pt]
+{\small 基准：Day 01 的 B 题 $=100$}
+\end{center}
+
+\vspace{2pt}
+\hrule
+\vspace{6pt}
+
+\notebox{%
+\textbf{今日范围}\quad 第一章收口：\textbf{极限的求法}。这一章在考试里贡献的核心就是"会求极限"，
+因此今天以\emph{方法}为主线、以\emph{难度}为副线，共 A、B、C 三组。
+\textbf{连续与间断点}不单开一类，而是融进 A2、A3、C9 的最后一问（"可去间断点"就是"极限存在但函数值不对"，
+这本身就是求极限的直接应用）。\\
+\textbf{分组标准}\quad
+\textbf{A 组｜直接计算}：识别未定式类型 $\to$ 套一个标准方法（消零因子、有理化、等价替换、两个重要极限）$\to$ 得答案。
+考熟练度与算功。\quad
+\textbf{B 组｜方法选择}：未定式不明显、需要先变形（提非零因子、取对数、通分、$1^{\infty}$ 公式、升阶），
+或形如"求常数使极限存在/等于某值"的题。考判断力与对"阶"的敏感度。\quad
+\textbf{C 组｜推理与存在性}：用定义证明、夹逼、单调有界、奇偶性配合，以及"极限存在性"本身的判断与间断点分类。考推理。\\
+\textbf{只用第一章的工具}：极限定义、四则与复合运算法则、夹逼准则、单调有界准则、两个重要极限、
+等价无穷小替换（含和差取大、非零因子提出）、变量代换。\\
+\textbf{关于高阶信息}：解答中用到的高阶公式（如 $\ln(1+u)=u-\frac{u^{2}}2+o(u^{2})$、
+$\cos x=1-\frac{x^{2}}2+\frac{x^{4}}{24}+o(x^{4})$、$x-\sin x\sim\frac{x^{3}}6$）都是由
+\textbf{已经学过的重要极限与等价无穷小推出来的}，用到的每一处都会注明来源，不是新工具。}
+
+\section*{一、题目}
+
+\subsection*{A 组 · 直接计算（先辨型，再选法）}
+
+\begin{problem}[A1 · 基础型：消零因子、有理化、等价替换 · 难度 95]
+求下列极限：
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=1pt]
+\item $\displaystyle\lim_{x\to2}\frac{x^{3}-8}{x^{2}-5x+6}$；
+\item $\displaystyle\lim_{x\to1}\frac{\sqrt{1+3x}-2}{x-1}$；
+\item $\displaystyle\lim_{x\to0}\frac{\sqrt[3]{1+x}-1}{x}$；
+\item $\displaystyle\lim_{x\to0}\frac{1-\cos 2x}{x\sin 3x}$；
+\item $\displaystyle\lim_{x\to+\infty}\Bigl(\sqrt{x^{2}+3x+1}-\sqrt{x^{2}-x+1}\Bigr)$；
+\item $\displaystyle\lim_{x\to0}\frac{e^{x}-x-1}{x^{2}}$；
+\item $\displaystyle\lim_{x\to0}\frac{\ln\cos x}{x^{2}}$；
+\item $\displaystyle\lim_{x\to+\infty}x^{2}\Bigl(e^{1/x^{2}}-1\Bigr)$；
+\item $\displaystyle\lim_{x\to1}\Bigl(\frac{1}{1-x}-\frac{1}{\ln x}\Bigr)$。
+\end{enumerate}
+\end{problem}
+
+\difbar{95}{九道都是"一眼能定方法"的题，但 (5)(9) 要先做代数变形才看得清；
+(6)(7) 是二阶信息（下一组会系统讲）；(8) 考 $\frac{e^{u}-1}{u}\to1$ 的\textbf{反向}使用，
+最容易被误当成 $x^{2}\cdot\infty$ 而做错；(9) 是 $\infty-\infty$ 型通分。算功要求略高于 Day 04 B 题，故定 95。}
+
+\begin{problem}[A2 · 幂指函数与 $1^{\infty}$ 型 · 难度 105]
+求下列极限：
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=2pt]
+\item $\displaystyle\lim_{x\to0}(1+2x)^{\frac1x}$；
+\item $\displaystyle\lim_{x\to0}\Bigl(\frac{e^{x^{2}}-1}{x^{2}}\Bigr)^{\frac{1}{x^{2}}}$；
+\item $\displaystyle\lim_{x\to0}\Bigl(\frac{\cos x}{\cos 2x}\Bigr)^{\frac{1}{x^{2}}}$；
+\item $\displaystyle\lim_{x\to0}\Bigl(\frac{e^{x}+1}{2}\Bigr)^{\frac1x}$（注意这是\textbf{双侧}极限，先判断是否存在）；
+\item 求常数 $k$，使 $\displaystyle\lim_{x\to0}\Bigl(1+k\sin^{2}x\Bigr)^{\frac{1}{x^{2}}}=\sqrt3$；
+\item 已知函数 $F(x)=\Bigl(\dfrac{e^{x}+1}{2}\Bigr)^{\frac1x}$（$x\ne0$）。判断 $x=0$ 是哪一类间断点，
+能否补充定义使它连续？再对 $G(x)=(1+x)^{\frac1x}$（$x\ne0$）作同样判断。
+\end{enumerate}
+\end{problem}
+
+\difbar{105}{(1)(5) 是 $1^{\infty}$ 公式的直接应用；(2) 用到了 $e^{u}-1-u\sim\frac{u^{2}}2$ 这一\textbf{二阶}信息，
+是"底数趋于 $1$ 但一阶项恰好为零"的典型；(3) 要取对数后逐项展开到二阶；
+(4)(6) 的关键都在"先判断极限是否存在"——(4) 的左、右极限不同，答案必须写"不存在"，
+这一步比算出数值更重要。故定 105。}
+
+\begin{problem}[A3 · 幂指函数、变量代换与可去间断点 · 难度 115]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+\item 求 $\displaystyle\lim_{x\to0^{+}}x^{\ln 2}$；\\
+再求 $\displaystyle\lim_{x\to0^{+}}\Bigl(\frac{1+x}{2}\Bigr)^{\ln x}$（两个都是幂指函数，都先取对数）。
+\item 求 $\displaystyle\lim_{x\to0^{+}}\frac{\ln\tan x}{\ln x}$。
+\item 求 $\displaystyle\lim_{x\to0^{+}}\frac{x^{x}-1}{x\ln x}$（可用 C7(1) 的结论 $x\ln x\to0$）。
+\item 求 $\displaystyle\lim_{x\to0}\frac{\ln\cos x-\ln(1+x^{2})}{x^{2}}$。
+\item 已知函数 $f(x)=\dfrac{1}{\ln x}-\dfrac{1}{x-1}$（$x>0$，$x\ne1$）。
+判断 $x=1$ 是哪一类间断点，并说明补充定义后 $f(1)$ 应取何值。
+\end{enumerate}
+\end{problem}
+
+\difbar{115}{(1)(2) 都必须先取对数再换元（$u=\ln x\to-\infty$），考"幂指函数不是套公式，而是取对数"这一意识；
+(3) 要接上前一组的 $x\ln x\to0$；(4) 分子是两个对数之差，两项都 $\to0$，
+用等价替换时必须看\textbf{二阶}（$\ln\cos x\sim-\frac{x^{2}}2$）；
+(5) 是 $\infty-\infty$ 型通分 + 可去间断点，与 Day 06 的方法直接接续。故定 115。}
+
+\subsection*{B 组 · 方法选择与参数}
+
+\begin{problem}[B4 · 等价无穷小替换与升阶（和差取大）· 难度 105]
+求下列极限（$x\to0$）：
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=2pt]
+\item $\displaystyle\lim_{x\to0}\frac{\bigl(1+x\bigr)^{1/x}-e}{x}$；
+\item $\displaystyle\lim_{x\to0}\frac{\cos x-1+x^{2}/2}{x^{2}\sin x}$；
+\item $\displaystyle\lim_{x\to0^{+}}x^{2}\sin\frac1x$；
+\item $\displaystyle\lim_{x\to0}\frac{\sqrt{1+3x}-1-\dfrac32x}{x^{2}}$。
+\end{enumerate}
+并回答：这四个极限里，哪一个体现了"因式替换"可以放心用，哪一个体现了"和差替换"必须升阶？
+\end{problem}
+
+\difbar{105}{(1) 是"非零因子提出法"的标准题：把 $e$ 提出来之后指数上剩下 $\frac{\ln(1+x)}x-1$，
+它的\textbf{二阶}项决定答案，答案是 $-\frac e2$；
+(2) 分子第一、二阶都相消（$\cos x-1+\frac{x^{2}}2=O(x^{4})$），必须升到四阶；
+(3) 必须有界量乘无穷小；
+(4) 是 $\sqrt{1+u}-1\sim\frac u2$ 只留一阶时的\textbf{误差项}（$-\frac98$），
+正好说明"等价替换只给主项"。故定 105。}
+
+\begin{problem}[B5 · 二阶与三阶信息 · 难度 110]
+求下列极限（$x\to0$）：
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=1pt]
+\item $\displaystyle\lim_{x\to0}\frac{\sqrt{1+2x}-\sqrt{1-3x}}{x}$；
+\item $\displaystyle\lim_{x\to0}\frac{x-\ln(1+x)}{x^{2}}$；
+\item $\displaystyle\lim_{x\to0}\frac{e^{x}-1-\sin x}{x^{2}}$；
+\item $\displaystyle\lim_{x\to0}\frac{\sqrt{1+x^{2}}-\cos x}{x^{2}}$；
+\item $\displaystyle\lim_{x\to0}\frac{\sqrt[3]{1+\sin x}-1}{e^{x}-1}$；
+\item $\displaystyle\lim_{x\to0}\frac{\tan x-x}{x^{3}}$。
+\end{enumerate}
+\end{problem}
+
+\difbar{110}{(1)(2)(3)(4)(5) 全是"主项相消后看下一个非零项"：必须知道
+$x-\ln(1+x)\sim\frac{x^{2}}2$、$e^{x}-1-x\sim\frac{x^{2}}2$、$\sqrt{1+u}=1+\frac u2-\frac{u^{2}}8+o(u^{2})$ 等信息。
+(6) 需要\textbf{三阶}信息 $\tan x-x\sim\frac{x^{3}}3$。比 A 组更依赖"阶"的判断，故定 110。}
+
+\begin{problem}[B6 · 定常数：有理化与可去间断点 · 难度 115]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+\item 求常数 $a$，使 $\displaystyle\lim_{x\to+\infty}\Bigl(\sqrt{x^{2}-2x+4}-x-a\Bigr)=0$。
+\item 求常数 $a,b$，使 $\displaystyle\lim_{x\to+\infty}\Bigl(\sqrt{x^{2}+ax+1}-bx\Bigr)=1$。
+\item 求常数 $a$，使 $\displaystyle\lim_{x\to+\infty}x\Bigl(\sqrt{x^{2}+2x+1}-x\Bigr)=a$（先判断极限是否存在，再求 $a$）。
+\item 已知 $f(x)=\dfrac{ax^{2}+bx+2}{x-1}$（$x\ne1$）在 $x=1$ 处有\textbf{可去间断点}，
+且补充定义后有 $f(1)=0$。求 $a,b$。
+\end{enumerate}
+\end{problem}
+
+\difbar{115}{(1)(2) 是"有理化后让高阶项相消"的标准反问题；(2) 里 $b$ 必须先定成 $1$，否则极限不可能有限；
+(3) 要先发现 $\sqrt{(x+1)^{2}}=x+1$，极限实际为 $\lim x(x+1-x)=+\infty$，因此\textbf{不存在这样的 $a$}——
+这是本题的陷阱。
+(4) 是"可去间断点 $\iff$ 极限存在"的应用：先由分子在 $x=1$ 为零定出 $a+b=-2$，再由 $f(1)=0$ 定出答案。故定 115。}
+
+\subsection*{C 组 · 推理与存在性}
+
+\begin{problem}[C7 · 夹逼准则与"$x\ln x\to0$"· 难度 120]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+\item 用夹逼准则求 $\displaystyle\lim_{x\to0^{+}}x\ln x$。
+\item 由 (1) 推出 $\displaystyle\lim_{x\to0^{+}}x^{x}=1$。
+\item 求 $\displaystyle\lim_{n\to\infty}n\Bigl(\frac1{n^{2}+1}+\frac1{n^{2}+2}+\cdots+\frac1{n^{2}+n}\Bigr)$。
+\item 设数列 $\{x_n\}$ 满足 $n\le x_n\le n+1$（$n=1,2,\dots$）。求
+$\displaystyle\lim_{n\to\infty}\frac{x_n^{2}}{n^{2}+x_n}$ 与 $\displaystyle\lim_{n\to\infty}\Bigl(\frac{x_n}{n}\Bigr)^{2}$。
+\end{enumerate}
+\end{problem}
+
+\difbar{120}{(1) 的关键是换元 $u=-\ln x\to+\infty$ 后用 $e^{u}\ge1+u+\frac{u^{2}}2$ 放缩出
+$0\le\frac{u}{e^{u}}\le\frac{u}{1+u+u^{2}/2}\to0$——这是处理"含 $\ln$ 的 $0\cdot\infty$ 型"的标准放缩；
+(2) 把它接到幂指函数上；(3) 要自己找出\textbf{两端都能算}的界（$\frac{n^{2}}{n^{2}+n}$ 与 $\frac{n^{2}}{n^{2}+1}$）；
+(4) 直接用 $n\le x_n\le n+1$ 夹逼，是近年考研常见考法。故定 120。}
+
+\begin{problem}[C8 · 数列极限与单调有界准则 · 难度 115]
+判断下列极限是否存在，存在则求值（\textbf{必须先说明存在性}）：
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+\item $x_{1}=\sqrt2$，$x_{n+1}=\sqrt{2+x_{n}}$；
+\item $x_{1}=1$，$x_{n+1}=\dfrac{x_{n}+1}{x_{n}+2}$；
+\item $x_{1}=2$，$x_{n+1}=\dfrac12\Bigl(x_{n}+\dfrac3{x_{n}}\Bigr)$。
+\item（收敛速度）设 (3) 的极限为 $a$。证明 $\bigl|x_{n+1}-a\bigr|\le\dfrac{1}{2a}\bigl|x_{n}-a\bigr|^{2}$，
+并据此说明为什么这个迭代"每迭代一次，有效数字的位数大约翻倍"。
+\end{enumerate}
+\end{problem}
+
+\difbar{115}{(1) 递增有上界（上界 $2$）；(2) 直接算 $x_{n+1}-x_n$ 会得到 $\frac{1-x_n-x_n^{2}}{x_n+2}$，
+符号并不显然，最省事的做法是\textbf{验证法}：先猜 $a=\frac{\sqrt5-1}2$，再证 $|x_{n+1}-a|\le\frac14|x_n-a|$；
+(3) 用均值不等式得下界 $\sqrt3$ 并证单调递减；
+(4) 从 $x_{n+1}-a=\frac{(x_n-a)^{2}}{2x_n}$ 出发放缩，是二阶收敛的定量刻画。故定 115。}
+
+\begin{problem}[C9 · 用定义证明与"极限 $\ne$ 函数值" · 难度 120]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+\item 用 $\varepsilon$-$\delta$ 语言证明 $\displaystyle\lim_{x\to0}x\sin\frac1x=0$。
+\item 设 $f$ 在 $x_0$ 的某去心邻域内满足 $|f(x)-A|\le2|x-x_0|$。
+先用定义证明 $\displaystyle\lim_{x\to x_0}f(x)=A$；再问：$f$ 在 $x_0$ 处是否一定连续？若再设 $f(x_0)=A$ 呢？
+\item 设 $g(x)=\dfrac{x^{2}-1}{x^{2}+2x-3}+\sin\dfrac1x$。求 $g$ 的全部间断点并\textbf{判别类型}。
+\item 设 $F(x)=\Bigl(\dfrac{e^{x}+1}{2}\Bigr)^{1/x}$（$x\ne0$）。用 (2) 的观点说明：
+$x=0$ 处属于哪一类间断点，能否通过补充定义使它连续？
+\end{enumerate}
+\end{problem}
+
+\difbar{120}{(1)(2) 是 $\varepsilon$-$\delta$ 的基本训练（取 $\delta=\varepsilon$ 与 $\delta=\frac\varepsilon2$）；
+(2) 的后半问点出"极限存在"与"连续"的差别（连续性还要 $f(x_0)=A$）。
+(3) 是标准的间断点分类题，其中 $\sin\frac1x$ 造成振荡间断点，需要分 $x=1,-3,0$ 讨论。
+(4) 把 A2(4) 的结论用在间断点分类上。故定 120。}
+
+\section*{二、提示}
+
+\noindent\textbf{A1}\; (1) 分子分母都含 $x-2$。(2) 有理化。(3) $(1+u)^{\alpha}-1\sim\alpha u$。
+(4) $1-\cos2x\sim2x^{2}$，$\sin3x\sim3x$。(5) 有理化后同除 $x$。(6) 用 $e^{x}-1-x\sim\frac{x^{2}}2$。
+(7) 用 $\ln(1+u)\sim u$ 与 $1-\cos x\sim\frac{x^{2}}2$。(8) 令 $t=1/x^{2}\to0^{+}$。(9) 通分，记 $u=x-1$。
+
+\smallskip
+\noindent\textbf{A2}\; (1)(5) 用 $1^{\infty}$ 公式 $u^{v}\to e^{\lim v(u-1)}$。
+(2) 先算 $u-1=\frac{e^{x^{2}}-1-x^{2}}{x^{2}}$，用 $e^{u}-1-u\sim\frac{u^{2}}2$。
+(3) 取对数后是 $\frac{\ln\cos x-\ln\cos2x}{x^{2}}$。
+(4) 分别算 $x\to0^{\pm}$，注意 $v=\frac1x$ 的符号。(6) 用 (4) 的结论。
+
+\smallskip
+\noindent\textbf{A3}\; (1) 都先写成 $e^{(\cdot)}$。(2) 令 $u=\ln x\to-\infty$，注意 $\tan x\sim x$。
+(3) $x^{x}-1\sim x\ln x$。(4) 两个对数各展开到二阶。(5) 通分，记 $u=x-1\to0$。
+
+\smallskip
+\noindent\textbf{B4}\; (1) 提出因子 $e$，指数部分用 $\ln(1+x)=x-\frac{x^{2}}2+O(x^{3})$。
+(2) 用 $\cos x=1-\frac{x^{2}}2+\frac{x^{4}}{24}+O(x^{6})$ 与 $\sin x\sim x$。
+(3) 有界量乘无穷小。(4) 写出 $\sqrt{1+3x}$ 的二阶展开。
+
+\smallskip
+\noindent\textbf{B5}\; 除 (6) 外都用二阶展开；(6) 先得 $x-\sin x\sim\frac{x^{3}}6$ 与 $\tan x-\sin x\sim\frac{x^{3}}2$，
+相减得 $\tan x-x\sim\frac{x^{3}}3$。
+
+\smallskip
+\noindent\textbf{B6}\; (1)(2) 有理化：$\sqrt{x^{2}+px+q}-rx=\frac{(1-r^{2})x^{2}+px+q}{\sqrt{x^{2}+px+q}+rx}$。
+(3) 注意 $x^{2}+2x+1=(x+1)^{2}$。(4) $x=1$ 是分母零点，分子必须在 $x=1$ 为零。
+
+\smallskip
+\noindent\textbf{C7}\; (1) 换元 $u=-\ln x$，用 $e^{u}\ge1+u+\frac{u^{2}}2$。(3) 每一项都在 $\frac1{n^{2}+n}$ 与 $\frac1{n^{2}+1}$ 之间。
+(4) 用 $n\le x_n\le n+1$ 夹。
+
+\smallskip
+\noindent\textbf{C8}\; (1) 归纳证 $x_n<2$ 与递增。(2) 用验证法，注意分母 $x_n+2>2$。
+(3) 均值不等式 + 单调递减。(4) 先算 $x_{n+1}-a$ 的通分式。
+
+\smallskip
+\noindent\textbf{C9}\; (1) 取 $\delta=\varepsilon$。(2) 取 $\delta=\frac\varepsilon2$；后半问构造 $f(0)\ne A$ 的例子。
+(3) 分母零点 $x=1,-3$，再单独看 $x=0$。(4) 用 A2(4) 的单侧极限。
+
+\section*{三、完整解答}
+
+\subsection*{A 组解答}
+
+\noindent\textbf{A1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=4pt]
+\item $x^{3}-8=(x-2)(x^{2}+2x+4)$，$x^{2}-5x+6=(x-2)(x-3)$，约去零因子 $(x-2)$：
+\[
+\lim_{x\to2}\frac{x^{2}+2x+4}{x-3}=\frac{4+4+4}{2-3}=\frac{12}{-1}=\boxed{-12}.
+\]
+\item 有理化：
+\[
+\frac{\sqrt{1+3x}-2}{x-1}
+=\frac{(1+3x)-4}{(x-1)\bigl(\sqrt{1+3x}+2\bigr)}
+=\frac{3(x-1)}{(x-1)\bigl(\sqrt{1+3x}+2\bigr)},
+\]
+故极限 $=\dfrac{3}{\sqrt4+2}=\boxed{\dfrac34}$。
+\item 由 $(1+u)^{\alpha}-1\sim\alpha u$（$\alpha=\frac13$）：$\sqrt[3]{1+x}-1\sim\frac x3$，故极限 $=\boxed{\dfrac13}$。
+\item $1-\cos2x\sim\frac{(2x)^{2}}2=2x^{2}$，$\sin3x\sim3x$，故
+$\dfrac{1-\cos2x}{x\sin3x}\sim\dfrac{2x^{2}}{x\cdot3x}=\boxed{\dfrac23}$。
+\item 有理化：
+\[
+\sqrt{x^{2}+3x+1}-\sqrt{x^{2}-x+1}
+=\frac{4x}{\sqrt{x^{2}+3x+1}+\sqrt{x^{2}-x+1}},
+\]
+分子分母同除 $x$（$x\to+\infty$，$x>0$）：极限 $=\dfrac{4}{1+1}=\boxed{2}$。
+\item 由 $e^{x}-1-x\sim\dfrac{x^{2}}2$，极限 $=\boxed{\dfrac12}$。
+\item $\ln\cos x=\ln\bigl(1-(1-\cos x)\bigr)\sim-(1-\cos x)\sim-\dfrac{x^{2}}2$，故极限 $=\boxed{-\dfrac12}$。
+\item 令 $t=\dfrac1{x^{2}}\to0^{+}$，则 $x^{2}\bigl(e^{1/x^{2}}-1\bigr)=\dfrac{e^{t}-1}{t}\to\boxed{1}$。
+\item 记 $u=x-1\to0$，通分：
+\[
+\frac1{1-x}-\frac1{\ln x}=\frac{\ln x-(1-x)}{(1-x)\ln x}
+=\frac{\ln(1+u)-u}{-u\ln(1+u)} ,
+\]
+分子 $\sim-\dfrac{u^{2}}2$，分母 $\sim-u\cdot u=-u^{2}$，故极限 $=\dfrac{-\frac12}{-1}=\boxed{\dfrac12}$。
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{A2.}\; 贯穿全题的基本关系：若 $u\to1$、$v\to\infty$，则
+\[
+u^{v}=e^{v\ln u}=e^{v\ln[1+(u-1)]},\qquad \ln[1+(u-1)]\sim u-1
+\ \Longrightarrow\ u^{v}\to e^{\lim v(u-1)} .
+\]
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=5pt]
+\item $u=1+2x\to1$，$v=\frac1x\to\infty$，$v(u-1)=\dfrac{2x}{x}=2$，故极限 $=\boxed{e^{2}}$。
+\item $u=\dfrac{e^{x^{2}}-1}{x^{2}}\to1$，$v=\dfrac{1}{x^{2}}$。这里 $u-1=\dfrac{e^{x^{2}}-1-x^{2}}{x^{2}}$ 的\textbf{主项恰好为零}，
+必须用二阶信息：由 $e^{t}-1-t\sim\dfrac{t^{2}}2$（取 $t=x^{2}$），
+\[
+e^{x^{2}}-1-x^{2}\sim\frac{(x^{2})^{2}}2=\frac{x^{4}}2
+\ \Longrightarrow\ u-1\sim\frac{x^{4}/2}{x^{2}}=\frac{x^{2}}2 .
+\]
+于是 $v(u-1)=\dfrac{1}{x^{2}}\cdot\dfrac{x^{2}}2\to\dfrac12$，极限 $=e^{1/2}=\boxed{\sqrt e}$。
+\item 取对数：$\ln(\text{原式})=\dfrac{\ln\cos x-\ln\cos2x}{x^{2}}$。
+由 A1(7) 的结论 $\ln\cos t\sim-\dfrac{t^{2}}2$（把 $t$ 换成 $2x$ 即 $\ln\cos2x\sim-2x^{2}$）：
+\[
+\ln(\text{原式})\sim\frac{-\frac{x^{2}}2-\bigl(-2x^{2}\bigr)}{x^{2}}
+=\frac{\frac32x^{2}}{x^{2}}=\frac32,
+\]
+故极限 $=e^{3/2}=\boxed{e\sqrt e}$。
+\item $u=\dfrac{e^{x}+1}{2}\to1$，$v=\dfrac1x$，必须\textbf{分单侧}：
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+\item $x\to0^{+}$：$v\to+\infty$，$v(u-1)=\dfrac{e^{x}-1}{2x}\to\dfrac12$，故 $\lim\limits_{x\to0^{+}}=\sqrt e$；
+\item $x\to0^{-}$：$v\to-\infty$，$v(u-1)\to-\dfrac12$，故 $\lim\limits_{x\to0^{-}}=e^{-1/2}=\dfrac{1}{\sqrt e}$。
+\end{itemize}
+两个单侧极限都是有限值但不相等，故\textbf{双侧极限不存在}（这也预告了 (6) 的结论）。
+\item $u=1+k\sin^{2}x\to1$，$v=\dfrac{1}{x^{2}}$，$v(u-1)=\dfrac{k\sin^{2}x}{x^{2}}\to k$，
+故原极限 $=e^{k}$。要求 $e^{k}=\sqrt3=e^{\frac{\ln3}2}$，即 $\boxed{k=\dfrac{\ln3}{2}}$。
+\item $F(x)=\bigl(\frac{e^{x}+1}{2}\bigr)^{1/x}$：由 (4)，
+$\lim\limits_{x\to0^{+}}F=\sqrt e$、$\lim\limits_{x\to0^{-}}F=\dfrac{1}{\sqrt e}$，
+两个单侧极限都存在且有限但不相等，故 $x=0$ 是 $F$ 的\textbf{跳跃间断点}（第一类），
+\textbf{不能}通过补充定义使它连续。\\
+$G(x)=(1+x)^{1/x}$：$\lim\limits_{x\to0}(1+x)^{1/x}=e$ 存在且有限，而 $G$ 在 $x=0$ 无定义，
+故 $x=0$ 是 $G$ 的\textbf{可去间断点}（第一类）：补充定义 $G(0)=e$ 即连续。
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{A3.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=5pt]
+\item $x^{\ln2}=e^{\ln2\cdot\ln x}$，而 $\ln2\cdot\ln x\to-\infty$，故 $x^{\ln2}\to\boxed{0}$。\\
+$\Bigl(\dfrac{1+x}2\Bigr)^{\ln x}=e^{\ln x\cdot\ln\frac{1+x}2}$：当 $x\to0^{+}$ 时 $\ln x\to-\infty$，
+而 $\ln\dfrac{1+x}2\to\ln\dfrac12=-\ln2<0$ 是\emph{有限非零}的，故指数 $\to+\infty$，原式 $\to\boxed{+\infty}$。
+\item 令 $u=\ln x\to-\infty$。把 $\ln\tan x$ 拆开：
+\[
+\ln\tan x=\ln\Bigl(\frac{\tan x}{x}\cdot x\Bigr)=\ln\frac{\tan x}{x}+\ln x .
+\]
+于是
+\[
+\frac{\ln\tan x}{\ln x}=1+\frac{\ln\frac{\tan x}{x}}{\ln x} .
+\]
+由 $\dfrac{\tan x}{x}\to1$ 知 $\ln\dfrac{\tan x}{x}\to0$，是有限量；而 $\ln x\to-\infty$，
+故第二项 $\to0$，原极限 $=\boxed{1}$。
+\item 由 C7(1)，$x\ln x\to0$。于是 $x^{x}=e^{x\ln x}\to e^{0}=1$，
+且由 $e^{t}-1\sim t$（$t=x\ln x\to0$）得 $x^{x}-1\sim x\ln x$，故
+\[
+\frac{x^{x}-1}{x\ln x}\longrightarrow\boxed{1}.
+\]
+\item 由 A1(7)，$\ln\cos x\sim-\dfrac{x^{2}}2$；又 $\ln(1+x^{2})\sim x^{2}$。两个等价量\textbf{同阶但不抵消}
+（系数 $-\frac12$ 与 $1$），故可直接相减：
+\[
+\ln\cos x-\ln(1+x^{2})\sim-\frac{x^{2}}2-x^{2}=-\frac32x^{2},
+\]
+极限 $=\boxed{-\dfrac32}$。
+\item 记 $u=x-1\to0$，则 $\ln x=\ln(1+u)=u-\dfrac{u^{2}}2+o(u^{2})$，
+\[
+f(x)=\frac{1}{\ln(1+u)}-\frac1u
+=\frac{u-\ln(1+u)}{u\ln(1+u)} .
+\]
+分子 $\sim\dfrac{u^{2}}2$，分母 $\sim u\cdot u=u^{2}$，故 $\lim\limits_{x\to1}f(x)=\dfrac{1}{2}$。
+因此 $x=1$ 是 $f$ 的\textbf{可去间断点}（第一类）；取 $f(1)=\boxed{\dfrac12}$ 后 $f$ 在 $x=1$ 连续。
+\end{enumerate}
+
+\subsection*{B 组解答}
+
+\noindent\textbf{B4.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=5pt]
+\item 这是"非零因子提出法"：把有限非零的 $e$ 提出来，
+\[
+(1+x)^{1/x}=e^{\frac{\ln(1+x)}x}=e\cdot e^{\frac{\ln(1+x)}x-1}.
+\]
+由 $\ln(1+x)=x-\dfrac{x^{2}}2+O(x^{3})$ 得
+\[
+\frac{\ln(1+x)}{x}-1=-\frac x2+O(x^{2}),
+\]
+于是 $(1+x)^{1/x}-e=e\Bigl(e^{-\frac x2+O(x^{2})}-1\Bigr)\sim e\cdot\Bigl(-\dfrac x2\Bigr)=-\dfrac{ex}2$，
+故极限 $=\boxed{-\dfrac e2}$。
+\item 用四阶信息：$\cos x=1-\dfrac{x^{2}}2+\dfrac{x^{4}}{24}+O(x^{6})$，故
+\[
+\cos x-1+\frac{x^{2}}2=\frac{x^{4}}{24}+O(x^{6})\sim\frac{x^{4}}{24},
+\]
+而 $x^{2}\sin x\sim x^{3}$，所以
+\[
+\frac{\cos x-1+\frac{x^{2}}2}{x^{2}\sin x}\sim\frac{\frac{x^{4}}{24}}{x^{3}}=\frac{x}{24}\longrightarrow\boxed{0}.
+\]
+（注意：本题的一、二阶项全被消掉，只剩 $O(x^{4})$，所以极限为 $0$；
+若分母也取四阶（改成 $x^{2}\sin x\cdot x$ 之外的形式），才能得到非零常数。）
+\item 由 $|\sin\frac1x|\le1$ 得 $\bigl|x^{2}\sin\frac1x\bigr|\le x^{2}\to0$，故极限 $=\boxed{0}$
+（有界量乘无穷小）。
+\item 由 $\sqrt{1+u}=1+\dfrac u2-\dfrac{u^{2}}8+o(u^{2})$（取 $u=3x$）：
+\[
+\sqrt{1+3x}=1+\frac{3x}2-\frac{9x^{2}}8+o(x^{2}),
+\]
+故 $\sqrt{1+3x}-1-\dfrac32x\sim-\dfrac{9x^{2}}8$，极限 $=\boxed{-\dfrac98}$。
+\end{enumerate}
+\textbf{结论回答}\;：(3) 属于"乘积中只含一个无穷小因子"，
+所以 $x^{2}$ 可以放心地看成无穷小、$\sin\frac1x$ 看成有界量（\emph{因式替换是安全的}）；
+(2)(4) 属于"和差中的主项相消"：$\sqrt{1+3x}-1-\frac32x$ 的一阶项恰被 $-1-\frac32x$ 消掉，
+$\cos x-1+\frac{x^{2}}2$ 的二阶项恰被 $+\frac{x^{2}}2$ 消掉，\textbf{必须升阶}才能得到答案。
+
+\smallskip
+\noindent\textbf{B5.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=5pt]
+\item 有理化：
+\[
+\frac{\sqrt{1+2x}-\sqrt{1-3x}}{x}
+=\frac{(1+2x)-(1-3x)}{x\bigl(\sqrt{1+2x}+\sqrt{1-3x}\bigr)}
+=\frac{5x}{x\bigl(\sqrt{1+2x}+\sqrt{1-3x}\bigr)},
+\]
+故极限 $=\dfrac52=\boxed{\dfrac52}$。
+\item 由 $\ln(1+x)=x-\dfrac{x^{2}}2+O(x^{3})$：$x-\ln(1+x)=\dfrac{x^{2}}2+O(x^{3})$，极限 $=\boxed{\dfrac12}$。
+\item $e^{x}-1=x+\dfrac{x^{2}}2+O(x^{3})$，$\sin x=x+O(x^{3})$，故 $e^{x}-1-\sin x=\dfrac{x^{2}}2+O(x^{3})$，极限 $=\boxed{\dfrac12}$。
+\item $\sqrt{1+x^{2}}=1+\dfrac{x^{2}}2+O(x^{4})$，$\cos x=1-\dfrac{x^{2}}2+O(x^{4})$，
+分子 $=x^{2}+O(x^{4})$，极限 $=\boxed{1}$。
+\item $(1+\sin x)^{1/3}-1\sim\dfrac{\sin x}3\sim\dfrac x3$，$e^{x}-1\sim x$，极限 $=\boxed{\dfrac13}$。
+\item 由 $x-\sin x\sim\dfrac{x^{3}}6$ 与 $\tan x-\sin x\sim\dfrac{x^{3}}2$ 相减：
+\[
+\tan x-x=(\tan x-\sin x)-(x-\sin x)\sim\frac{x^{3}}2-\frac{x^{3}}6=\frac{x^{3}}3,
+\]
+故极限 $=\boxed{\dfrac13}$。
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{B6.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=5pt]
+\item 有理化：
+\[
+\sqrt{x^{2}-2x+4}-x=\frac{-2x+4}{\sqrt{x^{2}-2x+4}+x}\longrightarrow\frac{-2}{2}=-1,
+\]
+故要使 $\sqrt{x^{2}-2x+4}-x-a\to0$，需 $\boxed{a=-1}$。
+\item 有理化：$\sqrt{x^{2}+ax+1}-bx=\dfrac{(1-b^{2})x^{2}+ax+1}{\sqrt{x^{2}+ax+1}+bx}$。
+若 $b\ne1$ 且 $b\ne-1$，分子含 $x^{2}$ 项而分母 $\sim(1+b)x$，极限为无穷大，不可能等于有限数 $1$；
+若 $b=-1$，分母 $\to0$ 而分子 $\sim2x^{2}$，同样发散。故必须 $b=1$。此时
+\[
+\sqrt{x^{2}+ax+1}-x=\frac{ax+1}{\sqrt{x^{2}+ax+1}+x}\longrightarrow\frac a2=1
+\ \Longrightarrow\ \boxed{a=2,\ b=1}.
+\]
+\item 注意 $x^{2}+2x+1=(x+1)^{2}$，故 $\sqrt{x^{2}+2x+1}=x+1$（$x\to+\infty$ 时 $x+1>0$）。于是
+\[
+x\bigl(\sqrt{x^{2}+2x+1}-x\bigr)=x\bigl((x+1)-x\bigr)=x\longrightarrow+\infty .
+\]
+所以这个极限\textbf{不存在}（发散为 $+\infty$），\textbf{不存在}满足条件的常数 $a$。
+本题的用意是提醒：有理化之前先看看根号里是不是完全平方，否则会白算一通。
+\item $x=1$ 是分母 $x-1$ 的零点，$f$ 在 $x=1$ 有有限极限就必须分子在 $x=1$ 为零：
+\[
+a+b+2=0\ \Longrightarrow\ b=-a-2 .
+\]
+此时 $ax^{2}+bx+2=ax^{2}-(a+2)x+2=(x-1)(ax-2)$，故
+\[
+f(x)=\frac{(x-1)(ax-2)}{x-1}=ax-2\quad(x\ne1),
+\qquad \lim_{x\to1}f(x)=a-2 .
+\]
+要求补充定义后 $f(1)=0$，即 $a-2=0$，故 $\boxed{a=2,\ b=-4}$（此时 $f(x)=2x-2$，$f(1)=0$ 连续）。
+\end{enumerate}
+
+\subsection*{C 组解答}
+
+\noindent\textbf{C7.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=5pt]
+\item 换元：令 $u=-\ln x$。当 $x\to0^{+}$ 时 $u\to+\infty$，且 $x=e^{-u}$，于是
+\[
+x\ln x=-ue^{-u}=-\frac{u}{e^{u}} .
+\]
+对 $u>0$ 用 $e^{u}\ge1+u+\dfrac{u^{2}}2$（由 $e^{u}$ 的展开式，各项非负）得
+\[
+0\le\frac{u}{e^{u}}\le\frac{u}{1+u+\frac{u^{2}}2}
+=\frac{1}{\frac1u+1+\frac u2}\longrightarrow0\qquad(u\to+\infty),
+\]
+故由夹逼准则 $\dfrac{u}{e^{u}}\to0$，从而 $\lim\limits_{x\to0^{+}}x\ln x=\boxed{0}$。
+\item $x^{x}=e^{x\ln x}$。由 (1) 指数 $x\ln x\to0$，而 $e^{t}$ 在 $t=0$ 处连续
+（$\lim_{t\to0}e^{t}=e^{0}=1$），故 $\lim\limits_{x\to0^{+}}x^{x}=\boxed{1}$。
+\item 记 $S_n=\dfrac1{n^{2}+1}+\dfrac1{n^{2}+2}+\cdots+\dfrac1{n^{2}+n}$。每一项都在
+$\dfrac1{n^{2}+n}$ 与 $\dfrac1{n^{2}+1}$ 之间，共 $n$ 项，故
+\[
+\frac{n}{n^{2}+n}\le S_n\le\frac{n}{n^{2}+1}
+\ \Longrightarrow\
+\frac{n^{2}}{n^{2}+n}\le nS_n\le\frac{n^{2}}{n^{2}+1}.
+\]
+两端当 $n\to\infty$ 时都趋于 $1$，由夹逼准则 $\lim\limits_{n\to\infty}nS_n=\boxed{1}$。
+\item 由 $n\le x_n\le n+1$ 得 $n^{2}\le x_n^{2}\le(n+1)^{2}$，故
+\[
+\frac{n^{2}}{n^{2}+n+1}\le\frac{x_n^{2}}{n^{2}+x_n}\le\frac{(n+1)^{2}}{n^{2}+n},
+\]
+两端都 $\to1$，由夹逼准则 $\lim\limits_{n\to\infty}\dfrac{x_n^{2}}{n^{2}+x_n}=\boxed{1}$。
+又 $1\le\dfrac{x_n}{n}\le1+\dfrac1n$，由夹逼准则 $\dfrac{x_n}{n}\to1$，
+再由极限的乘法法则 $\Bigl(\dfrac{x_n}{n}\Bigr)^{2}\to\boxed{1}$。
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{C8.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item \textbf{有界}\;：$x_1=\sqrt2<2$；设 $x_n<2$，则 $x_{n+1}=\sqrt{2+x_n}<\sqrt{2+2}=2$。
+故对一切 $n$ 有 $0<x_n<2$。\\
+\textbf{单调}\;：
+\[
+x_{n+1}-x_n=\sqrt{2+x_n}-x_n=\frac{2+x_n-x_n^{2}}{\sqrt{2+x_n}+x_n}
+=\frac{(2-x_n)(1+x_n)}{\sqrt{2+x_n}+x_n}>0
+\]
+（因 $x_n<2$ 且 $x_n>0$），故 $\{x_n\}$ 递增。
+由单调有界准则，$\lim x_n=a$ 存在。对递推式两边取极限（$\sqrt{\cdot}$ 连续）：
+$a=\sqrt{2+a}$，即 $a^{2}-a-2=0$，解得 $a=2$ 或 $a=-1$；由 $x_n>0$ 知 $a\ge0$，故 $\boxed{a=2}$。
+\item \textbf{有界}\;：$x_1=1\in(0,1)$；设 $0<x_n<1$，则 $x_{n+1}=\dfrac{x_n+1}{x_n+2}\in\Bigl(\dfrac12,\dfrac23\Bigr)\subset(0,1)$。
+\\
+\textbf{收敛}\;：直接算 $x_{n+1}-x_n$ 的符号并不显然（分子是 $1-x_n-x_n^{2}$），改用\textbf{验证法}。
+先猜极限：设 $a=\dfrac{a+1}{a+2}$，得 $a^{2}+a-1=0$，$a=\dfrac{\sqrt5-1}2$（正根）。
+于是
+\[
+x_{n+1}-a=\frac{x_n+1}{x_n+2}-\frac{a+1}{a+2}
+=\frac{(x_n+1)(a+2)-(a+1)(x_n+2)}{(x_n+2)(a+2)}
+=\frac{x_n-a}{(x_n+2)(a+2)} .
+\]
+因 $x_n>0$、$a+2>2$，故 $|x_{n+1}-a|\le\dfrac14|x_n-a|$，从而
+\[
+|x_n-a|\le\frac{1}{4^{n-1}}|x_1-a|\longrightarrow0,
+\]
+所以 $\lim x_n=a=\boxed{\dfrac{\sqrt5-1}2}$（\emph{不必}用单调有界准则，直接验证收敛更快）。
+\item \textbf{有界}\;：由均值不等式，对 $x_n>0$ 有
+\[
+x_{n+1}=\frac12\Bigl(x_n+\frac3{x_n}\Bigr)\ge\sqrt{x_n\cdot\frac3{x_n}}=\sqrt3 .
+\]
+\\
+\textbf{单调}\;：设 $x_n>\sqrt3$（$n\ge1$ 时成立：$x_1=2>\sqrt3$，而 $x_{n+1}\ge\sqrt3$ 且等号仅在 $x_n=\sqrt3$ 时取到），则
+\[
+x_{n+1}-x_n=\frac12\Bigl(x_n+\frac3{x_n}\Bigr)-x_n=\frac{3-x_n^{2}}{2x_n}<0 ,
+\]
+故 $n\ge1$ 时 $x_{n+1}<x_n$，即 $\{x_n\}$ 单调递减且有下界 $\sqrt3$，收敛。
+设极限为 $a$，对递推式取极限得 $a=\dfrac12\bigl(a+\dfrac3a\bigr)$，即 $a^{2}=3$，由 $a>0$ 得 $\boxed{a=\sqrt3}$。
+\item 记 $a=\sqrt3$（故 $a^{2}=3$），并注意 $x_n\ge a$。直接通分：
+\[
+x_{n+1}-a=\frac12\Bigl(x_n+\frac3{x_n}\Bigr)-a
+=\frac{x_n^{2}+3-2ax_n}{2x_n}
+=\frac{x_n^{2}-2ax_n+a^{2}}{2x_n}
+=\frac{(x_n-a)^{2}}{2x_n},
+\]
+（第三步用了 $3=a^{2}$）。两边取绝对值，并用 $x_n\ge a$：
+\[
+\bigl|x_{n+1}-a\bigr|=\frac{|x_n-a|^{2}}{2x_n}\le\frac{1}{2a}\bigl|x_n-a\bigr|^{2}
+=\frac{1}{2\sqrt3}\bigl|x_n-a\bigr|^{2}.
+\]
+\emph{为什么"有效数字翻倍"}\;：记 $e_n=|x_n-a|$，则 $e_{n+1}\le c\,e_n^{2}$（$c=\frac1{2\sqrt3}\approx0.289$）。
+当 $e_n$ 已经很小时，$e_n^{2}$ 的量级远小于 $e_n$：例如 $e_n=10^{-6}$，
+则 $e_{n+1}\lesssim0.289\times10^{-12}\approx3\times10^{-13}$，
+而 $e_{n+2}\lesssim0.289\times(3\times10^{-13})^{2}\approx3\times10^{-26}$。
+每迭代一次，误差的\textbf{指数}大约翻倍，也就是正确的十进制位数大约翻倍（"二阶收敛"）。
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{C9.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=6pt]
+\item 对任意 $\varepsilon>0$，取 $\delta=\varepsilon$。当 $0<|x|<\delta$ 时，
+\[
+\Bigl|x\sin\frac1x-0\Bigr|=|x|\cdot\Bigl|\sin\frac1x\Bigr|\le|x|<\varepsilon
+\]
+（用了 $|\sin t|\le1$，即"有界量乘无穷小仍为无穷小"的 $\varepsilon$-$\delta$ 写法）。
+故由定义 $\lim\limits_{x\to0}x\sin\dfrac1x=0$。
+\item 对任意 $\varepsilon>0$，取 $\delta=\dfrac{\varepsilon}2$。当 $0<|x-x_0|<\delta$ 时，
+\[
+|f(x)-A|\le2|x-x_0|<2\cdot\frac{\varepsilon}2=\varepsilon,
+\]
+故由定义 $\lim\limits_{x\to x_0}f(x)=A$。\\
+\textbf{$f$ 未必在 $x_0$ 连续}：连续还要求 $f(x_0)=A$，而题设只约束\emph{去心}邻域。
+例如取 $x_0=0$、$A=0$，令 $f(x)=x$（$x\ne0$）、$f(0)=5$，
+则 $|f(x)-0|\le2|x|$ 对一切 $x\ne0$ 成立，但 $f(0)=5\ne0=A$，故 $f$ 在 $0$ 处不连续。\\
+\textbf{若再设 $f(x_0)=A$}，则 $\lim\limits_{x\to x_0}f(x)=A=f(x_0)$，由定义 $f$ 在 $x_0$ 连续。
+\item 分母 $x^{2}+2x-3=(x-1)(x+3)$，故 $g$ 的间断点候选为 $x=1,\ -3,\ 0$。
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item $x=1$：约去零因子，$\dfrac{x^{2}-1}{x^{2}+2x-3}=\dfrac{(x-1)(x+1)}{(x-1)(x+3)}=\dfrac{x+1}{x+3}\to\dfrac12$，
+而 $\sin\dfrac1x\to\sin1$。故 $\lim\limits_{x\to1}g(x)=\dfrac12+\sin1$ 存在且有限，
+$x=1$ 是\textbf{可去间断点}（第一类）。
+\item $x=-3$：$\dfrac{x+1}{x+3}\to\pm\infty$，极限不存在（无穷大），
+$x=-3$ 是\textbf{无穷间断点}（第二类）。
+\item $x=0$：$\dfrac{x+1}{x+3}\to\dfrac13$，而 $\sin\dfrac1x$ 当 $x\to0$ 时在 $[-1,1]$ 中无限振荡、不收敛，
+由"极限 $\pm$ 部分极限"的结论知 $g$ 在 $x=0$ 无极限，故 $x=0$ 是\textbf{振荡间断点}（第二类）。
+\end{itemize}
+\item $F(x)=\bigl(\frac{e^{x}+1}{2}\bigr)^{1/x}$ 在 $x=0$ 无定义。由 A2(4) 已算出
+$\lim\limits_{x\to0^{+}}F=\sqrt e$、$\lim\limits_{x\to0^{-}}F=\dfrac{1}{\sqrt e}$。
+两个单侧极限都存在且有限，但不相等，故 $x=0$ 是 $F$ 的\textbf{跳跃间断点}（第一类），
+\textbf{不能}通过补充定义使它连续（无论 $F(0)$ 取什么值，都至多与一侧的极限相等）。
+\end{enumerate}
+
+\vspace{8pt}
+\hrule
+\vspace{6pt}
+\noindent{\small\textbf{本日难度记录}：A1 $=95$、A2 $=105$、A3 $=115$；B4 $=105$、B5 $=110$、B6 $=115$；
+C7 $=120$、C8 $=115$、C9 $=120$。基准：Day 01 的 B 题 $=100$。}
+
+\end{document}
