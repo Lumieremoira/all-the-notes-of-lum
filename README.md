@@ -22,3 +22,11 @@ Here's the simple description about what you can see in all-the-notes.
    Storges some fun researchs in any kind of languages,but they are usually pretty simple.
 
    I hope there will be some tremendous programs in this folder in the future.
+
+#3. To the Unexistency
+   ----
+   This world has never truly existed. From rivers to the heavens, people lose themselves in a myriad of fleeting, illusory visions.
+
+   > “Quare non in vulva mortuus sum? egressus ex utero non statim perii?......Nonne dissimulavi? nonne silui? nonne quievi? et venit super me indignatio.”————(Job3:11,26)
+
+   Let's dive down into its pathetic core.
