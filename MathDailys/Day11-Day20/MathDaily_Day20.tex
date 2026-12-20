@@ -1,0 +1,838 @@
+% !TEX program = xelatex
+% ============================================================
+%  数学每日一题  ·  Day 20
+%  主题：第五章 5.1 定积分的概念与性质 $+$ 5.2 定积分的计算
+%  卷首：四个词的公式化定义（连续/可导/可积）$+$ 顺用户的链路（中值定理 → N-L → 上限函数）
+%        $+$ 三把武器（N-L / 定义法反用 / 几何意义）
+%  编译：xelatex MathDaily_Day20.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.05cm,right=2.05cm,top=2.4cm,bottom=2.3cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+\definecolor{shadeblue}{RGB}{236,241,248}
+\definecolor{shadegreen}{RGB}{234,244,238}
+
+\newcommand{\D}{\mathrm{d}}
+\newcommand{\dx}{\D x}
+\newcommand{\dt}{\D t}
+\newcommand{\du}{\D u}
+\newcommand{\dv}{\D v}
+
+\theoremstyle{definition}
+\newtheorem{problem}{题目}
+\newtheorem*{remark}{注}
+
+\newcommand{\difbar}[2]{%
+  \nopagebreak[4]%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \draw[deepred,line width=1.3pt] ({#1*10/200},-0.22) -- ({#1*10/200},0.22);
+    \node[above,font=\scriptsize,deepred] at ({#1*10/200},0.22) {本题 #1};
+  \end{tikzpicture}\\[3pt]
+  {\small 参照系：#2}
+  \end{center}
+}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.99\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\bluebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadeblue}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\greenbox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadegreen}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\newcount\aslines
+\newcommand{\answerspace}[1]{%
+  \par\vspace{4pt}%
+  \aslines=0
+  \loop\ifnum\aslines<#1
+    \advance\aslines by 1
+    \noindent\textcolor{gray!50}{\rule{\linewidth}{0.4pt}}\par\vspace{0.9\baselineskip}%
+  \repeat
+  \vspace{4pt}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 20}
+\fancyhead[R]{\small\color{deepblue}定积分 · 可积性 · 牛顿--莱布尼茨}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=2pt,topsep=3pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 数学每日一题}\\[6pt]
+{\large Day 20 \quad$\mid$\quad 定积分：把"可积"变成可以动笔的公式}\\[4pt]
+{\small 难度基准按最近同主题题校准（Day 15 C3 $=140$、Day 16 C4 $=145$、Day 18 C3 $=140$）}
+\end{center}
+
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.8pt}
+\vspace{4pt}
+
+\notebox{%
+\textbf{今日范围}\quad 5.1 定积分的概念（Riemann 和、可积的充要条件与充分条件、性质、中值定理）；
+5.2 定积分的计算（牛顿--莱布尼茨公式、换元、分部、积分上限函数）。
+不定积分已经会了（Day 14、Day 15），所以今天的"新东西"只有三件：\textbf{可积性}、\textbf{中值定理}、\textbf{把上限当变量}。
+
+\textbf{今天不做}\quad 反常积分（5.3 未学）、定积分的应用（面积/体积/弧长，第 6 章）、以及需要"Wallis 公式"的快速算法
+（可以用，但要在解答里现推那一步，不许直接引用）。
+
+\textbf{主线}\quad 你说得对：真正要拿下的是"\textbf{可积 $\to$ 中值定理 $\to$ 牛顿--莱布尼茨}"这条链。
+链条一通，题目就分成三类：\emph{用定义}（把极限变积分）、\emph{用性质}（奇偶、对称、比较）、\emph{用 N-L}（找原函数）。
+今天的卷首先把三个词写成公式，再顺你的链路走一遍，然后上题。
+}
+
+\vspace{2pt}
+\noindent\textbf{\large 一、三个词，三个公式}
+
+\vspace{3pt}
+\noindent\textbf{1.1\quad 连续、可导、可积（把它们写成可以对照的形式）}
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}p{2.0cm}p{12.6cm}@{}}
+\toprule
+词 & 公式形式的定义\\
+\midrule
+连续 & $\forall\varepsilon>0\ \exists\delta>0:\ |x-x_{0}|<\delta\Rightarrow|f(x)-f(x_{0})|<\varepsilon$
+（等价说法：$\lim_{x\to x_{0}}f(x)=f(x_{0})$，即"极限值 $=$ 函数值"）\\
+可导 & $\displaystyle\lim_{h\to0}\frac{f(x_{0}+h)-f(x_{0})}{h}$ 存在（记作 $f'(x_{0})$）
+（等价说法：$\Delta y=f'(x_{0})\Delta x+o(\Delta x)$）\\
+可积 & $\exists I,\ \forall\varepsilon>0\ \exists\delta>0$：对任意分割（$\max\Delta x_{i}<\delta$）与任意取点 $\xi_{i}$，
+都有 $\Bigl|\sum_{i=1}^{n}f(\xi_{i})\Delta x_{i}-I\Bigr|<\varepsilon$（此时 $I=\int_{a}^{b}f(x)\dx$）\\
+可积的\emph{操作版} & $\forall\varepsilon>0$ 存在分割，使 $\displaystyle\sum_{i=1}^{n}\omega_{i}\Delta x_{i}<\varepsilon$，
+其中 $\omega_{i}=M_{i}-m_{i}$ 是 $f$ 在第 $i$ 段上的\textbf{振幅}（$M_{i},m_{i}$ 为该段上的上、下确界）\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\noindent
+{\small 最后一行是今天唯一需要"会算"的定义：它把"可积"翻译成"振幅和可以压到任意小"。
+$\sum f(\xi_{i})\Delta x_{i}$ 依赖取点，而 $\sum\omega_{i}\Delta x_{i}$ 不依赖取点——这就是"Darboux 判据"的好处：不用管 $\xi_{i}$ 怎么取。}
+
+\vspace{4pt}
+\noindent\textbf{1.2\quad 三个词之间的关系：一条链、三个反例}
+
+\vspace{2pt}
+\[
+\text{可导}\ \Longrightarrow\ \text{连续}\ \Longrightarrow\ \text{有界},
+\qquad
+\text{连续}\ \Longrightarrow\ \text{可积},
+\qquad
+\text{单调}\ \Longrightarrow\ \text{可积}.
+\]
+{\small 注意"可积"这条链的入口是\textbf{有界 $+$ 几乎处处连续}，而"连续"只是它的一个充分条件。}
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}p{4.6cm}p{4.4cm}p{5.6cm}@{}}
+\toprule
+命题 & 是否成立 & 反例 / 说明\\
+\midrule
+可导 $\Rightarrow$ 连续 & 成立 & ——\\
+连续 $\Rightarrow$ 可导 & 不成立 & $f(x)=|x|$ 在 $0$ 处连续但不可导\\
+连续 $\Rightarrow$ 可积 & 成立 & 见 1.3\\
+可积 $\Rightarrow$ 连续 & 不成立 & $f=\operatorname{sgn}x$ 在 $[-1,1]$ 上可积（$\int=0$），但在 $0$ 处跳跃\\
+可积 $\Rightarrow$ 有界 & 成立（必要条件） & 无界函数在 Riemann 意义下不可积\\
+有界 $\Rightarrow$ 可积 & 不成立 & Dirichlet 函数 $D(x)$（有理点为 $1$、否则 $0$）有界却不可积\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\noindent
+{\small 关于 $D(x)$：任取分割，每段上 $M_{i}=1$、$m_{i}=0$，故 $\sum\omega_{i}\Delta x_{i}=b-a$ 恒定，压不到 $0$，所以不可积。
+它正是"有界但不几乎处处连续"的标本：不连续点是整个区间，测度不为零。}
+
+\vspace{4pt}
+\noindent\textbf{1.3\quad 可积的三层判据（按好用程度排序）}
+
+\vspace{2pt}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item \textbf{必要条件}：可积 $\Rightarrow$ 有界。所以要证"不可积"，最省力的一招是指出它在某点附近无界。
+\item \textbf{充分条件}（考试足够用）：
+\begin{itemize}[leftmargin=1.3em]
+\item $f$ 在 $[a,b]$ 上连续 $\Rightarrow$ 可积（一致连续 $\Rightarrow$ 振幅和可压小）；
+\item $f$ 在 $[a,b]$ 上单调且有界 $\Rightarrow$ 可积（$\sum\omega_{i}\Delta x_{i}\le(\sup-\inf)\cdot\max\Delta x_{i}$）；
+\item $f$ 有界且只有\textbf{有限个}间断点 $\Rightarrow$ 可积（把间断点附近的小区间抠掉）。
+\end{itemize}
+\item \textbf{充要条件}（Lebesgue 判据，只作了解）：$f$ 在 $[a,b]$ 上有界，且不连续点集是\textbf{零测集}，则 $f$ 可积。
+所谓"零测集"，就是"能用总长度任意小的可数个区间把它盖住"的集合——有限集、可数集都是零测集。
+这正好对应你说的"几乎处处连续"：\textbf{可积 $=$ 有界 $+$ 几乎处处连续}。你查到的说法是对的，
+只是要补上"有界"这三个字：\emph{无界函数即使在别处处处连续，也不可积}。
+\end{enumerate}
+
+\greenbox{%
+\textbf{一句话记住}\quad 连续 $\Rightarrow$ 可积（最常用）；有界 $+$ 有限个间断点 $\Rightarrow$ 可积（做分段函数时用）；
+可积 $\Rightarrow$ 有界（用来否证）。三者不可逆推，反例就在 1.2 的表里——那三个函数（$|x|$、$\operatorname{sgn}x$、$D(x)$）值得记住，
+它们是这一章所有"反例题"的常客。
+}
+
+\vspace{4pt}
+\noindent\textbf{\large 二、顺着你的链路：中值定理 $\to$ 牛顿--莱布尼茨 $\to$ 上限函数}
+
+\vspace{3pt}
+\noindent\textbf{2.1\quad 积分中值定理：一个"自由取"的 $\xi$}
+
+\vspace{2pt}
+\textbf{定理（第一中值定理）}\quad 若 $f$ 在 $[a,b]$ 上连续，则存在 $\xi\in[a,b]$，使
+\[
+\int_{a}^{b}f(x)\dx=f(\xi)\,(b-a),\qquad\text{即}\quad f(\xi)=\frac{1}{b-a}\int_{a}^{b}f(x)\dx .
+\]
+{\small 证明只要三行：设 $m,M$ 为 $f$ 在 $[a,b]$ 上的最小值与最大值，由比较定理 $m(b-a)\le\int_{a}^{b}f\le M(b-a)$，
+即 $m\le\frac{1}{b-a}\int_{a}^{b}f\le M$；再由连续函数的\textbf{介值定理}，中间那个数一定被 $f$ 取到。}
+
+\textbf{定理（推广形式）}\quad 若 $f$ 在 $[a,b]$ 上连续、$g$ 在 $[a,b]$ 上可积且\textbf{不变号}，则存在 $\xi\in[a,b]$ 使
+\[
+\int_{a}^{b}f(x)g(x)\dx=f(\xi)\int_{a}^{b}g(x)\dx .
+\]
+{\small 这一版里 $g$ 负责"变号"的问题，$f$ 负责"连续"的问题——证明时把 $g$ 当权重即可。}
+
+\noindent
+{\small 你所说的"进可攻退可守"，就在这个 $\xi$ 上：它只保证\textbf{存在}，位置由 $f$ 决定；
+但一旦 $x$（上限）动起来，$\xi$ 就被迫跟着动，于是"存在性"变成了"一个可以求极限的函数 $\xi(x)$"。
+第 2 题（B2）就是专门练这个的。}
+
+\vspace{4pt}
+\noindent\textbf{2.2\quad 用中值定理证牛顿--莱布尼茨公式（你的链路）}
+
+\vspace{2pt}
+\textbf{定理（Newton--Leibniz）}\quad 若 $f$ 在 $[a,b]$ 上连续，$F$ 是 $f$ 在 $[a,b]$ 上的一个原函数，则
+\[
+\int_{a}^{b}f(x)\dx=F(b)-F(a).
+\]
+
+\textbf{你的链路}（先中值定理，再 N-L，最后反过来得到上限函数的性质）分三步：
+
+\textbf{第一步：造一个"天然的"原函数。}\quad 令 $\Phi(x)=\int_{a}^{x}f(t)\dt$（$x\in[a,b]$）。对 $h>0$，由积分中值定理
+\[
+\frac{\Phi(x+h)-\Phi(x)}{h}=\frac{1}{h}\int_{x}^{x+h}f(t)\dt=f(\xi_{h}),\qquad \xi_{h}\in[x,x+h].
+\]
+当 $h\to0^{+}$ 时 $\xi_{h}\to x$，而 $f$ 连续，故右端 $\to f(x)$。$h<0$ 同理（区间变成 $[x+h,x]$，$\xi_{h}\in[x+h,x]$）。
+所以
+\[
+\boxed{\ \Phi'(x)=f(x)\ }\qquad (x\in(a,b)),
+\]
+即\textbf{连续函数一定有原函数，而且 $\Phi$ 就是其中一个}。
+
+\textbf{第二步：任意两个原函数只差常数。}\quad 若 $F'=\Phi'=f$，则 $(F-\Phi)'=0$，由拉格朗日中值定理得 $F-\Phi\equiv C$。
+取 $x=a$：$\Phi(a)=0$，故 $C=F(a)$，即 $F(x)=\Phi(x)+F(a)$。令 $x=b$：
+\[
+\int_{a}^{b}f=F(b)-F(a).
+\]
+这就是 N-L 公式，而它只用到了\textbf{积分中值定理 $+$ 拉格朗日中值定理}——两条中值定理，没有别的。
+
+\textbf{第三步（你要的反推）：把 N-L 当成已知，重新得到 $\Phi'=f$。}\quad 若已知 N-L，取 $F$ 为任一原函数，
+\[
+\Phi(x)=\int_{a}^{x}f=F(x)-F(a),
+\]
+两边求导立刻得 $\Phi'=F'=f$。
+
+\noindent
+{\small 所以两条链共用同一个核心：\textbf{积分中值定理}。这并不奇怪——积分中值定理正是"把积分换成函数值"的那把钥匙，
+而 N-L 是"把积分换成原函数"的那把钥匙；前者是后者的引理。课本从 $\Phi$ 出发、你从中值定理出发，终点完全一样，
+只是你把"藏在 $\Phi'=f$ 证明里的中值定理"提到了台面上。这个顺序更好：\emph{你知道每一步在用什么}。}
+
+\vspace{4pt}
+\noindent\textbf{2.3\quad 关于"$F(b)-F(a)$ 与 $\int f\dx\big|_{a}^{b}$"}
+
+\vspace{2pt}
+你观察到的"这一章里不定积分销声匿迹"其实是\textbf{记号策略}，不是内容缺失。两者的差别只有一句话：
+
+\bluebox{%
+$\displaystyle\int f(x)\dx$ 是\textbf{函数族}（含任意常数 $C$），而 $\displaystyle\int_{a}^{b}f(x)\dx$ 是\textbf{一个数}。
+课本写 $F(b)-F(a)$ 而不写 $\int f\dx\big|_{a}^{b}$，是为了在任何时候都不把 $+C$ 带进一个应该等于数的表达式里。\\
+\textbf{实用建议}（把你的直觉变成不出错的写法）：算定积分时先写方括号
+$\displaystyle\Bigl[\int f(x)\dx\Bigr]_{a}^{b}$，在括号里老老实实求不定积分，再代入上下限相减。
+方括号不允许跨步骤出现 $+C$——这样既用上了不定积分的手感，又保住了定积分是数这件事。
+}
+
+\vspace{4pt}
+\noindent\textbf{2.4\quad 换元与分部：为什么你说"完全一样"是对的}
+
+\vspace{2pt}
+\textbf{换元。}对定积分做换元（$x=\varphi(t)$），公式是
+\[
+\int_{a}^{b}f(x)\dx=\int_{\alpha}^{\beta}f(\varphi(t))\varphi'(t)\dt,\qquad \alpha=\varphi^{-1}(a),\ \beta=\varphi^{-1}(b).
+\]
+你的说法（"先用 N-L 就变成找原函数，上下限的问题消失"）在逻辑上完全成立：
+若先求出 $f(\varphi(t))\varphi'(t)$ 的原函数 $G(t)$，则左边 $=G(\beta)-G(\alpha)$。
+\textbf{上下限变换不是新规则，而是"别再回代"}：不定积分路线求出的是 $G(\varphi^{-1}(x))$，最后还要把 $x=a,b$ 代回去；
+定积分路线直接在 $t$ 的界上代，省掉了回代这一步。两条路同一个答案（这正是 N-L 公式的内容）。
+
+\textbf{分部。}定积分的分部积分公式是
+\[
+\int_{a}^{b}u(x)\dv(x)=u(x)v(x)\Big|_{a}^{b}-\int_{a}^{b}v(x)\du(x).
+\]
+同样，"完全一样"——唯一的新东西是那个边界项 $uv\big|_{a}^{b}$：不定积分里它是原函数的一部分，定积分里它先被算成一个数。
+
+\noindent
+{\small 唯一要小心的地方：换元要求 $\varphi$ 在 $[\alpha,\beta]$（或 $[\beta,\alpha]$）上\textbf{单调且连续可导}，
+否则 $x$ 与 $t$ 不是一一对应，上下限就换错了。所以"一样"是在\emph{换元合法}的前提下说的。}
+
+\vspace{4pt}
+\noindent\textbf{\large 三、三把武器（今天的题按这三类排）}
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}p{3.2cm}p{5.4cm}p{6.2cm}@{}}
+\toprule
+武器 & 什么时候用 & 关键动作\\
+\midrule
+牛顿--莱布尼茨 & 能求出原函数（绝大多数计算题） & 求原函数 $\to$ 代上下限\\
+定义法（反用） & 题面是 $n$ 项和、且每项含 $k/n$ & 提 $1/n$ $\to$ 看成 $\int_{0}^{1}$ 的 Riemann 和\\
+几何意义 & 被积函数是圆/椭圆/绝对值/奇偶函数 & 认出面积、认出对称性，绕开原函数\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\noindent
+{\small 一句话：\textbf{N-L 是主力，定义法是"反向的积分"，几何意义是"不用算的积分"}。
+当三种都能用的时候，先用几何意义（最快），再用 N-L（最稳），定义法留给"算不出来"的和式极限。}
+
+\vspace{4pt}
+\noindent\textbf{\large 四、题目}
+
+\vspace{3pt}
+\noindent\textbf{A 组 · 先把概念钉死}
+
+\vspace{2pt}
+\noindent\textbf{题目 1}\quad（A1 · 概念判断 · 难度 105）\quad 判断下列各题，对的说明理由，错的举出反例。
+
+\vspace{2pt}
+(1) 若 $f$ 在 $[a,b]$ 上可积，则 $f$ 在 $[a,b]$ 上有界。\qquad
+(2) 若 $f$ 在 $[a,b]$ 上连续，则 $f$ 在 $[a,b]$ 上可积。
+
+\vspace{2pt}
+(3) 若 $f$ 在 $[a,b]$ 上可积，则 $f$ 在 $[a,b]$ 上连续。\qquad
+(4) 若 $f$ 在 $[a,b]$ 上可积，则 $|f|$ 在 $[a,b]$ 上可积。
+
+\vspace{2pt}
+(5) 若 $f$ 在 $[a,b]$ 上可积且 $\displaystyle\int_{a}^{b}f=0$，则 $f\equiv0$。
+
+\vspace{2pt}
+(6) 若 $f$ 在 $[a,b]$ 上连续且 $\displaystyle\int_{a}^{b}f=0$，则存在 $\xi\in(a,b)$ 使 $f(\xi)=0$。
+
+\vspace{2pt}
+(7) 若 $f$ 在 $[a,b]$ 上可积，则 $\Phi(x)=\displaystyle\int_{a}^{x}f(t)\dt$ 在 $[a,b]$ 上连续。
+
+\vspace{2pt}
+(8) 若 $f$ 在 $[a,b]$ 上可积且 $\Phi$ 如上，则 $\Phi'(x)=f(x)$ 在 $[a,b]$ 上处处成立。
+
+\difbar{105}{八小问全是"定义直译"。(3)(4) 各要一个反例，注意 (4) 要反过来想：$|f|$ 可积推不出 $f$ 可积。
+(6) 用中值定理，(7)(8) 的区别是"连续"与"仅仅可积"的差别——这是整章最值钱的一组辨析。}
+
+\answerspace{14}
+
+\vspace{4pt}
+\noindent\textbf{题目 2}\quad（A2 · 一个原函数都不求 · 难度 112）\quad 计算下列定积分，\textbf{要求}：
+(1) 用定义；(2)(3)(4) 用几何意义或对称性。全程不许求原函数。
+
+\vspace{2pt}
+\[
+(1)\ \int_{0}^{1}(2x+1)\dx \qquad\qquad
+(2)\ \int_{-1}^{1}\sqrt{1-x^{2}}\,\dx
+\]
+\[
+(3)\ \int_{0}^{2}|x-1|\dx \qquad\qquad
+(4)\ \int_{-2}^{2}\frac{x^{3}\cos x}{1+x^{2}}\dx
+\]
+
+\difbar{112}{(1) 是唯一需要动笔算的和式：$n$ 等分、取右端点、求和、取极限。(2) 是单位圆的上半块，区间 $[-1,1]$ 正好盖住整个上半圆，别只算一半。(3) 是两块三角形。(4) 一行字：奇函数在对称区间上积分为零——但要写清"为什么被积函数是奇函数"。}
+
+\answerspace{12}
+
+\vspace{4pt}
+\noindent\textbf{B 组 · N-L 与中值定理}
+
+\vspace{2pt}
+\noindent\textbf{题目 3}\quad（B1 · 牛顿--莱布尼茨六道 · 难度 118）\quad 计算下列定积分。
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+(1)\ $\displaystyle\int_{0}^{1}xe^{x^{2}}\dx$ &
+(2)\ $\displaystyle\int_{0}^{\pi/2}\sin^{3}x\,\dx$\\[6pt]
+(3)\ $\displaystyle\int_{1}^{e}\frac{\ln x}{x}\dx$ &
+(4)\ $\displaystyle\int_{0}^{1}\arctan x\,\dx$\\[6pt]
+(5)\ $\displaystyle\int_{0}^{1}\frac{\dx}{1+\sqrt{x}}$ &
+(6)\ $\displaystyle\int_{0}^{\pi/2}e^{x}\sin x\,\dx$
+\end{tabular}
+\end{center}}
+
+\difbar{118}{六道覆盖三种手法：(1)(3) 凑微分，(2) 拆成 $\sin x(1-\cos^{2}x)$，(4)(6) 分部（(6) 要分两次、回到自身），
+(5) 换元 $t=\sqrt x$。每道都用"先不定积分、再代上下限"的方括号写法练手。}
+
+\answerspace{14}
+
+\vspace{4pt}
+\noindent\textbf{题目 4}\quad（B2 · 中值点 $\xi$ 的极限 · 难度 124）
+
+\vspace{2pt}
+(1) 设 $f(t)=e^{t^{2}}$。对每个 $x>0$，由积分中值定理存在 $\xi_{x}\in(0,x)$，使
+$\displaystyle\int_{0}^{x}e^{t^{2}}\dt=xe^{\xi_{x}^{2}}$。求 $\displaystyle\lim_{x\to0^{+}}\frac{\xi_{x}}{x}$。
+
+\vspace{2pt}
+(2) 设 $f(t)=\dfrac{1}{1+t}$。同理存在 $\xi_{x}\in(0,x)$ 使 $\displaystyle\int_{0}^{x}\frac{\dt}{1+t}=\frac{x}{1+\xi_{x}}$。
+求 $\displaystyle\lim_{x\to0^{+}}\frac{\xi_{x}}{x}$。
+
+\vspace{2pt}
+(3) 把 (1)(2) 的差别一般化：设 $f$ 在 $0$ 附近二阶可导、$f(0)\ne0$，$\xi_{x}$ 由 $\displaystyle\int_{0}^{x}f=f(\xi_{x})\,x$ 定义。
+分别就 $f'(0)\ne0$ 与 $f'(0)=0,\,f''(0)\ne0$ 两种情形，写出 $\xi_{x}/x$ 的极限，并解释为什么 (1) 与 (2) 的答案不一样。
+
+\difbar{124}{这一题不许用中值定理"求" $\xi$——它求不出来。正道是\textbf{两边同时展开到同样的阶}：(1) 左端展开成 $x+\frac{x^3}3+\cdots$，右端 $=x(1+\xi^{2}+\cdots)$，比较 $x^{3}$ 的系数；(2) 左端 $x-\frac{x^2}2+\cdots$，右端 $=x(1-\xi+\cdots)$，比较 $x^{2}$。注意 $\xi$ 与 $x$ 同阶。}
+
+\answerspace{14}
+
+\vspace{4pt}
+\noindent\textbf{题目 5}\quad（B3 · 积分上限函数 · 难度 126）\quad 设
+$\Phi(x)=\displaystyle\int_{0}^{x}\frac{\sin t}{t}\dt$（$x>0$，并约定 $t=0$ 处被积函数取 $1$）。
+
+\vspace{2pt}
+(1) 求 $\Phi'(x)$；\qquad (2) 求 $\displaystyle\lim_{x\to0}\frac{\Phi(x)}{x}$；
+
+\vspace{2pt}
+(3) 判断 $\Phi$ 的奇偶性（先把 $x<0$ 的一侧按同一公式定义出来）；
+
+\vspace{2pt}
+(4) 求 $\Phi$ 在 $(0,3\pi)$ 上的单调区间与极值点；
+
+\vspace{2pt}
+(5) 设 $\Psi(x)=\displaystyle\int_{x}^{x^{2}}\frac{\sin t}{t}\dt$，求 $\Psi'(x)$。
+
+\difbar{126}{(1)(3) 只考"上限是变量"这一件事：$\frac{\D}{\D x}\int_{a}^{x}f=f(x)$；奇偶性看被积函数。
+(4) 完全靠 $\Phi'$ 的符号，注意 $\Phi'=\frac{\sin x}{x}$ 的符号由 $\sin x$ 决定。(5) 是上下限都含 $x$，要拆成两段或直接套公式。}
+
+\answerspace{14}
+
+\vspace{4pt}
+\noindent\textbf{C 组 · 定义法反用与几何意义}
+
+\vspace{2pt}
+\noindent\textbf{题目 6}\quad（C1 · 把 $n$ 项和变成积分 · 难度 128）\quad 求下列极限。
+
+\vspace{2pt}
+(1) $\displaystyle\lim_{n\to\infty}\sum_{k=1}^{n}\frac{n}{n^{2}+k^{2}}$；
+\qquad
+(2) $\displaystyle\lim_{n\to\infty}\frac{1}{n}\sum_{k=1}^{n}\sqrt{1+\frac{k}{n}}$；
+
+\vspace{2pt}
+(3) $\displaystyle\lim_{n\to\infty}\left[\Bigl(1+\frac{1}{n}\Bigr)\Bigl(1+\frac{2}{n}\Bigr)\cdots\Bigl(1+\frac{n}{n}\Bigr)\right]^{1/n}$。
+
+\difbar{128}{(2) 是标准型：提 $1/n$，把 $k/n$ 看成 $x$。 (3) 是"乘积型"，取对数后变成 (2) 的形状——这一步是本日最值得记住的变形。
+(1) 先提出 $1/n$，再把 $k/n$ 当变量，注意 $\sum\frac{n}{n^{2}+k^{2}}=\frac1n\sum\frac{1}{1+(k/n)^{2}}$。}
+
+\answerspace{14}
+
+\vspace{4pt}
+\noindent\textbf{题目 7}\quad（C2 · 几何意义的两条"意想不到" · 难度 136）
+
+\vspace{2pt}
+(1) 用定积分求椭圆 $\dfrac{x^{2}}{a^{2}}+\dfrac{y^{2}}{b^{2}}=1$（$a,b>0$）的面积。要求给出\emph{两条}推导：
+一条用"把单位圆按 $a,b$ 拉伸"的几何直观，一条用换元 $x=a\sin t$ 严格算出来。
+
+\vspace{2pt}
+(2) 计算 $\displaystyle\int_{0}^{2}\sqrt{4x-x^{2}}\dx$。（提示：先配方，看看它是哪个圆的一部分。）
+
+\vspace{2pt}
+(3) 计算 $\displaystyle\int_{-1}^{1}\Bigl(x+\sqrt{1-x^{2}}\Bigr)^{2}\dx$。
+（提示：展开后有两项会互相抵消，剩下的项连原函数都不用求。）
+
+\difbar{136}{(1) 的几何路线要说清"为什么拉伸把面积乘 $ab$"（用矩形分割看）；严格路线要说明 $\sqrt{1-\sin^{2}t}=\cos t$ 在 $[0,\pi/2]$ 上取正号。(2) 配方成 $4-(x-2)^{2}$ 后是圆心 $(2,0)$、半径 $2$ 的圆，积分区间 $\{0\le x\le2\}$ 恰好是\textbf{左半}。(3) 展开是 $x^{2}+2x\sqrt{1-x^{2}}+(1-x^{2})$，第一项与第三项之和恒等于 $1$。}
+
+\answerspace{16}
+
+\vspace{4pt}
+\noindent\textbf{题目 8}\quad（C3 · 对称性：一个恒等式与它的用处 · 难度 142）\quad 设 $f$ 在 $[0,1]$ 上连续。
+
+\vspace{2pt}
+(1) 证明：$\displaystyle\int_{0}^{\pi}x\,f(\sin x)\dx=\frac{\pi}{2}\int_{0}^{\pi}f(\sin x)\dx$；
+
+\vspace{2pt}
+(2) 更一般地，证明 $\displaystyle\int_{a}^{b}g(x)\dx=\int_{a}^{b}g(a+b-x)\dx$，并说明 (1) 是它的特例；
+
+\vspace{2pt}
+(3) 用 (1) 计算 $\displaystyle\int_{0}^{\pi}\frac{x\sin x}{1+\cos^{2}x}\dx$。
+
+\difbar{142}{(1) 只有一步：令 $x=\pi-t$，把 $\int_{0}^{\pi}x f(\sin x)\dx$ 与它自己相加。
+(3) 用 (1) 把 $x$ 消掉之后，剩下的积分用 $u=\cos x$ 换元，会变成 $\int_{-1}^{1}\frac{\du}{1+u^{2}}$——这一步是今天所有手法里最"组合"的一处。}
+
+\answerspace{16}
+
+\vspace{6pt}
+\noindent\textbf{\large 五、提示}
+
+\vspace{2pt}
+\noindent\textbf{A1}\quad (1) 用反证：若在某点附近无界，振幅和压不下去。(2) 一致连续。(3) 取 $\operatorname{sgn}$。(4) 要注意方向：这一步是"可积 $\Rightarrow|f|$ 可积"，
+反过来的反例是 $f=1$（有理点）、$-1$（无理点）。(5) 取 $f(x)=x$，$[-1,1]$。(6) 中值定理 + 介值定理。(7) 用"可积 $\Rightarrow$ 有界"。(8) 与 (7) 的差别就在"$f$ 连续"这一条：取 $\operatorname{sgn}x$ 看 $x=0$。
+
+\vspace{2pt}
+\noindent\textbf{A2}\quad (1) 取右端点 $\xi_{i}=i/n$，$\sum_{i=1}^{n}\bigl(\frac{2i}{n}+1\bigr)\frac1n$，算出来再取极限。(2) 半圆面积 $\frac12\pi\cdot1^{2}$，但区间是 $[-1,1]$ 的\emph{上半}部分，即整个上半圆。(3) 两块三角形，高都是 $1$。(4) 奇函数。
+
+\vspace{2pt}
+\noindent\textbf{B1}\quad (1) $x\dx=\frac12\D(x^{2})$。(2) $\sin^{3}x=\sin x(1-\cos^{2}x)$。(3) $\frac{\dx}{x}=\D(\ln x)$。(4) 取 $u=\arctan x,\ \dv=\dx$。(5) $t=\sqrt x$，$\dx=2t\dt$，被积函数变成 $\frac{2t}{1+t}$，再拆成 $2-\frac{2}{1+t}$。(6) 两次分部回到自身，移项。
+
+\vspace{2pt}
+\noindent\textbf{B2}\quad (1) 两边都展开到 $x^{3}$：左 $=x+\frac{x^{3}}{3}+O(x^{5})$，右 $=x(1+\xi^{2}+O(\xi^{4}))$。(2) 左 $=x-\frac{x^{2}}{2}+O(x^{3})$，右 $=x(1-\xi+O(\xi^{2}))$。(3) 用 $f(\xi)=f(0)+\xi f'(0)+\frac{\xi^{2}}{2}f''(0)+\cdots$ 与 $\int_{0}^{x}f=f(0)x+\frac{x^{2}}{2}f'(0)+\frac{x^{3}}{6}f''(0)+\cdots$ 比较。
+
+\vspace{2pt}
+\noindent\textbf{B3}\quad (1) 直接套公式。(2) 洛必达（或直接用 $\frac{\sin x}{x}\to1$）。(3) 被积函数是偶函数。(4) 解 $\sin x=0$ 得 $\pi,2\pi,3\pi$，再看区间上的符号。(5) 上限与下限都含 $x$：$\Psi(x)=\int_{0}^{x^{2}}-\int_{0}^{x}$。
+
+\vspace{2pt}
+\noindent\textbf{C1}\quad (1) 化成 $\frac1n\sum\frac{1}{1+(k/n)^{2}}$。(3) 取对数：$\frac1n\sum_{k=1}^{n}\ln\bigl(1+\frac kn\bigr)$。
+
+\vspace{2pt}
+\noindent\textbf{C2}\quad (1) 几何路线：单位圆面积 $\pi$，两个方向分别乘 $a$、$b$；严格路线：面积 $=4b\int_{0}^{a}\sqrt{1-\frac{x^{2}}{a^{2}}}\dx$，令 $x=a\sin t$。
+(2) $4x-x^{2}=4-(x-2)^{2}$。(3) 展开后 $x^{2}+(1-x^{2})=1$。
+
+\vspace{2pt}
+\noindent\textbf{C3}\quad (1) 令 $x=\pi-t$，得 $I=\int_{0}^{\pi}(\pi-t)f(\sin t)\dt=\pi\int_{0}^{\pi}f(\sin t)\dt-I$，移项。
+(3) 用 (1) 之后，$\int_{0}^{\pi}\frac{\sin x}{1+\cos^{2}x}\dx$ 令 $u=\cos x$。
+
+\vspace{4pt}
+\noindent\textbf{\large 六、完整解答}
+
+\vspace{3pt}
+\noindent\textbf{A1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item \textbf{对。}这是可积的\emph{必要条件}。若 $f$ 在 $[a,b]$ 上无界，则对任意分割，总有一段上无界，
+该段的 $M_{i}=+\infty$（或 $m_{i}=-\infty$），振幅和不可能任意小。{\small 反证：若 $f$ 无界，取任意分割，
+必有一段 $[x_{i-1},x_{i}]$ 上 $f$ 无界，于是可取 $\xi_{i}$ 使 $|f(\xi_{i})|\Delta x_{i}$ 任意大，Riemann 和没有极限。}
+
+\item \textbf{对。}$f$ 在闭区间上连续 $\Rightarrow$ 一致连续：$\forall\varepsilon>0\ \exists\delta>0$，
+$|x'-x''|<\delta\Rightarrow|f(x')-f(x'')|<\frac{\varepsilon}{b-a}$。于是只要 $\max\Delta x_{i}<\delta$，
+每段上的振幅 $\omega_{i}\le\frac{\varepsilon}{b-a}$，从而 $\sum\omega_{i}\Delta x_{i}\le\frac{\varepsilon}{b-a}(b-a)=\varepsilon$。由 Darboux 判据，$f$ 可积。
+
+\item \textbf{错。}反例：$f(x)=\operatorname{sgn}x=\begin{cases}1,&x>0\\0,&x=0\\-1,&x<0\end{cases}$ 在 $[-1,1]$ 上。
+它在 $0$ 处不连续，但可积：除 $0$ 外处处连续，把 $[-\delta,\delta]$ 抠掉后振幅和为 $0$，抠掉的那段贡献 $2\cdot2\delta\to0$。
+直接算也行：$\int_{-1}^{1}\operatorname{sgn}x\,\dx=-1\cdot1+1\cdot1=0$。
+
+\item \textbf{对。}因为 $\bigl||f(x)|-|f(x')|\bigr|\le|f(x)-f(x')|$，第 $i$ 段上 $|f|$ 的振幅不超过 $f$ 的振幅，
+故 $\sum\omega_{i}(|f|)\Delta x_{i}\le\sum\omega_{i}(f)\Delta x_{i}<\varepsilon$。
+{\small 反过来不成立：取 $f(x)=1$（$x$ 为有理数）、$f(x)=-1$（$x$ 为无理数），则 $|f|\equiv1$ 可积，但 $f$ 不可积
+（每段振幅为 $2$，$\sum\omega_{i}\Delta x_{i}=2(b-a)$）。}
+
+\item \textbf{错。}取 $f(x)=x$ 在 $[-1,1]$ 上：$\int_{-1}^{1}x\,\dx=\frac{x^{2}}{2}\Big|_{-1}^{1}=\frac12-\frac12=0$，但 $f\not\equiv0$。
+（$f$ 连续且不恒为零时可以说明 $f$ 在某个小区间上同号，从而积分不为零——所以"$f\not\equiv0$ 且积分 $=0$"必须靠变号。）
+
+\item \textbf{对。}由积分中值定理，存在 $\xi\in[a,b]$ 使 $f(\xi)=\frac{1}{b-a}\int_{a}^{b}f=0$。
+若 $\xi$ 恰是端点，由 $f\not\equiv0$ 知 $f$ 在某内点非零，再用介值定理可把零点搬到内部（或直接说：$f$ 在 $[a,b]$ 上连续、
+不恒为零、且在端点取零，则必有内点零点）。所以 $\xi\in(a,b)$ 可取。
+
+\item \textbf{对。}$f$ 可积 $\Rightarrow f$ 有界，设 $|f|\le M$。则对任意 $x,x'\in[a,b]$，
+\[
+|\Phi(x)-\Phi(x')|=\Bigl|\int_{x'}^{x}f\Bigr|\le M|x-x'| ,
+\]
+故 $\Phi$ 满足 Lipschitz 条件，当然连续。
+
+\item \textbf{错。}仍取 $f=\operatorname{sgn}x$、$[a,b]=[-1,1]$，则
+\[
+\Phi(x)=\int_{-1}^{x}\operatorname{sgn}t\,\dt=|x|-1 ,
+\]
+它在 $x=0$ 处不可导（左导数 $-1$、右导数 $1$）。
+正确的定理是：\textbf{$f$ 连续时 $\Phi'=f$ 处处成立}（见 2.2 节第一步）；$f$ 仅可积时只能保证 $\Phi$ 连续，
+在 $f$ 的连续点处才有 $\Phi'=f$。
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{A2.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 把 $[0,1]$ 作 $n$ 等分，$\Delta x=\frac1n$，取右端点 $\xi_{i}=\frac{i}{n}$：
+\[
+S_{n}=\sum_{i=1}^{n}\Bigl(2\cdot\frac{i}{n}+1\Bigr)\frac1n
+=\frac{2}{n^{2}}\sum_{i=1}^{n}i+\frac1n\cdot n
+=\frac{2}{n^{2}}\cdot\frac{n(n+1)}{2}+1=1+\frac1n+1=2+\frac1n .
+\]
+故 $\int_{0}^{1}(2x+1)\dx=\lim_{n\to\infty}S_{n}=2$。
+{\small 校验：$x^{2}+x\Big|_{0}^{1}=2$。这里"取右端点"不影响极限，因为 $\frac1n\to0$。}
+
+\item $\int_{-1}^{1}\sqrt{1-x^{2}}\dx$ 是单位圆 $x^{2}+y^{2}=1$ 在 $[-1,1]$ 上方的部分，即\textbf{整个上半圆}，面积 $\frac12\pi\cdot1^{2}=\frac\pi2$。
+
+\item $\int_{0}^{2}|x-1|\dx$：被积函数是 $V$ 形折线，在 $[0,1]$ 上是 $1-x$、在 $[1,2]$ 上是 $x-1$。
+图形是两块底为 $1$、高为 $1$ 的三角形，面积 $2\cdot\frac12\cdot1\cdot1=1$。
+
+\item $\int_{-2}^{2}\frac{x^{3}\cos x}{1+x^{2}}\dx=0$。因为 $g(x)=\frac{x^{3}\cos x}{1+x^{2}}$ 是\textbf{奇函数}：
+\[
+g(-x)=\frac{(-x)^{3}\cos(-x)}{1+(-x)^{2}}=\frac{-x^{3}\cos x}{1+x^{2}}=-g(x),
+\]
+而区间 $[-2,2]$ 关于原点对称，故积分为 $0$。
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{B1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item $\displaystyle\int_{0}^{1}xe^{x^{2}}\dx=\frac12\int_{0}^{1}e^{x^{2}}\D(x^{2})=\frac12e^{x^{2}}\Big|_{0}^{1}=\frac{e-1}{2}$。
+
+\item $\displaystyle\int_{0}^{\pi/2}\sin^{3}x\,\dx=\int_{0}^{\pi/2}(1-\cos^{2}x)\sin x\,\dx
+=-\Bigl[\cos x-\frac{\cos^{3}x}{3}\Bigr]_{0}^{\pi/2}=0-\Bigl(-1+\frac13\Bigr)=\frac23$。
+
+\item $\displaystyle\int_{1}^{e}\frac{\ln x}{x}\dx=\frac12(\ln x)^{2}\Big|_{1}^{e}=\frac12$。
+
+\item 分部：取 $u=\arctan x$、$\dv=\dx$，则 $\du=\frac{\dx}{1+x^{2}}$、$v=x$。
+\[
+\int_{0}^{1}\arctan x\,\dx=x\arctan x\Big|_{0}^{1}-\int_{0}^{1}\frac{x}{1+x^{2}}\dx
+=\frac{\pi}{4}-\frac12\ln(1+x^{2})\Big|_{0}^{1}=\frac{\pi}{4}-\frac{\ln2}{2}.
+\]
+
+\item 令 $t=\sqrt x$，则 $x=t^{2}$、$\dx=2t\dt$，$x:0\to1$ 对应 $t:0\to1$：
+\[
+\int_{0}^{1}\frac{\dx}{1+\sqrt x}=\int_{0}^{1}\frac{2t\dt}{1+t}=2\int_{0}^{1}\Bigl(1-\frac{1}{1+t}\Bigr)\dt
+=2\bigl[t-\ln(1+t)\bigr]_{0}^{1}=2(1-\ln2).
+\]
+
+\item 记 $I=\int_{0}^{\pi/2}e^{x}\sin x\,\dx$。分部两次（每次取 $u=\sin x$ 或 $\cos x$、$\dv=e^{x}\dx$）：
+\[
+I=e^{x}\sin x\Big|_{0}^{\pi/2}-\int_{0}^{\pi/2}e^{x}\cos x\,\dx=e^{\pi/2}-\Bigl[e^{x}\cos x\Big|_{0}^{\pi/2}+\int_{0}^{\pi/2}e^{x}\sin x\,\dx\Bigr]
+=e^{\pi/2}+1-I .
+\]
+故 $2I=e^{\pi/2}+1$，$I=\dfrac{e^{\pi/2}+1}{2}$。
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{B2.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 由 $e^{t^{2}}=1+t^{2}+O(t^{4})$，
+\[
+\int_{0}^{x}e^{t^{2}}\dt=x+\frac{x^{3}}{3}+O(x^{5}),\qquad
+xe^{\xi^{2}}=x\bigl(1+\xi^{2}+O(\xi^{4})\bigr)=x+x\xi^{2}+O(x\xi^{4}).
+\]
+两式相等，且 $\xi\in(0,x)$ 保证 $\xi\to0$（故 $\xi=O(x)$），于是
+\[
+x+\frac{x^{3}}{3}+O(x^{5})=x+x\xi^{2}+O(x^{5})\ \Longrightarrow\ \xi^{2}=\frac{x^{2}}{3}+O(x^{4}),
+\]
+即 $\dfrac{\xi_{x}}{x}\to\dfrac{1}{\sqrt3}$。
+
+\item 由 $\ln(1+x)=x-\frac{x^{2}}{2}+O(x^{3})$，
+\[
+\int_{0}^{x}\frac{\dt}{1+t}=\ln(1+x)=x-\frac{x^{2}}{2}+O(x^{3}),
+\qquad
+\frac{x}{1+\xi}=x(1-\xi+\xi^{2}-\cdots)=x-x\xi+O(x\xi^{2}).
+\]
+比较 $x^{2}$ 的系数：$-\frac12=-\dfrac{\xi}{x}+O(x)$，故 $\dfrac{\xi_{x}}{x}\to\dfrac12$。
+
+\item 一般地，把 $\int_{0}^{x}f=f(\xi_{x})x$ 两边展开：
+\[
+f(0)x+\frac{f'(0)}{2}x^{2}+\frac{f''(0)}{6}x^{3}+\cdots
+=\Bigl(f(0)+\xi f'(0)+\frac{\xi^{2}}{2}f''(0)+\cdots\Bigr)x .
+\]
+\textbf{情形 $f'(0)\ne0$}：比较 $x^{2}$ 项得 $\dfrac{f'(0)}{2}=f'(0)\dfrac{\xi}{x}$，故 $\dfrac{\xi_{x}}{x}\to\dfrac12$——
+与 $f$ 的具体形状无关，(2) 就是这一情形（$f'=-\frac{1}{(1+t)^{2}}$，$f'(0)=-1\ne0$）。
+
+\textbf{情形 $f'(0)=0$、$f''(0)\ne0$}：$x^{2}$ 项两边都是 $0$，只能比较 $x^{3}$ 项：
+$\dfrac{f''(0)}{6}=\dfrac{f''(0)}{2}\Bigl(\dfrac{\xi}{x}\Bigr)^{2}$，故 $\Bigl(\dfrac{\xi_{x}}{x}\Bigr)^{2}\to\dfrac13$，即 $\dfrac{\xi_{x}}{x}\to\dfrac{1}{\sqrt3}$——
+(1) 就是这一情形（$f''(0)=2\ne0$）。
+
+\noindent
+{\small 所以两问答案不同的原因只有一条：\textbf{$\xi$ 的阶由"第一个不为零的展开项"决定}。
+$f'(0)\ne0$ 时 $\xi$ 与 $x$ 同阶，比值 $\to\frac12$；$f'$ 恰好为零时 $\xi$ 仍是 $x$ 阶，但要靠平方项定出 $\frac1{\sqrt3}$。
+（这也解释了 Day 11 A2 里 $\theta\to\frac12$ 的来源——那里 $f=\ln(1+x)$，正属情形一。）}
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{B3.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item $\Phi'(x)=\dfrac{\sin x}{x}$（$x>0$）；由 2.2 节，$f(t)=\frac{\sin t}{t}$（$t\ne0$ 且定义 $\frac{\sin0}{0}=1$）在 $0$ 附近连续，故 $\Phi'$ 在 $0$ 处也成立（右导数）。
+
+\item $\displaystyle\lim_{x\to0}\frac{\Phi(x)}{x}=\lim_{x\to0}\frac{\Phi(x)-\Phi(0)}{x-0}=\Phi'(0)=1$。
+（$\Phi(0)=0$；这也可以直接理解为"$t=0$ 附近被积函数 $\approx1$"。）
+
+\item $\Phi$ 是\textbf{偶}函数。事实上被积函数 $\frac{\sin t}{t}$ 是偶函数，故对 $x<0$，
+$\Phi(x)=\int_{0}^{x}\frac{\sin t}{t}\dt=-\int_{x}^{0}\frac{\sin t}{t}\dt=\int_{0}^{-x}\frac{\sin t}{t}\dt=\Phi(-x)$。
+
+\item $\Phi'(x)=\frac{\sin x}{x}$ 与 $\sin x$ 同号（$x>0$）。于是
+\begin{itemize}[leftmargin=1.3em]
+\item 在 $(0,\pi)$ 上 $\Phi'>0$，$\Phi$ 单调增；
+\item 在 $(\pi,2\pi)$ 上 $\Phi'<0$，单调减；
+\item 在 $(2\pi,3\pi)$ 上 $\Phi'>0$，单调增。
+\end{itemize}
+故 $x=\pi$ 是极大值点，$x=2\pi$ 是极小值点。
+
+\item $\Psi(x)=\int_{x}^{x^{2}}\frac{\sin t}{t}\dt=\int_{0}^{x^{2}}\frac{\sin t}{t}\dt-\int_{0}^{x}\frac{\sin t}{t}\dt$，
+由链式法则
+\[
+\Psi'(x)=\frac{\sin(x^{2})}{x^{2}}\cdot2x-\frac{\sin x}{x}.
+\]
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{C1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 提出 $\frac1n$：$\displaystyle\sum_{k=1}^{n}\frac{n}{n^{2}+k^{2}}=\frac1n\sum_{k=1}^{n}\frac{1}{1+(k/n)^{2}}$，
+这是 $f(x)=\frac{1}{1+x^{2}}$ 在 $[0,1]$ 上的 Riemann 和（取右端点），故
+\[
+\lim_{n\to\infty}\sum_{k=1}^{n}\frac{n}{n^{2}+k^{2}}=\int_{0}^{1}\frac{\dx}{1+x^{2}}=\arctan1-\arctan0=\frac{\pi}{4}.
+\]
+
+\item $\displaystyle\frac1n\sum_{k=1}^{n}\sqrt{1+\frac kn}\to\int_{0}^{1}\sqrt{1+x}\,\dx=\frac23(1+x)^{3/2}\Big|_{0}^{1}=\frac23\bigl(2\sqrt2-1\bigr)$。
+
+\item 记 $P_{n}=\prod_{k=1}^{n}\bigl(1+\frac kn\bigr)$，则
+\[
+\ln P_{n}=\sum_{k=1}^{n}\ln\Bigl(1+\frac kn\Bigr)=n\cdot\frac1n\sum_{k=1}^{n}\ln\Bigl(1+\frac kn\Bigr),
+\]
+故 $\frac1n\ln P_{n}\to\int_{0}^{1}\ln(1+x)\dx$。而
+\[
+\int_{0}^{1}\ln(1+x)\dx=x\ln(1+x)\Big|_{0}^{1}-\int_{0}^{1}\frac{x}{1+x}\dx ,
+\]
+而 $\displaystyle\int_{0}^{1}\frac{x}{1+x}\dx=\int_{0}^{1}\Bigl(1-\frac{1}{1+x}\Bigr)\dx=1-\ln2$，故该积分 $=\ln2-(1-\ln2)=2\ln2-1$。
+所以 $\ln\bigl(P_{n}^{1/n}\bigr)\to2\ln2-1$，即
+\[
+\lim_{n\to\infty}\Bigl[\Bigl(1+\frac1n\Bigr)\cdots\Bigl(1+\frac nn\Bigr)\Bigr]^{1/n}=e^{2\ln2-1}=\frac{4}{e}.
+\]
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{C2.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item \textbf{几何路线。}把单位圆 $x^{2}+y^{2}=1$ 在 $x$ 方向拉伸 $a$ 倍、在 $y$ 方向拉伸 $b$ 倍，得到椭圆。
+拉伸的倍数使每个小矩形的面积乘 $ab$，故整块面积也乘 $ab$：$S=\pi\cdot ab$。
+
+\textbf{严格路线。}由对称性，$S=4\displaystyle\int_{0}^{a}b\sqrt{1-\frac{x^{2}}{a^{2}}}\dx$。令 $x=a\sin t$（$t:0\to\frac\pi2$），
+则 $\dx=a\cos t\dt$、$\sqrt{1-\sin^{2}t}=\cos t>0$：
+\[
+S=4b\int_{0}^{\pi/2}\cos t\cdot a\cos t\,\dt=4ab\int_{0}^{\pi/2}\cos^{2}t\,\dt
+=4ab\cdot\frac{\pi}{4}=\pi ab .
+\]
+{\small 其中 $\int_{0}^{\pi/2}\cos^{2}t\,\dt=\frac{\pi}{4}$ 可由 $\cos^{2}t=\frac{1+\cos2t}{2}$ 直接算出。}
+
+\item 配方：$4x-x^{2}=4-(x-2)^{2}$。故 $y=\sqrt{4-(x-2)^{2}}$ 是圆心 $(2,0)$、半径 $2$ 的上半圆，
+而积分区间 $[0,2]$ 对应圆上从 $x=0$（左端点）到 $x=2$（圆心）的那一段，即\textbf{左半个}上半圆，占整圆的四分之一：
+\[
+\int_{0}^{2}\sqrt{4x-x^{2}}\dx=\frac14\pi\cdot2^{2}=\pi .
+\]
+{\small 校验：令 $u=x-2$，$\dx=\du$，则 $\int_{0}^{2}\sqrt{4x-x^{2}}\dx=\int_{-2}^{0}\sqrt{4-u^{2}}\du$；
+再令 $u=2\sin\theta$（$\theta:-\frac\pi2\to0$），$\du=2\cos\theta\,\D\theta$，得
+$\int_{-\pi/2}^{0}4\cos^{2}\theta\,\D\theta=4\cdot\frac{\pi}{4}=\pi$。}
+
+\item 展开：
+\[
+\Bigl(x+\sqrt{1-x^{2}}\Bigr)^{2}=x^{2}+2x\sqrt{1-x^{2}}+(1-x^{2})=1+2x\sqrt{1-x^{2}} .
+\]
+第一项与第三项正好凑成 $1$。于是
+\[
+\int_{-1}^{1}\Bigl(x+\sqrt{1-x^{2}}\Bigr)^{2}\dx=\int_{-1}^{1}1\,\dx+2\int_{-1}^{1}x\sqrt{1-x^{2}}\dx=2+0=2,
+\]
+第二个积分为零是因为 $x\sqrt{1-x^{2}}$ 是奇函数。
+{\small 这题的意思：看到"平方里藏着圆"就先展开，让 $x^{2}$ 与 $1-x^{2}$ 互相抵消——比求原函数快得多。}
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{C3.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 记 $I=\displaystyle\int_{0}^{\pi}x\,f(\sin x)\dx$。令 $x=\pi-t$，则 $\dx=-\dt$，$x:0\to\pi$ 对应 $t:\pi\to0$，
+\[
+I=\int_{\pi}^{0}(\pi-t)f(\sin(\pi-t))(-\dt)=\int_{0}^{\pi}(\pi-t)f(\sin t)\dt
+=\pi\int_{0}^{\pi}f(\sin t)\dt-I .
+\]
+移项得 $2I=\pi\int_{0}^{\pi}f(\sin t)\dt$，即 $I=\frac{\pi}{2}\int_{0}^{\pi}f(\sin x)\dx$。$\square$
+
+\item 令 $u=a+b-x$，则 $\dx=-\du$，$x:a\to b$ 对应 $u:b\to a$：
+\[
+\int_{a}^{b}g(a+b-x)\dx=\int_{b}^{a}g(u)(-\du)=\int_{a}^{b}g(u)\du .
+\]
+\emph{(1) 是它的特例}：取 $g(x)=xf(\sin x)$、$[a,b]=[0,\pi]$，则 $a+b-x=\pi-x$，
+$\sin(\pi-x)=\sin x$，于是
+\[
+\int_{0}^{\pi}xf(\sin x)\dx=\int_{0}^{\pi}(\pi-x)f(\sin x)\dx ,
+\]
+两个等式相加即得 (1)。{\small 所以 (1) 的本质是"$\sin$ 关于 $x=\frac\pi2$ 对称，把 $x$ 换成 $\pi-x$ 时代入的函数值不变"。}
+
+\item 关键一步是把被积函数写成"$x$ 乘以 $\sin x$ 的函数"：由 $\cos^{2}x=1-\sin^{2}x$，
+\[
+1+\cos^{2}x=2-\sin^{2}x,\qquad\text{故}\quad \frac{x\sin x}{1+\cos^{2}x}=x\cdot f(\sin x),
+\qquad f(u)=\frac{u}{2-u^{2}} .
+\]
+于是可用 (1)：
+\[
+\int_{0}^{\pi}\frac{x\sin x}{1+\cos^{2}x}\dx=\frac{\pi}{2}\int_{0}^{\pi}\frac{\sin x}{2-\sin^{2}x}\dx
+=\frac{\pi}{2}\int_{0}^{\pi}\frac{\sin x}{1+\cos^{2}x}\dx .
+\]
+再算后一个积分：令 $u=\cos x$，则 $\sin x\,\dx=-\du$，$x:0\to\pi$ 对应 $u:1\to-1$：
+\[
+\int_{0}^{\pi}\frac{\sin x}{1+\cos^{2}x}\dx=\int_{1}^{-1}\frac{-\du}{1+u^{2}}=\int_{-1}^{1}\frac{\du}{1+u^{2}}
+=\arctan u\Big|_{-1}^{1}=\frac{\pi}{4}+\frac{\pi}{4}=\frac{\pi}{2}.
+\]
+所以
+\[
+\int_{0}^{\pi}\frac{x\sin x}{1+\cos^{2}x}\dx=\frac{\pi}{2}\cdot\frac{\pi}{2}=\frac{\pi^{2}}{4}.
+\]
+{\small 两次换手：先用 (1) 把 $x$ 消掉（代价是 $\cos^{2}x$ 要翻译成 $\sin x$ 的语言），再用 $u=\cos x$ 把 $\sin x\,\dx$ 吃掉。}
+\end{enumerate}
+
+\vspace{6pt}
+\newpage
+\begin{center}
+{\color{deepblue}\bfseries 本日要点回顾}
+\end{center}
+\vspace{-4pt}
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{4pt}
+
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{三个词，一条链}：可导 $\Rightarrow$ 连续 $\Rightarrow$ 可积，都不反向。
+三个反例值得背下来：$|x|$（连续不可导）、$\operatorname{sgn}x$（可积不连续）、$D(x)$（有界不可积）。
+\item \textbf{可积的公式版}：$\forall\varepsilon>0$ 存在分割使 $\sum\omega_{i}\Delta x_{i}<\varepsilon$（振幅和）。
+必要条件是\textbf{有界}，充分条件是\textbf{连续}或\textbf{单调}或\textbf{有限个间断点}，
+充要条件是"有界 $+$ 不连续点为零测集"——这就是你说的"可积 $=$ 有界 $+$ 几乎处处连续"，\emph{别漏掉"有界"}。
+\item \textbf{中值定理是枢纽}：$\int_{a}^{b}f=f(\xi)(b-a)$。它把"积分"换成"函数值"，
+于是既能证明 N-L（$\Phi'=f$），又能把 $\xi$ 当作 $x$ 的函数去求极限。
+\item \textbf{$\xi$ 的阶}：$\int_{0}^{x}f=f(\xi_{x})x$ 中，$f'(0)\ne0$ 时 $\xi_{x}/x\to\frac12$；
+$f'(0)=0,f''(0)\ne0$ 时 $\xi_{x}/x\to\frac{1}{\sqrt3}$。分界线是"第一个不为零的展开项"。
+\item \textbf{N-L 与记号}：定积分是数、不定积分是函数族，所以写 $F(b)-F(a)$ 而不写 $\int f\dx\big|_{a}^{b}$。
+做题时用方括号 $\bigl[\int f\dx\bigr]_{a}^{b}$，既保留不定积分的手感，又不会把 $+C$ 带进去。
+\item \textbf{换元与分部"完全一样"}：先用 N-L，问题就变成找原函数，上下限问题自动消失。
+上下限变换不是新规则，而是"省掉回代"；分部里唯一的新东西是边界项 $uv\big|_{a}^{b}$。
+（前提：换元要单调、连续可导，否则上下限会换错。）
+\item \textbf{上限是变量}：$\frac{\D}{\D x}\int_{a}^{x}f=f(x)$（$f$ 连续）；只可积时 $\Phi$ 仍连续，但不一定处处可导。
+下限是 $x$ 时多一个负号，上下限都含 $x$ 时拆成两段。
+\item \textbf{定义法反用}：$n$ 项和 $\to$ 提 $\frac1n$ $\to$ 把 $\frac kn$ 看成 $x$ $\to\int_{0}^{1}$。
+乘积型先取对数；$\frac{n}{n^{2}+k^{2}}$ 这类先提出 $\frac1n$ 再看出 $\frac{1}{1+x^{2}}$。
+\item \textbf{几何意义}：圆、半圆、绝对值折线、奇偶对称，都能绕开原函数。
+"看不出是圆"的先配方（$4x-x^{2}=4-(x-2)^{2}$）；"平方里藏圆"的先展开（$x^{2}+(1-x^{2})=1$）。
+\item \textbf{对称性恒等式}：$\int_{a}^{b}g(x)\dx=\int_{a}^{b}g(a+b-x)\dx$ 是所有"$x$ 抵消"技巧的母版，
+$\int_{0}^{\pi}xf(\sin x)\dx=\frac{\pi}{2}\int_{0}^{\pi}f(\sin x)\dx$ 是它的第一个特例。
+\end{itemize}
+
+\end{document}

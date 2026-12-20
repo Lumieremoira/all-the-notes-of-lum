@@ -1,0 +1,747 @@
+% !TEX program = xelatex
+% ============================================================
+%  数学每日一题  ·  Day 18
+%  主题：第五章 5.1 矩阵的特征值（特征值/特征向量 · 重数 · 相似 · 对角化）
+%  卷首：先回答四个疑问（是不是"套皮的秩" / 主子式猜想 / 相似与过渡矩阵 / λE−A 的秩）
+%  编译：xelatex MathDaily_Day18.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.05cm,right=2.05cm,top=2.4cm,bottom=2.3cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+\definecolor{shadeblue}{RGB}{236,241,248}
+\definecolor{shadegreen}{RGB}{234,244,238}
+
+\newcommand{\D}{\mathrm{d}}
+\newcommand{\dx}{\D x}
+\newcommand{\rA}{r(A)}
+\newcommand{\rB}{r(A\mid b)}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+
+\theoremstyle{definition}
+\newtheorem{problem}{题目}
+\newtheorem*{remark}{注}
+
+\newcommand{\difbar}[2]{%
+  \nopagebreak[4]%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \draw[deepred,line width=1.3pt] ({#1*10/200},-0.22) -- ({#1*10/200},0.22);
+    \node[above,font=\scriptsize,deepred] at ({#1*10/200},0.22) {本题 #1};
+  \end{tikzpicture}\\[3pt]
+  {\small 参照系：#2}
+  \end{center}
+}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.99\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\bluebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadeblue}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\greenbox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadegreen}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\newcount\aslines
+\newcommand{\answerspace}[1]{%
+  \par\vspace{4pt}%
+  \aslines=0
+  \loop\ifnum\aslines<#1
+    \advance\aslines by 1
+    \noindent\textcolor{gray!50}{\rule{\linewidth}{0.4pt}}\par\vspace{0.9\baselineskip}%
+  \repeat
+  \vspace{4pt}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 18}
+\fancyhead[R]{\small\color{deepblue}特征值 · 重数 · 相似 · 对角化}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=2pt,topsep=3pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 数学每日一题}\\[6pt]
+{\large Day 18 \quad$\mid$\quad 矩阵的特征值：这次真不是"套皮的秩"}\\[4pt]
+{\small 难度基准按最近同主题题校准（Day 13 B3 $=130$、Day 15 C3 $=140$、Day 16 C4 $=145$）}
+\end{center}
+
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.8pt}
+\vspace{4pt}
+
+\notebox{%
+\textbf{今日范围}\quad 5.1 特征值与特征向量（D5.1）；特征多项式、特征方程、单/重特征值、代数重数与几何重数（D5.1$^{+}$）；
+求特征值与特征向量的方法；T5.1（积 $=|A|$、和 $=\tr A$）、T5.2（$A^{-1}$、$A^{*}$、$f(A)$ 的特征值）、
+T5.3 与 T5.4（无关性）、T5.5（代数重数 $\ge$ 几何重数）；D5.2 相似、T5.6（四个不变量）；
+D5.3 对角化、T5.7（可对角化的条件）。今天不涉及 $\lambda E-A$ 的秩在"若当标准形"里的用法，也不引入内积。
+
+\textbf{今天的主线}\quad 秩回答"有几条独立信息"，特征值回答"哪个方向被 $A$ 按比例缩放"。
+两句话都是描述同一个方阵，但一个来自\emph{加法与消元}，一个来自\emph{乘法与方程}——所以你这次的感觉是对的：
+\textbf{这确实是新东西}。下面第一节先把这件事讲清楚，再动手算。
+}
+
+\vspace{2pt}
+\noindent\textbf{\large 一、先回答你的四个疑问}
+
+\vspace{3pt}
+\noindent\textbf{1.1\quad"又是一个描述方阵的量，这次到底新在哪？"}
+
+\vspace{2pt}
+新在它对\textbf{初等变换不敏感}。秩是行化简的产物，行变换当然不改变秩；但行变换\emph{会}改变特征值：
+\[
+A=\begin{pmatrix}1&1\\1&1\end{pmatrix}\ \xrightarrow{\ R_{2}-R_{1}\ }\
+\begin{pmatrix}1&1\\0&0\end{pmatrix},
+\qquad
+A\text{ 的特征值是 }0,2;\quad \text{化简后的矩阵特征值是 }0,1 .
+\]
+所以特征值根本不属于"秩那一套语言"：秩是\textbf{行等价}不变量，特征值是\textbf{相似}不变量（见 1.3）。
+
+再看两件秩看不见的事：
+\begin{itemize}[leftmargin=1.3em]
+\item 秩相同、特征值可以不同：$I_{2}$ 与 $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$ 的秩都是 $2$，特征值一组是 $1,1$，一组是 $1,-1$；
+\item 秩、行列式、迹、特征值\emph{全相同}，矩阵仍可以本质不同：$I_{2}$ 与 $\begin{pmatrix}1&1\\0&1\end{pmatrix}$
+都满足"秩 $2$、$|A|=1$、$\tr A=2$、特征值 $1,1$"，可是后者\emph{不可对角化}（只有一个特征方向）。
+\end{itemize}
+一句话：\textbf{秩数的是"几条信息"，特征值数的是"几个方向"}。前者是像空间的维数，后者是让 $A$ 失去可逆性的那些参数 $\lambda$。
+这也是为什么"这次的定理长得不像秩的定理"——它们本来就是另一条线。
+
+\vspace{3pt}
+\noindent\textbf{1.2\quad 你的猜想（T5.1 能不能推广到"$n$ 阶子式之和"？）——几乎对，正确的是"主子式"}
+
+\vspace{2pt}
+设 $A=(a_{ij})$ 为 $n$ 阶，则
+\begin{equation}\label{eq:charpoly}
+\det(\lambda E-A)=\lambda^{n}-s_{1}\lambda^{n-1}+s_{2}\lambda^{n-2}-\cdots+(-1)^{n}s_{n},
+\qquad
+s_{k}=\sum_{|I|=k}\det A[I,\,I],
+\end{equation}
+其中 $A[I,I]$ 表示取行标集 $I$ 与列标集 $I$（\textbf{同一个} $I$）交出来的 $k$ 阶子式，这种子式叫\textbf{主子式}。
+所以 $s_{1}=\tr A=\sum\lambda_{i}$、$s_{n}=\det A=\prod\lambda_{i}$——这正是韦达定理，你的直觉就在这里对上了。
+
+\textbf{你担心的那一点恰是关键}：一般 $k$ 阶子式的行、列可以取自\emph{不同的}指标集，那样凑不出"对称"的组合；
+展开 $\det(\lambda E-A)$ 时$\lambda$ 只出现在对角线上，能自然配成一项的，只有"行号集 $=$ 列号集"的那些乘积。
+所以不是"子行列式之和"，而是"\textbf{主子式}之和"。你笔记里那句"相邻行在原行列式中不一定相邻，可能不好称呼"，
+其实已经把这个限制摸到了——限制不是"相邻"，而是"行与列同号"。
+
+\textbf{与秩的接口}（你的第二个直觉）：若 $\rA=r$，则所有高于 $r$ 阶的子式全为零，于是 $s_{r+1}=\cdots=s_{n}=0$，即
+\[
+\det(\lambda E-A)=\lambda^{n-r}\bigl(\lambda^{r}-s_{1}\lambda^{r-1}+\cdots+(-1)^{r}s_{r}\bigr).
+\]
+所以 $0$ 一定是特征值，而且它的\textbf{代数重数至少是 $n-r$}。它的\textbf{几何重数恰好就是 $n-r$}（因为 $0$ 的特征子空间就是 $\ker A$，维数 $=n-\rA$）。
+第 1.4 节会说明：这正好是 T5.5（代数重数 $\ge$ 几何重数）在 $\lambda=0$ 处的特例。秩与特征值的接口只有一个——\textbf{0 到底是不是特征值}。
+
+\vspace{3pt}
+\noindent\textbf{1.3\quad"相似和矩阵的变换有关系吗？"——有，而且就是 Day 13 的过渡矩阵}
+
+\vspace{2pt}
+$A$ 与 $B$ 相似，是指存在可逆 $P$ 使
+\[
+B=P^{-1}AP .
+\]
+这句话的几何含义正是 Day 13 学过的"换基"：同一个线性变换，在旧基 $(\alpha)$ 下的矩阵是 $A$，在新基 $(\beta)=(\alpha)P$ 下的矩阵就是 $P^{-1}AP$。
+所以\textbf{相似 $=$ 换一套坐标描述同一个变换}，$P$ 就是从 $(\alpha)$ 到 $(\beta)$ 的过渡矩阵。
+
+这就解释了 T5.6 为什么是那四条：秩、行列式、特征值、迹，全都是"变换自身"的量，与你选哪组基无关。
+也解释了为什么对角化值得追求：$\Lambda$ 是同一个变换在最"顺"的那组基下的样子——每个基向量都只被拉伸，不被扭转。
+
+\vspace{3pt}
+\noindent\textbf{1.4\quad"$\lambda E-A$ 的秩和对角化有关"——你的预感现在就能证成定理}
+
+\vspace{2pt}
+$\lambda_{0}$ 的特征向量就是 $(\lambda_{0}E-A)x=0$ 的非零解，所以
+\[
+\boxed{\ \text{几何重数}\ \overset{\text{def}}{=}\ \dim E_{\lambda_{0}}=n-r(\lambda_{0}E-A)\ }
+\]
+于是"能不能对角化"完全变成一个\textbf{数数}的问题：
+\begin{align*}
+A\text{ 可对角化}
+&\iff \text{有 }n\text{ 个线性无关的特征向量}\\
+&\iff \sum_{i}\bigl(n-r(\lambda_{i}E-A)\bigr)=n\\
+&\iff \text{每个 }\lambda_{i}:\ \text{几何重数}=\text{代数重数}.
+\end{align*}
+今天你只需要用第一条与最后一条；中间那条"用秩数数"的写法，就是把秩这套工具搬回来的地方（第 3 题的 (2)(3) 小问全是算这个差）。
+顺带说：若 $A$ 有 $n$ 个互不相同的特征值，那么每个 $\lambda_{i}$ 的代数重数都是 $1$，几何重数 $\ge1$ 又 $\le1$，故自动可对角化——
+这是 T5.7 里最常用的那条\textbf{充分条件}，理由就一句话。
+
+\newpage
+\noindent\textbf{\large 二、概念与定理一览}
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}p{3.5cm}p{3.7cm}p{8.5cm}@{}}
+\toprule
+概念 & 记法 & 一句话（以及最容易错的地方）\\
+\midrule
+特征值与特征向量 & $Ax=\lambda x$\ ($x\ne0$) & $A$ 在 $x$ 这个方向上"只伸缩不转向"。$x\ne0$，且 $x$ 不唯一（整条直线都是）\\
+特征多项式 & $\det(\lambda E-A)$ & 关于 $\lambda$ 的 $n$ 次多项式，一次项系数见 \eqref{eq:charpoly}\\
+单/重特征值 & 代数重数 $=1$ / $\ge2$ & 单根时几何重数必为 $1$，没有悬念；重根才有"不够用"的可能\\
+代数重数 & $m_{\lambda}$ & $\lambda$ 在特征多项式里的重数\\
+几何重数 & $g_{\lambda}=n-r(\lambda E-A)$ & 特征子空间的维数，也就是"这个 $\lambda$ 能贡献几个无关特征向量"\\
+相似 & $B=P^{-1}AP$ & 换基；$P$ 是过渡矩阵，方向别反\\
+对角化 & $P^{-1}AP=\Lambda$ & $P$ 的列是特征向量，$\Lambda$ 的对角元是\emph{对应顺序}的特征值\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}p{1.3cm}p{12.1cm}p{2.3cm}@{}}
+\toprule
+编号 & 内容 & 用起来\\
+\midrule
+T5.1 & $\prod\lambda_{i}=\det A$，$\sum\lambda_{i}=\tr A$ & 校验答案\\
+T5.2 & $A$ 可逆时 $A^{-1}$ 的特征值 $1/\lambda$；$A^{*}$ 的 $|A|/\lambda$；$f(A)$ 的 $f(\lambda)$ & 不必求特征向量\\
+T5.3 & 互异特征值对应的特征向量线性无关 & 见 B2\\
+T5.4 & 各特征值的特征向量组合起来仍无关 & 见 B2\\
+T5.5 & 代数重数 $\ge$ 几何重数 & 判可对角化\\
+T5.6 & 相似 $\Rightarrow$ 同秩、同行列式、同特征值、同迹 & 否证相似\\
+T5.7 & 可对角化 $\iff$ $n$ 个无关特征向量；$n$ 个互异特征值 $\Rightarrow$ 可对角化 & 见 B3、C1\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\vspace{3pt}
+\noindent\textbf{求特征值与特征向量的固定四步}\quad{\small（每天照这个顺序走，不会漏）}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em]
+\item 写 $\lambda E-A$（统一写这个方向，不要一会儿 $A-\lambda E$）；
+\item 算 $\det(\lambda E-A)$ 并\textbf{分解成一次因式的乘积}——这一步最容易漏重根，务必分解到底；
+\item 由 $\det(\lambda E-A)=0$ 读出各 $\lambda_{i}$ 及其代数重数，立刻用 $\sum\lambda_{i}=\tr A$、$\prod\lambda_{i}=|A|$ 校验；
+\item 对每个 $\lambda_{i}$ 解 $(\lambda_{i}E-A)x=0$，取一组\textbf{非零}的基础解系，并用 $n-r(\lambda_{i}E-A)$ 校验向量个数。
+\end{enumerate}
+
+\bluebox{%
+\textbf{今天只用一阶工具}\quad 全文只用"解齐次线性方程组 $+$ 行列式 $+$ 秩"这三件已经学过的东西。
+特征值的所有性质都靠一句话推出来：\emph{若 $Ax=\lambda x$ 且 $x\ne0$，则对任意多项式 $f$，$f(A)x=f(\lambda)x$。}
+（这就是 T5.2 的全部秘密，也是 C2 那组题的钥匙。）\\
+\textbf{关于"$P$ 和 $\Lambda$ 是两把密码"}\quad 你的说法很准：$A=P\Lambda P^{-1}$ 把 $A$ 拆成"一组方向（$P$）$+$ 一组伸缩倍数（$\Lambda$）"，
+而 $\Lambda$ 与 $A$ 相似，所以它保留了 $A$ 的全部"相似不变量"；丢掉的是"方向"，那是坐标系的选择。
+}
+
+\newpage
+\noindent\textbf{\large 三、题目}
+
+\vspace{3pt}
+\noindent\textbf{A 组 · 先把四步走熟}
+
+\vspace{2pt}
+\noindent\textbf{题目 1}\quad（A1 · 求特征值与特征向量 · 难度 105）\quad 求下列矩阵的全部特征值，并对每个特征值写出一组特征向量的基础解系。
+
+\vspace{3pt}
+\[
+(1)\ \begin{pmatrix}1&2\\2&1\end{pmatrix}
+\qquad\qquad
+(2)\ \begin{pmatrix}2&1&1\\1&2&1\\1&1&2\end{pmatrix}
+\qquad\qquad
+(3)\ \begin{pmatrix}1&1&0\\0&2&0\\0&0&3\end{pmatrix}
+\]
+
+\difbar{105}{三道覆盖三种情形：(1) 两个单根；(2) 一个单根 $+$ 一个二重根（几何重数恰好也是 2）；(3) 上三角，特征值直接是主对角元，但\emph{特征向量不直接}。三个都用 $\sum\lambda=\tr A$、$\prod\lambda=|A|$ 自查。}
+
+\answerspace{14}
+
+\vspace{4pt}
+\noindent\textbf{题目 2}\quad（A2 · 由条件反求参数 · 难度 112）
+
+\vspace{2pt}
+(1) 设 $3$ 阶矩阵 $A$ 满足 $|A|=6$、$\tr A=6$，且 $\lambda=1$ 是 $A$ 的特征值。求 $A$ 的另外两个特征值。
+
+\vspace{2pt}
+(2) 设 $A=\begin{pmatrix}a&1&1\\1&a&1\\1&1&a\end{pmatrix}$（$a$ 为实数）。求 $a$ 使 $A$ 有零特征值；对每个这样的 $a$ 写出 $A$ 的全部特征值，并判断此时 $A$ 能否对角化。
+
+\difbar{112}{(1) 纯用 T5.1 的两条，注意"另一个"是平方项的关系。(2) 有两条路：$0$ 是特征值 $\iff|A|=0$（快），或直接分解特征多项式（稳）；\emph{别忘了两个解都要讨论}，且"有零特征值"与"可对角化"是两件事。}
+
+\answerspace{10}
+
+\vspace{4pt}
+\noindent\textbf{B 组 · 用定理，而不是求出来}
+
+\vspace{2pt}
+\noindent\textbf{题目 3}\quad（B1 · 不求出矩阵，只算数 · 难度 118）\quad 设 $3$ 阶矩阵 $A$ 的特征值为 $1,\,-1,\,2$。求
+
+\vspace{2pt}
+(1) $|A|$ 与 $\tr(A^{2})$；\qquad (2) $|A^{*}+3A-2E|$；\qquad (3) $|A^{2}-A+E|$；
+
+\vspace{2pt}
+(4) 若把 $A$ 换成与它相似的 $B$，上面三个数都不变。用一句话说清"为什么"（提示：这三张量都是"变换本身"的性质）。
+
+\difbar{118}{核心是 T5.2 那条"$f(A)$ 的特征值是 $f(\lambda)$"。第 (2) 问先把 $A^{*}$ 的特征值写出来（$|A|/\lambda$），再整体求行列式；\emph{不要}去构造一个具体的 $A$——虽然那样也能算，但等于放弃了今天要练的东西。}
+
+\answerspace{10}
+
+\vspace{4pt}
+\noindent\textbf{题目 4}\quad（B2 · 无关性（T5.3、T5.4）与它的用法 · 难度 122）
+
+\vspace{2pt}
+(1) 设 $\lambda_{1},\dots,\lambda_{m}$ 互不相同，$x_{i}$ 是 $\lambda_{i}$ 对应的特征向量。证明 $x_{1},\dots,x_{m}$ 线性无关。
+{\small（提示：设 $\sum c_{i}x_{i}=0$，对 $k=0,1,\dots,m-1$ 各左乘 $A^{k}$，把这 $m$ 个等式并成一个矩阵等式，出现的系数矩阵是 Vandermonde 矩阵。）}
+
+\vspace{2pt}
+(2) 由此证明 T5.4：若 $\lambda_{1},\dots,\lambda_{s}$ 互异，而 $x_{i1},\dots,x_{ir_{i}}$ 是 $\lambda_{i}$ 的一组线性无关特征向量，则这 $r_{1}+\cdots+r_{s}$ 个向量整体线性无关。
+
+\vspace{2pt}
+(3) 应用：设 $3$ 阶矩阵 $A$ 的特征值为 $1,2,3$，对应特征向量为 $x_{1},x_{2},x_{3}$。问 $x_{1}+x_{2}$ 能否是 $A$ 的特征向量？$x_{1}+x_{2}+x_{3}$ 呢？说明理由。
+
+\difbar{122}{这一题只考"无关"，一次特征值都不用求。(1) 的关键是把 $m$ 个向量等式看成"$[x_{1}\cdots x_{m}]$ 右乘一个可逆矩阵 $=O$"；(3) 用反证：若 $x_{1}+x_{2}$ 是特征向量，展开后与 $x_{1},x_{2}$ 的无关性比较系数，会逼出 $\lambda$ 同时等于两个不同的数。}
+
+\answerspace{16}
+
+\vspace{4pt}
+\noindent\textbf{题目 5}\quad（B3 · 代数重数与几何重数 · 难度 126）\quad 判断下列矩阵能否对角化。能，就写出可逆 $P$ 与对角矩阵 $\Lambda$；不能，就指出是哪个特征值的几何重数小于代数重数。
+
+\vspace{3pt}
+\[
+(1)\ \begin{pmatrix}2&1&0\\0&2&0\\0&0&3\end{pmatrix}
+\qquad\qquad
+(2)\ \begin{pmatrix}2&0&0\\0&2&0\\0&0&3\end{pmatrix}
+\qquad\qquad
+(3)\ \begin{pmatrix}2&1&0\\0&2&1\\0&0&2\end{pmatrix}
+\]
+
+\difbar{126}{三个矩阵的特征值几乎一样（$2$ 重复），差别全在"右上角那个 $1$"。请对每个二重/三重特征值算出 $n-r(\lambda E-A)$ 再下结论——这正好是第 1.4 节那条判据的实战。}
+
+\answerspace{16}
+
+\vspace{4pt}
+\noindent\textbf{C 组 · 相似与对角化的推理}
+
+\vspace{2pt}
+\noindent\textbf{题目 6}\quad（C1 · 相似的判定 · 难度 130）
+\vspace{2pt}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em]
+\item 设 $A=\begin{pmatrix}1&1\\0&2\end{pmatrix}$，$B=\begin{pmatrix}2&0\\0&1\end{pmatrix}$。问 $A$ 与 $B$ 是否相似？若相似，求可逆 $P$ 使 $P^{-1}AP=B$。
+\item 设 $C=\begin{pmatrix}1&1\\0&1\end{pmatrix}$。先算出 $C$ 与 $I_{2}$ 的秩、行列式、迹、特征值，你会发现四个全都相等；然后说明为什么 $C$ 与 $I_{2}$ \emph{不}相似。
+\item 由 (1)(2) 总结：判断"相似"有哪两条路？各自能给出什么结论？
+\end{enumerate}
+
+\difbar{130}{(1) 两个矩阵都可对角化且特征值相同，故都相似于 $\diag(1,2)$，相似有传递性；求 $P$ 时注意"$P$ 的列 $=$ 新基在旧基下的坐标"，算完一定回代验 $AP=PB$。(2) 找到那条"相似保持而 $C$、$I$ 不同"的性质。}
+
+\answerspace{12}
+
+\vspace{4pt}
+\noindent\textbf{题目 7}\quad（C2 · 从 $A$ 的方程反推特征值 · 难度 135）\quad 设 $A$ 为 $n$ 阶实方阵，$\lambda$ 是它的特征值。
+
+\vspace{2pt}
+(1) 若 $A^{2}=A$（幂等），证明 $\lambda\in\{0,1\}$；再举一个 $3$ 阶矩阵的例子，说明"特征值全在 $\{0,1\}$"并\emph{不}能推出 $A^{2}=A$。
+
+\vspace{2pt}
+(2) 若 $A^{2}=E$，证明 $\lambda=\pm1$。
+
+\vspace{2pt}
+(3) 若存在正整数 $k$ 使 $A^{k}=O$（幂零），证明 $\lambda=0$；并说明"特征值全是 $0$"推不出 $A=O$。
+
+\vspace{2pt}
+(4) 设 $A^{2}=A$ 且 $A\ne O,\,A\ne E$。证明 $A$ 可对角化，并写出 $\Lambda$。
+{\small（提示：对任意 $x$，把 $x$ 拆成 $Ax+(x-Ax)$，分别看这两项落在哪个特征子空间里。）}
+
+\difbar{135}{(1)(2)(3) 都只用同一句话：$Ax=\lambda x\Rightarrow A^{k}x=\lambda^{k}x$。四个小题是"同一个技巧的四次使用"，越到后面越能看出它的省力。(4) 是今天唯一一处"用分解而不是用坐标"的证明——比硬算 $n-r$ 干净得多。}
+
+\answerspace{14}
+
+\vspace{4pt}
+\noindent\textbf{题目 8}\quad（C3 · 应用：用对角化解递推 · 难度 140）\quad 设 $F_{1}=F_{2}=1$，$F_{n+2}=F_{n+1}+F_{n}$（$n\ge1$）。
+
+\vspace{2pt}
+(1) 记 $u_{n}=\begin{pmatrix}F_{n+1}\\ F_{n}\end{pmatrix}$。写出一个 $2$ 阶矩阵 $A$，使 $u_{n+1}=Au_{n}$，并写出 $u_{1}$。
+
+\vspace{2pt}
+(2) 求 $A$ 的特征值与对应的特征向量；说明 $A$ 可对角化，并写出 $P$ 与 $\Lambda$（使 $P^{-1}AP=\Lambda$）。
+
+\vspace{2pt}
+(3) 求 $A^{n-1}$ 在 $u_{1}$ 上的作用，从而导出
+\[
+F_{n}=\frac{1}{\sqrt5}\left[\Bigl(\frac{1+\sqrt5}{2}\Bigr)^{n}-\Bigl(\frac{1-\sqrt5}{2}\Bigr)^{n}\right],
+\]
+并用 $n=1,2,3,4,5$ 验算。
+
+\vspace{2pt}
+(4) 求 $\displaystyle\lim_{n\to\infty}\frac{F_{n+1}}{F_{n}}$，并说明这个极限与 $A$ 的两个特征值之间是什么关系。
+
+\difbar{140}{Fibonacci 是"特征值—对角化"最经典的应用，也是最不像课本计算题的一道。(1) 把二阶递推变成一阶向量递推，这一步是关键；(3) 只需算出 $P^{-1}u_{1}$，剩下的都是幂；(4) 的答案是"主特征值"（绝对值最大的那个），\emph{另一个特征值的贡献会衰减掉}——这句话就是全部。}
+
+\answerspace{18}
+
+\vspace{4pt}
+\noindent\textbf{\large 四、提示}
+
+\vspace{2pt}
+\noindent\textbf{A1}\quad (1) $(\lambda-1)^{2}-4$。(2) 注意 $A=E+J$（$J$ 为全 $1$ 矩阵），$J$ 的特征值是 $3,0,0$；或直接展开得 $(\lambda-4)(\lambda-1)^{2}$，$\lambda=1$ 时方程化成 $x_{1}+x_{2}+x_{3}=0$。(3) 上三角矩阵的特征值就是主对角元；但求特征向量要真的解 $(\lambda E-A)x=0$，三条各解一次。
+
+\vspace{2pt}
+\noindent\textbf{A2}\quad (1) 设另两个为 $\lambda_{2},\lambda_{3}$，由 $\lambda_{2}\lambda_{3}=6$、$1+\lambda_{2}+\lambda_{3}=6$ 得 $\lambda_{2}+\lambda_{3}=5$，解 $t^{2}-5t+6=0$。(2) $|A|=(a-1)^{2}(a+2)$，故 $a=1$ 或 $a=-2$；分别写出特征值后，用 $n-r(\lambda E-A)$ 算几何重数（两个解都可对角化，注意 $a=1$ 时那个二重零特征值要单独验证）。
+
+\vspace{2pt}
+\noindent\textbf{B1}\quad (1) 直接 T5.1。(2) $A^{*}$ 的特征值是 $|A|/\lambda$，先算 $|A|=-2$；再把三个特征值各代入 $\mu+3\lambda-2$，最后乘起来。(3) 三个值各代入 $\lambda^{2}-\lambda+1$ 再相乘。
+
+\vspace{2pt}
+\noindent\textbf{B2}\quad (1) 令 $X=[x_{1}\ \cdots\ x_{m}]$，$D=\diag(c_{1},\dots,c_{m})$，$V=(\lambda_{i}^{k})_{0\le k\le m-1,\,1\le i\le m}$，则 $m$ 个等式合起来是 $XDV^{T}=O$；再用 $|V|=\prod_{i<j}(\lambda_{j}-\lambda_{i})\ne0$。(2) 先合并成"对每个 $\lambda_{i}$ 一个向量 $y_{i}$"。(3) 反证，比较系数。
+
+\vspace{2pt}
+\noindent\textbf{B3}\quad 三个矩阵的特征多项式分别是 $(\lambda-2)^{2}(\lambda-3)$、$(\lambda-2)^{2}(\lambda-3)$、$(\lambda-2)^{3}$。逐个算 $r(2E-A)$：(1) 是 $2$，(2) 是 $1$，(3) 是 $2$。
+
+\vspace{2pt}
+\noindent\textbf{C1}\quad (1) 先把 $A$ 对角化：$\lambda=1$ 的向量 $(1,0)^{T}$，$\lambda=2$ 的向量 $(1,1)^{T}$；再"对齐顺序"求 $P$（算完验 $AP=PB$）。(2) 找"相似保持、但 $C$ 与 $I_{2}$ 不同"的那条性质——是"可对角化"。(3) 必要条件（四个不变量）与充分条件（都可对角化 $+$ 特征值含重数相同）。
+
+\vspace{2pt}
+\noindent\textbf{C2}\quad 全部从 $A^{k}x=\lambda^{k}x$ 出发。(1) 反例要 $3$ 阶：$2$ 阶时"特征值为 $0,1$"会由 $A^{2}-A=O$（Hamilton--Cayley）自动成立，所以必须用 $3$ 阶。(3) 反例取 $\begin{pmatrix}0&1\\0&0\end{pmatrix}$。(4) 验证 $Ax$ 与 $x-Ax$ 各自满足什么。
+
+\vspace{2pt}
+\noindent\textbf{C3}\quad (1) $A=\begin{pmatrix}1&1\\1&0\end{pmatrix}$，$u_{1}=(1,1)^{T}$。(2) $\lambda^{2}-\lambda-1=0$，两个根 $\phi=\frac{1+\sqrt5}{2}$、$\psi=\frac{1-\sqrt5}{2}$；特征向量分别取 $(\phi,1)^{T}$、$(\psi,1)^{T}$。(3) 先算 $P^{-1}u_{1}$，再用 $P\Lambda^{n-1}$。(4) 分子分母同除 $\phi^{n}$。
+
+\vspace{4pt}
+\noindent\textbf{\large 五、完整解答}
+
+\vspace{3pt}
+\noindent\textbf{A1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item $\det(\lambda E-A)=\begin{vmatrix}\lambda-1&-2\\-2&\lambda-1\end{vmatrix}=(\lambda-1)^{2}-4=(\lambda-3)(\lambda+1)$，
+故 $\lambda_{1}=3$，$\lambda_{2}=-1$（校验：和 $2=\tr A$，积 $-3=|A|$）。
+\[
+\lambda=3:\ (\lambda E-A)x=0\iff 2x_{1}-2x_{2}=0\iff x_{1}=x_{2},\qquad \text{基础解系 }(1,1)^{T};
+\]
+\[
+\lambda=-1:\ \begin{pmatrix}-2&-2\\-2&-2\end{pmatrix}x=0\iff x_{1}+x_{2}=0,\qquad \text{基础解系 }(1,-1)^{T}.
+\]
+
+\item 记 $J$ 为 $3$ 阶全 $1$ 矩阵，则 $A=E+J$。$J$ 的特征值是 $3,0,0$（全 $1$ 向量对应 $3$；与它正交的二维子空间对应 $0$），
+故 $A$ 的特征值是 $4,1,1$。直接展开也一样：
+\[
+\det(\lambda E-A)=(\lambda-4)(\lambda-1)^{2}\quad(\text{校验：和 }6=2+1+1+1+1=\tr A,\ \text{积 }4=|A|).
+\]
+$\lambda=4$：$4E-A=\begin{pmatrix}2&-1&-1\\-1&2&-1\\-1&-1&2\end{pmatrix}$，方程即 $2x_{1}-x_{2}-x_{3}=0$ 等三式，解得 $x_{1}=x_{2}=x_{3}$，基础解系 $(1,1,1)^{T}$。
+
+$\lambda=1$：$E-A=-J$，方程就是 $x_{1}+x_{2}+x_{3}=0$，是 $2$ 维的，基础解系可取 $(1,-1,0)^{T},(1,0,-1)^{T}$。
+（这里 $g_{1}=2=m_{1}$，两个重数相等，所以后面能对角化。）
+
+\item 上三角，故特征值即主对角元：$\lambda=1,2,3$（校验：和 $6=\tr A$，积 $6=|A|$）。逐个解：
+\[
+\lambda=1:\ E-A=\begin{pmatrix}0&-1&0\\0&-1&0\\0&0&-2\end{pmatrix}\Rightarrow x_{2}=x_{3}=0,\ \text{基础解系 }(1,0,0)^{T};
+\]
+\[
+\lambda=2:\ 2E-A=\begin{pmatrix}1&-1&0\\0&0&0\\0&0&-1\end{pmatrix}\Rightarrow x_{3}=0,\ x_{1}=x_{2},\ \text{基础解系 }(1,1,0)^{T};
+\]
+\[
+\lambda=3:\ 3E-A=\begin{pmatrix}2&-1&0\\0&1&0\\0&0&0\end{pmatrix}\Rightarrow x_{1}=x_{2}=0,\ \text{基础解系 }(0,0,1)^{T}.
+\]
+{\small 提醒一句：上三角矩阵的\emph{特征值}一眼可见，但\emph{特征向量}并不在三角位置上——必须回到方程组。}
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{A2.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 设另两个特征值为 $\lambda_{2},\lambda_{3}$。由 T5.1：
+\[
+\lambda_{2}\lambda_{3}=\frac{|A|}{\lambda_{1}}=\frac{6}{1}=6,\qquad 1+\lambda_{2}+\lambda_{3}=\tr A=6\ \Rightarrow\ \lambda_{2}+\lambda_{3}=5 .
+\]
+故 $\lambda_{2},\lambda_{3}$ 是 $t^{2}-5t+6=0$ 的两根，即 $2$ 与 $3$。三个特征值为 $1,2,3$。
+
+\item 先算行列式。按行求和可得 $|A|=(a+2)(a-1)^{2}$（也可由下面分解出的特征多项式读出）。
+$A$ 有零特征值 $\iff|A|=0\iff a=1$ 或 $a=-2$。
+
+直接求特征多项式更快：$A=(a-1)E+J$，而 $J$ 的特征值为 $3,0,0$，故
+\[
+\det(\lambda E-A)=\bigl(\lambda-(a-1)\bigr)^{2}\bigl(\lambda-(a+2)\bigr),
+\qquad\text{即特征值 } a-1,\,a-1,\,a+2 .
+\]
+\textbf{情形 $a=1$}：特征值为 $3,0,0$。此时 $A=J$，$r(A)=1$，故 $g_{0}=3-r(0\cdot E-A)=3-r(A)=2=m_{0}$，另一个 $g_{3}=3-r(3E-A)=3-2=1$。
+每个特征值的两个重数都相等，所以\textbf{可对角化}。
+
+\textbf{情形 $a=-2$}：特征值为 $0,-3,-3$。此时 $A=J-3E$，$r(A)=3-r(J)=3-1=2$，故 $g_{0}=3-2=1=m_{0}$；
+而 $-3E-A=-J$，$r(-J)=1$，故 $g_{-3}=3-1=2=m_{-3}$。同样都相等，\textbf{可对角化}。
+
+{\small 两个解都可对角化，但原因不同：$a=1$ 时"零特征值占了两维"，$a=-2$ 时"$-3$ 占了两维"。
+这题的价值在于：\emph{有零特征值}（即不可逆）与\emph{能不能对角化}是两件独立的事。}
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{B1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item $|A|=\lambda_{1}\lambda_{2}\lambda_{3}=1\cdot(-1)\cdot2=-2$；$\tr(A^{2})=\sum\lambda_{i}^{2}=1+1+4=6$。
+\item $A$ 可逆（$|A|=-2\ne0$），故 $A^{*}=|A|A^{-1}$。$A^{-1}$ 的特征值是 $1/\lambda$，于是 $A^{*}$ 的特征值是
+\[
+\frac{|A|}{\lambda}=\frac{-2}{\lambda}:\qquad -2,\ 2,\ -1 .
+\]
+再由 T5.2，$A^{*}+3A-2E$ 的特征值是 $\dfrac{-2}{\lambda}+3\lambda-2$，逐个算：
+\[
+\lambda=1:\ -2+3-2=-1;\qquad \lambda=-1:\ 2-3-2=-3;\qquad \lambda=2:\ -1+6-2=3 .
+\]
+所以 $\bigl|A^{*}+3A-2E\bigr|=(-1)(-3)(3)=9$。
+\item $A^{2}-A+E$ 的特征值是 $\lambda^{2}-\lambda+1$：
+\[
+\lambda=1:\ 1;\qquad \lambda=-1:\ 3;\qquad \lambda=2:\ 3 ,
+\qquad\text{故 }\ |A^{2}-A+E|=1\cdot3\cdot3=9 .
+\]
+\item 因为相似就是\textbf{同一个线性变换换一组基}，而秩、行列式、迹、特征值都是"变换本身"的量，与基无关（T5.6）；
+把这些量代入一个多项式 $f$（如 $f(A)=A^{*}+3A-2E$、$g(A)=A^{2}-A+E$）得到的矩阵也仍然相似，
+所以行列式不变。{\small 具体地，$P^{-1}(A^{*}+3A-2E)P=B^{*}+3B-2E$，因为 $A^{*}=|A|A^{-1}$ 而相似保持逆、保持多项式。}
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{B2.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 设 $\sum_{i=1}^{m}c_{i}x_{i}=0$。对 $k=0,1,\dots,m-1$ 依次左乘 $A^{k}$，利用 $A^{k}x_{i}=\lambda_{i}^{k}x_{i}$ 得
+\begin{equation}\label{eq:vander}
+\sum_{i=1}^{m}c_{i}\lambda_{i}^{k}x_{i}=0,\qquad k=0,1,\dots,m-1 .
+\end{equation}
+令 $X=[x_{1}\ \cdots\ x_{m}]$（$n\times m$），$D=\diag(c_{1},\dots,c_{m})$，$V=(\lambda_{i}^{k})_{\substack{0\le k\le m-1\\1\le i\le m}}$，
+则 \eqref{eq:vander} 的 $m$ 个等式合起来就是
+\[
+X\,D\,V^{T}=O .
+\]
+$V$ 是 Vandermonde 矩阵，$|V|=\prod_{1\le i<j\le m}(\lambda_{j}-\lambda_{i})$；因 $\lambda_{i}$ 互不相同，$|V|\ne0$，故 $V^{T}$ 可逆。
+右乘 $(V^{T})^{-1}$ 得 $XD=O$，即 $c_{i}x_{i}=0$（$i=1,\dots,m$）。而 $x_{i}\ne0$，故 $c_{i}=0$。因此 $x_{1},\dots,x_{m}$ 线性无关。$\square$
+
+\item 设 $\sum_{i=1}^{s}\sum_{j=1}^{r_{i}}c_{ij}x_{ij}=0$。记 $y_{i}=\sum_{j}c_{ij}x_{ij}$，则 $y_{i}\in E_{\lambda_{i}}$（特征子空间是子空间），且
+\[
+y_{1}+y_{2}+\cdots+y_{s}=0 .
+\]
+若某个 $y_{i}\ne0$，则 $y_{1},\dots,y_{s}$ 是一组"属于互异特征值 $(\lambda_{i})$ 的非零向量"，由 (1) 它们线性无关，与和为 $0$ 矛盾。
+故所有 $y_{i}=0$。再对每个 $i$ 用 $x_{i1},\dots,x_{ir_{i}}$ 的无关性，得所有 $c_{ij}=0$。$\square$
+
+\item \textbf{都不能。} 设 $\mu$ 是特征值、$x=x_{1}+x_{2}\ne0$ 是特征向量，则
+\[
+\mu(x_{1}+x_{2})=A(x_{1}+x_{2})=x_{1}+2x_{2}
+\ \Longrightarrow\
+(1-\mu)x_{1}+(2-\mu)x_{2}=0 .
+\]
+由 (1)，$x_{1},x_{2}$ 线性无关，故 $1-\mu=0$ 且 $2-\mu=0$，即 $\mu=1$ 且 $\mu=2$，矛盾。所以 $x_{1}+x_{2}$ 不是特征向量。
+
+同理，若 $\mu(x_{1}+x_{2}+x_{3})=x_{1}+2x_{2}+3x_{3}$，则 $(1-\mu)x_{1}+(2-\mu)x_{2}+(3-\mu)x_{3}=0$，
+由三者无关得 $\mu=1,2,3$ 同时成立，矛盾。所以 $x_{1}+x_{2}+x_{3}$ 也不是特征向量。
+{\small 一句话：不同特征值的特征向量\emph{可以相加}，但加出来的向量一定\emph{不再是}特征向量。}
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{B3.}\quad 三个矩阵都是上三角，特征值即主对角元；差别全在右上角的那些 $1$。
+
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 特征值 $2$（代数重数 $2$）与 $3$。
+$2E-A=\begin{pmatrix}0&-1&0\\0&0&0\\0&0&-1\end{pmatrix}$，$r=2$，故 $g_{2}=3-2=1<m_{2}=2$。
+所以\textbf{不能对角化}（$2$ 只贡献一个特征方向）。
+\item 特征值 $2$（代数重数 $2$）与 $3$。$2E-A=\begin{pmatrix}0&0&0\\0&0&0\\0&0&-1\end{pmatrix}$，$r=1$，故 $g_{2}=2=m_{2}$；$g_{3}=1=m_{3}$。
+\textbf{能对角化}，取 $P=E_{3}$ 即可：$\Lambda=\diag(2,2,3)$。
+\item 特征值只有 $2$（代数重数 $3$）。$2E-A=\begin{pmatrix}0&-1&0\\0&0&-1\\0&0&0\end{pmatrix}$，$r=2$，故 $g_{2}=3-2=1<m_{2}=3$。
+\textbf{不能对角化}（三个方向塌成一个）。
+\end{enumerate}
+{\small 对比看得很清楚：把 (2) 的对角元以外的 $1$ 逐个"搬上来"，几何重数就从 $2$ 掉到 $1$、再掉到 $1$。
+重数不够用，正是"缺少特征方向"的说法。}
+
+\vspace{3pt}
+\noindent\textbf{C1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 先各自对角化。
+\[
+A:\ \det(\lambda E-A)=(\lambda-1)(\lambda-2);\quad
+\lambda=1\Rightarrow(1,0)^{T},\quad \lambda=2\Rightarrow(1,1)^{T}.
+\]
+故 $Q=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ 满足 $Q^{-1}AQ=\diag(1,2)$。
+$B=\diag(2,1)$ 本身已经是对角矩阵，不过对角元顺序与 $A$ 的相反。取 $P=Q\begin{pmatrix}0&1\\1&0\end{pmatrix}=\begin{pmatrix}1&1\\1&0\end{pmatrix}$，则
+\[
+P^{-1}AP=\begin{pmatrix}0&1\\1&0\end{pmatrix}^{-1}\diag(1,2)\begin{pmatrix}0&1\\1&0\end{pmatrix}=\diag(2,1)=B .
+\]
+{\small 回代验算：$AP=\begin{pmatrix}1&1\\0&2\end{pmatrix}\begin{pmatrix}1&1\\1&0\end{pmatrix}=\begin{pmatrix}2&1\\2&0\end{pmatrix}$，
+$PB=\begin{pmatrix}1&1\\1&0\end{pmatrix}\begin{pmatrix}2&0\\0&1\end{pmatrix}=\begin{pmatrix}2&1\\2&0\end{pmatrix}$，相等。}
+所以 $A$ 与 $B$ \textbf{相似}。
+
+更省力的说法：$A$、$B$ 都可对角化，且特征值（含重数）相同，故都相似于 $\diag(1,2)$，由相似的传递性得 $A\sim B$。
+
+\item $C=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ 与 $I_{2}$ 的四个不变量：
+\[
+r(C)=2=r(I_{2}),\qquad |C|=1=|I_{2}|,\qquad \tr C=2=\tr I_{2},\qquad
+\text{特征值都是 }1,1 .
+\]
+四个全相等，但\textbf{不相似}。理由：$\lambda=1$ 时 $E-C=\begin{pmatrix}0&-1\\0&0\end{pmatrix}$，$r=1$，故
+\[
+g_{1}(C)=2-1=1<m_{1}=2,
+\]
+即 $C$ \textbf{不可对角化}；而 $I_{2}$ 显然可对角化（几何重数 $=2$）。
+"可对角化"这个性质是\textbf{相似不变量}（若 $A\sim B$ 且 $A$ 可对角化，则 $B$ 也可对角化），
+所以 $C$ 与 $I_{2}$ 不相似。$\square$
+
+\item 两条路：
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{必要条件}（否证用）：相似 $\Rightarrow$ 秩、行列式、迹、特征值（含重数）全相同。任一条不同，立刻可以断定"不相似"。
+\item \textbf{充分条件}（证实用）：若 $A,B$ 都可对角化，且特征值（含重数）相同，则 $A\sim B$（因为都相似于同一个 $\Lambda$）。
+\end{itemize}
+夹在两者之间的是"一般情形"：都不可对角化时，光比这四个不变量不够（本题的 $C$ 与 $I_{2}$ 就是极端例子）；
+真正完整的判据要比较"若当标准形"，那是后面的事。今天只要记住：\textbf{四个不变量是否证的工具，可对角化是证实的工具}。
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{C2.}\quad 通篇只用一句话：\emph{$Ax=\lambda x$（$x\ne0$）$\Rightarrow A^{k}x=\lambda^{k}x$（$k\ge1$）}。
+
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 若 $A^{2}=A$，则 $\lambda^{2}x=A^{2}x=Ax=\lambda x$，即 $(\lambda^{2}-\lambda)x=0$。因 $x\ne0$，得 $\lambda(\lambda-1)=0$，故 $\lambda\in\{0,1\}$。
+
+反过来不成立。取
+\[
+A=\begin{pmatrix}1&1&0\\0&1&0\\0&0&0\end{pmatrix},
+\qquad
+\det(\lambda E-A)=\lambda(\lambda-1)^{2}\ \Rightarrow\ \text{特征值 }1,1,0\ \text{全在 }\{0,1\},
+\]
+但 $A^{2}=\begin{pmatrix}1&2&0\\0&1&0\\0&0&0\end{pmatrix}\ne A$。
+{\small 顺带说明为什么非要用 $3$ 阶：$2$ 阶时 $\det(\lambda E-A)=\lambda^{2}-(\tr A)\lambda+|A|$，
+若特征值为 $0,1$ 则 $\tr A=1$、$|A|=0$，特征多项式就是 $\lambda^{2}-\lambda$，由 Hamilton--Cayley 必有 $A^{2}=A$，反例根本不存在。}
+
+\item 若 $A^{2}=E$，则 $\lambda^{2}x=A^{2}x=Ex=x$，故 $(\lambda^{2}-1)x=0$，得 $\lambda=\pm1$。
+{\small 注意这里用的是"$E$ 作用在 $x$ 上等于 $x$"，即 $E$ 的特征值是 $1$——你笔记里那个视角在这里正好用上。}
+
+\item 若 $A^{k}=O$，则 $\lambda^{k}x=A^{k}x=Ox=0$，而 $x\ne0$，故 $\lambda^{k}=0$，即 $\lambda=0$。
+
+反过来不成立：$A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ 的特征多项式是 $\lambda^{2}$，特征值 $0,0$，但 $A\ne O$，且 $A^{2}=O$。
+{\small 这类矩阵叫\textbf{幂零矩阵}：它把一切都"灭掉"，但不是零矩阵本身。所以"特征值全为 0"只说明 $A$ 不可逆，说明不了更多。}
+
+\item 设 $A^{2}=A$。对任意 $x\in\mathbb R^{n}$，把它拆成
+\[
+x=Ax+(x-Ax).
+\]
+第一项：$A(Ax)=A^{2}x=Ax$，故 $Ax$ 要么是 $0$，要么是 $\lambda=1$ 的特征向量（$Ax\in E_{1}$）。
+第二项：$A(x-Ax)=Ax-A^{2}x=Ax-Ax=0$，故 $x-Ax\in\ker A=E_{0}$。
+于是 $\mathbb R^{n}=\mathrm{Im}\,A+\ker A$；又若 $y\in\mathrm{Im}A\cap\ker A$，则 $y=Ax$ 且 $Ay=0$，而 $Ay=A^{2}x=Ax=y$，故 $y=0$，
+即和为直和。取 $\mathrm{Im}A$ 的基（都是 $\lambda=1$ 的特征向量）与 $\ker A$ 的基（都是 $\lambda=0$ 的特征向量）合起来，
+得到 $n$ 个线性无关的特征向量，故 $A$ 可对角化，且
+\[
+\Lambda=\diag(\underbrace{1,\dots,1}_{r\text{ 个}},\underbrace{0,\dots,0}_{n-r\text{ 个}}),
+\qquad r=\rA .
+\]
+{\small 这也顺手解释了为什么幂等矩阵的秩只能是特征值 $1$ 的个数——$r=\dim\mathrm{Im}A$ 就是"$1$ 的重数"。}
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{C3.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 由 $F_{n+2}=F_{n+1}+F_{n}$，
+\[
+u_{n+1}=\begin{pmatrix}F_{n+2}\\ F_{n+1}\end{pmatrix}
+=\begin{pmatrix}1&1\\1&0\end{pmatrix}\begin{pmatrix}F_{n+1}\\ F_{n}\end{pmatrix}
+=Au_{n},
+\qquad A=\begin{pmatrix}1&1\\1&0\end{pmatrix},\quad u_{1}=\begin{pmatrix}1\\1\end{pmatrix}.
+\]
+\item
+\[
+\det(\lambda E-A)=\begin{vmatrix}\lambda-1&-1\\-1&\lambda\end{vmatrix}=\lambda^{2}-\lambda-1,
+\]
+故 $\lambda_{1}=\phi=\dfrac{1+\sqrt5}{2}$，$\lambda_{2}=\psi=\dfrac{1-\sqrt5}{2}$（校验：$\phi+\psi=1=\tr A$，$\phi\psi=-1=|A|$）。
+
+$\lambda=\phi$：$(\phi E-A)x=0$ 的第一式是 $(\phi-1)x_{1}-x_{2}=0$，即 $x_{2}=(\phi-1)x_{1}$；取 $x_{1}=\phi$ 则 $x_{2}=\phi(\phi-1)=\phi^{2}-\phi=1$，
+故特征向量 $(\phi,1)^{T}$。同理 $\lambda=\psi$ 对应 $(\psi,1)^{T}$。
+
+两个特征值互异，故 $A$ 可对角化（T5.7 的充分条件）。取
+\[
+P=\begin{pmatrix}\phi&\psi\\1&1\end{pmatrix},
+\qquad
+\Lambda=\begin{pmatrix}\phi&0\\0&\psi\end{pmatrix},
+\qquad
+P^{-1}AP=\Lambda,
+\]
+其中 $\det P=\phi-\psi=\sqrt5\ne0$。
+\[
+P^{-1}=\frac{1}{\sqrt5}\begin{pmatrix}1&-\psi\\-1&\phi\end{pmatrix}.
+\]
+
+\item 由 $u_{n}=A^{n-1}u_{1}=P\Lambda^{n-1}P^{-1}u_{1}$，先算
+\[
+P^{-1}u_{1}=\frac{1}{\sqrt5}\begin{pmatrix}1&-\psi\\-1&\phi\end{pmatrix}\begin{pmatrix}1\\1\end{pmatrix}
+=\frac{1}{\sqrt5}\begin{pmatrix}1-\psi\\ \phi-1\end{pmatrix}
+=\frac{1}{\sqrt5}\begin{pmatrix}\phi\\ -\psi\end{pmatrix},
+\]
+这里用了 $1-\psi=\phi$ 与 $\phi-1=-\psi$（都来自 $\phi+\psi=1$、$\phi\psi=-1$）。于是
+\[
+u_{n}=\frac{1}{\sqrt5}\begin{pmatrix}\phi&\psi\\1&1\end{pmatrix}
+\begin{pmatrix}\phi^{n-1}&0\\0&\psi^{n-1}\end{pmatrix}
+\begin{pmatrix}\phi\\-\psi\end{pmatrix}
+=\frac{1}{\sqrt5}\begin{pmatrix}\phi&\psi\\1&1\end{pmatrix}
+\begin{pmatrix}\phi^{n}\\-\psi^{n}\end{pmatrix}
+=\frac{1}{\sqrt5}\begin{pmatrix}\phi^{n+1}-\psi^{n+1}\\ \phi^{n}-\psi^{n}\end{pmatrix}.
+\]
+比较第二个分量即得
+\[
+\boxed{\ F_{n}=\frac{1}{\sqrt5}\Bigl[\Bigl(\frac{1+\sqrt5}{2}\Bigr)^{n}-\Bigl(\frac{1-\sqrt5}{2}\Bigr)^{n}\Bigr]\ }
+\]
+验算：$n=1$：$\frac{1}{\sqrt5}(\phi-\psi)=\frac{\sqrt5}{\sqrt5}=1$；$n=2$：$\frac{1}{\sqrt5}(\phi^{2}-\psi^{2})=\frac{1}{\sqrt5}(\phi-\psi)(\phi+\psi)=1$；
+$n=3$：$\frac{1}{\sqrt5}(\phi^{3}-\psi^{3})$，用 $\phi^{2}=\phi+1$ 递推得 $\phi^{3}=2\phi+1$、$\psi^{3}=2\psi+1$，
+故差为 $2(\phi-\psi)=2\sqrt5$，除以 $\sqrt5$ 得 $2$；同法可得 $n=4,5$ 给出 $3,5$，与 $F_{4}=3$、$F_{5}=5$ 一致。
+
+\item 因为 $\Bigl|\dfrac{\psi}{\phi}\Bigr|=\dfrac{1}{\phi^{2}}<1$，
+\[
+\frac{F_{n+1}}{F_{n}}
+=\frac{\phi^{n+1}-\psi^{n+1}}{\phi^{n}-\psi^{n}}
+=\phi\cdot\frac{1-(\psi/\phi)^{n+1}}{1-(\psi/\phi)^{n}}
+\ \longrightarrow\ \phi=\frac{1+\sqrt5}{2}\approx1.618 .
+\]
+与特征值的关系：$A$ 的两个特征值 $\phi\approx1.618$、$\psi\approx-0.618$ 中，$|\phi|>|\psi|$——这就是所谓\textbf{主特征值}
+（绝对值最大的那个）。$\phi^{n}$ 这一项主导增长，$\psi^{n}$ 这一项被 $|\psi|<1$ 压到 $0$，
+所以"递推数列的增长率 $=$ 主特征值"。这就是把"特征值"用在数学之外的方式：
+它描述的不是某个具体的量，而是\emph{长期行为}。
+\end{enumerate}
+
+\newpage
+\begin{center}
+{\color{deepblue}\bfseries 本日要点回顾}
+\end{center}
+\vspace{-4pt}
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{4pt}
+
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{这次真的是新东西}：秩是\emph{行等价}不变量（算得出、看得见"几条信息"），特征值是\emph{相似}不变量（解方程得出、看的是"哪个方向被保持"）。
+行变换会改变特征值，所以两者不是一套语言。
+\item \textbf{秩与特征值只有一个接口}：$0$ 是不是特征值 $\iff$ 可不可逆；并且 $r(A)=r$ 时 $\det(\lambda E-A)$ 含因子 $\lambda^{n-r}$，
+即 $0$ 的代数重数 $\ge n-r$，而它的几何重数\emph{恰好}是 $n-r$。
+\item \textbf{你的主子式猜想成立}：$\det(\lambda E-A)=\lambda^{n}-s_{1}\lambda^{n-1}+\cdots+(-1)^{n}s_{n}$，$s_{k}$ 是全部 $k$ 阶\emph{主子式}之和
+（行号集 $=$ 列号集——这正解决你担心的"行列不同源"问题）。$s_{1}=\tr A$、$s_{n}=\det A$ 就是韦达定理。
+\item \textbf{相似 $=$ 换基}：$P^{-1}AP$ 是同一变换在新基下的矩阵，$P$ 是过渡矩阵（Day 13）。所以那四个不变量是"变换本身"的量。
+\item \textbf{几何重数 $=n-r(\lambda E-A)$}：可对角化 $\iff$ 每个特征值"几何 $=$ 代数"$\iff\sum(n-r(\lambda_{i}E-A))=n$。
+你那句"$\lambda E-A$ 的秩与对角化有关"就是这条定理。
+\item \textbf{四步法}：写 $\lambda E-A$ $\to$ 分解特征多项式（别漏重根）$\to$ 用 $\sum\lambda=\tr A$、$\prod\lambda=|A|$ 校验 $\to$ 逐解 $(\lambda_{i}E-A)x=0$ 并用 $n-r$ 校验个数。
+\item \textbf{$x\ne0$}：特征向量不能是零向量；一个特征值对应无穷多特征向量（一条子空间减掉原点）。
+\item \textbf{四个不变量是否证工具，可对角化是证实工具}：$C$ 与 $I_{2}$ 四个量全同却不相似，差别只在"能不能对角化"。
+\item \textbf{$A$ 的方程限定 $\lambda$}：$A^{2}=A\Rightarrow\lambda\in\{0,1\}$；$A^{2}=E\Rightarrow\lambda=\pm1$；$A^{k}=O\Rightarrow\lambda=0$。
+反向都不成立（反例分别在 $3$ 阶幂等、$\pm1$、幂零矩阵里）。
+\item \textbf{特征值描述长期行为}：Fibonacci 的增长率就是主特征值 $\phi$；递推、种群、马尔可夫链都是同一个套路（$u_{n+1}=Au_{n}$）。
+\end{itemize}
+
+\end{document}

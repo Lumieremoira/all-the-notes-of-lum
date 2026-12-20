@@ -1,0 +1,833 @@
+% !TEX program = xelatex
+% ============================================================
+%  数学每日一题  ·  Day 15
+%  主题：第四章 4.4 分部积分法（还原解出 · 中途相消 · 递推 · 抽象函数 · 综合）
+%  卷首：公式来路 + 三条使用原则 + 反对幂指三 + 五类题型 + 一张决策表
+%  编译：xelatex MathDaily_Day15.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.05cm,right=2.05cm,top=2.4cm,bottom=2.3cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+\definecolor{shadeblue}{RGB}{236,241,248}
+
+\newcommand{\D}{\mathrm{d}}
+\newcommand{\dx}{\D x}
+\newcommand{\du}{\D u}
+\newcommand{\dt}{\D t}
+\newcommand{\dv}{\D v}
+
+\theoremstyle{definition}
+\newtheorem{problem}{题目}
+\newtheorem*{remark}{注}
+
+\newcommand{\difbar}[2]{%
+  \nopagebreak[4]%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \draw[deepred,line width=1.3pt] ({#1*10/200},-0.22) -- ({#1*10/200},0.22);
+    \node[above,font=\scriptsize,deepred] at ({#1*10/200},0.22) {本题 #1};
+  \end{tikzpicture}\\[3pt]
+  {\small 参照系：#2}
+  \end{center}
+}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.99\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\bluebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadeblue}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\newcount\aslines
+\newcommand{\answerspace}[1]{%
+  \par\vspace{4pt}%
+  \aslines=0
+  \loop\ifnum\aslines<#1
+    \advance\aslines by 1
+    \noindent\textcolor{gray!50}{\rule{\linewidth}{0.4pt}}\par\vspace{0.9\baselineskip}%
+  \repeat
+  \vspace{4pt}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 15}
+\fancyhead[R]{\small\color{deepblue}分部积分法 · 还原 · 递推 · 抽象函数}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=2pt,topsep=3pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 数学每日一题}\\[6pt]
+{\large Day 15 \quad$\mid$\quad 分部积分法：把乘积拆开，一次降一阶}\\[4pt]
+{\small 刻度原点仍是 Day 01 的 B 题 = 100；难度已改为按最近同主题题校准（见下）}
+\end{center}
+
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.8pt}
+\vspace{4pt}
+
+\notebox{%
+\textbf{今日范围}\quad 4.4 分部积分法：基本型（\emph{分部简化}）、\emph{还原解出}、\emph{中途相消}、\emph{递推公式}、\emph{含抽象函数}，
+以及它与两类换元法的混用。4.5 有理函数积分尚未学，今天遇到分式只做能直接拆项的。
+
+\textbf{公式的来路}\quad 不要把它当新公式背。它只是乘积求导法则的移项积分：
+\[
+(uv)'=u'v+uv'\quad\Longrightarrow\quad uv'=(uv)'-u'v
+\quad\Longrightarrow\quad \int uv'\,\dx=uv-\int u'v\,\dx .
+\]
+写成微分形式就是 $\displaystyle\int u\,\dv=uv-\int v\,\du$。所以分部积分干的事只有一件：
+\emph{把求导的负担从 $v$ 身上挪到 $u$ 身上，代价是 $u$ 和 $v$ 互换一次位置}。
+
+\textbf{三条使用原则}\quad（课件原话，必须能在做题时想起来）
+\begin{itemize}[leftmargin=1.2em]
+\item $v$ 要容易求出来——所以 $v'$ 必须是基本表里的东西；
+\item $\displaystyle\int v\,\du$ 要比原积分更容易——这才是真正判据，前一条只是必要条件；
+\item 选 $u$ 的顺序：\textbf{反 \ 对 \ 幂 \ 指 \ 三}。被积函数里同时出现两类时，\emph{排在前面的当 $u$}，
+排在后面的连同 $\dx$ 一起凑成 $\dv$。只有 $u$ 而不见 $\dv$ 时，就\emph{强行分部}：$v=x$。
+\end{itemize}
+
+\textbf{五类题型}\quad 分部简化（一次到位）；还原解出（两次分部后回到自身，移项）；中途相消（分部产生的新积分与已得项抵消）；
+递推公式（带参数 $n$，分部一次降一阶）；含抽象函数（$f,f',f''$ 并存，把导数转嫁给多项式）。
+}
+
+\vspace{2pt}
+\noindent\textbf{\large 决策表}\quad{\small（看到题先在这里找一行；这张表就是本日真正要练的"注意力"）}
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}p{4.3cm}p{4.0cm}p{6.7cm}@{}}
+\toprule
+被积函数的样子 & 首选手段 & 关键一句\\
+\midrule
+幂 $\times\,(e^{ax},\ \sin,\ \cos)$ & 分部，$u=$ 幂 & 每分部一次，幂降一次\\
+幂 $\times\,(\ln,\ \arctan,\ \arcsin)$ & 分部，$u=$ 反/对 & 幂连同 $\dx$ 进 $\dv$\\
+只有 $\ln$、反三角 & 强行分部，$\dv=\dx$ & $v=x$\\
+$e^{ax}\times\sin$ 或 $\cos$ & 分部两次，还原 & 出现 $-k^{2}I$ 就移项\\
+含 $\sqrt{a^{2}-x^{2}}$ 或 $\sqrt{x^{2}\pm a^{2}}$ & 三角代换；或代换后再分部 & 与 Day 14 的路子对一下\\
+分子与分母"配套" & 猜 $e^{x}$ 乘一个分式的导数 & 中途相消\\
+带参数 $n$ 的幂次 & 递推 & 分部一次降一阶\\
+$f,f',f''$ 同时出现 & 分部，把导数往外倒 & 抽象函数\\
+复合里带 $\sqrt{x}$、$x^{2}$ & 先换元，再分部 & 别硬分\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\vspace{2pt}
+{\small 关于难度：Day 01 是函数与映射，和现在这一章的结构已经离得远，用它当锚不太公平。从今天起难度按\emph{最近几天的同主题题}校准——
+例如 Day 12 的 C4（伴随矩阵的秩三分类）记 135、Day 14 的 C3（配方 $+$ 倒代换）记 130。本日区间 105–140。}
+
+\vspace{4pt}
+\noindent\rule{\textwidth}{0.6pt}
+
+\section*{一、题目}
+
+\subsection*{A 组 · 先把公式用熟（选 $u$ 的判断力）}
+
+\noindent\textbf{题目 1}\quad（A1 · 基本型八道 · 难度 105）\quad 求下列不定积分。每题只需决定一件事：谁当 $u$，谁进 $\dv$。
+
+\vspace{2pt}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+(1) $\displaystyle\int x e^{x}\,\dx$ & (5) $\displaystyle\int x\ln x\,\dx$\\[7pt]
+(2) $\displaystyle\int x^{2}e^{-x}\,\dx$ & (6) $\displaystyle\int x^{2}\ln x\,\dx$\\[7pt]
+(3) $\displaystyle\int x\cos x\,\dx$ & (7) $\displaystyle\int \arcsin x\,\dx$\\[7pt]
+(4) $\displaystyle\int \ln x\,\dx$ & (8) $\displaystyle\int x\arctan x\,\dx$
+\end{tabular}
+\end{center}
+
+\difbar{105}{八道全是"一次分部就到位"。难在\emph{选谁}：(4)(7) 是强行分部（$v=x$），
+(5)(6) 若把幂当 $u$ 会越分越复杂——这正是"$\int v\,\du$ 要更简单"这条判据在起作用。}
+\answerspace{16}
+
+\noindent\textbf{题目 2}\quad（A2 · 先动手改造，再分部 · 难度 110）\quad 求下列不定积分。
+这四道都不能直接套公式，要先换元或先变形。
+
+\vspace{2pt}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+(1) $\displaystyle\int \ln\!\left(x+\sqrt{1+x^{2}}\right)\dx$ & (2) $\displaystyle\int \arctan\sqrt{x}\,\dx$\\[8pt]
+(3) $\displaystyle\int e^{\sqrt{x}}\,\dx$ & (4) $\displaystyle\int x^{3}e^{x^{2}}\,\dx$
+\end{tabular}
+\end{center}
+
+\difbar{110}{(1) 是"强行分部"的进阶：$u$ 的导数恰好把 $\sqrt{1+x^{2}}$ 约掉；(2)(3)(4) 都要\emph{先}令 $t=\sqrt{x}$ 或 $t=x^{2}$
+把根号、平方消掉，\emph{再}分部。顺序错了就会越算越乱。}
+\answerspace{12}
+
+\subsection*{B 组 · 四种"高级"手法，各练一组}
+
+\noindent\textbf{题目 3}\quad（B1 · 还原解出 · 难度 120）\quad 求下列不定积分。这四道分部一次后都\emph{回到自身}，要靠移项解出。
+
+\vspace{2pt}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+(1) $\displaystyle\int e^{x}\sin x\,\dx$ & (2) $\displaystyle\int \sec^{3}x\,\dx$\\[8pt]
+(3) $\displaystyle\int \cos(\ln x)\,\dx$ & (4) $\displaystyle\int \sqrt{a^{2}-x^{2}}\,\dx\ \ (a>0)$
+\end{tabular}
+\end{center}
+
+\difbar{120}{前两道是标准循环；(3) 的"循环"藏在换元里（每次分部都吐出 $\sin(\ln x)$）；
+(4) 是 Day 14 的 C2 用三角代换硬算过的那道——今天走"分部 $+$ 一次代换"，两条路都短，可以对比。}
+\answerspace{14}
+
+\noindent\textbf{题目 4}\quad（B2 · 中途相消 · 难度 125）\quad 求下列不定积分。
+提示：这三道是同一族，先做 (2)，再用 (2) 去做 (1)(3)。
+
+\vspace{2pt}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+(1) $\displaystyle\int \frac{e^{x}(x^{2}+1)}{(x+1)^{2}}\,\dx$ & (2) $\displaystyle\int \frac{x e^{x}}{(1+x)^{2}}\,\dx$\\[10pt]
+\multicolumn{2}{c}{(3) $\displaystyle\int \frac{x^{2}e^{x}}{(x+2)^{2}}\,\dx$}
+\end{tabular}
+\end{center}
+
+\difbar{125}{(2) 是原型：$u=xe^{x}$、$\dv=\dfrac{\dx}{(1+x)^{2}}$，分部后新积分与 $u'$ 里的公因式正好约掉。
+(1)(3) 靠"分子 = 分母的平方 $+$ 一个余项"拆开，再借 (2) 的结论。技巧全在\emph{看出那个搭档}。}
+\answerspace{12}
+
+\noindent\textbf{题目 5}\quad（B3 · 递推公式 · 难度 128）\quad 三组递推，都要先分部一次，再把结果整理成"下一阶 $=$ 已知阶"的形式。
+
+\vspace{2pt}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 设 $I_{n}=\displaystyle\int \sin^{n}x\,\dx\ (n\ge 2)$，导出
+$I_{n}=-\dfrac{\sin^{n-1}x\cos x}{n}+\dfrac{n-1}{n}I_{n-2}$，并求 $\displaystyle\int\sin^{5}x\,\dx$。
+\item 设 $J_{n}=\displaystyle\int\frac{\dx}{(x^{2}+a^{2})^{n}}\ (n\ge1)$，导出
+$J_{n+1}=\dfrac{x}{2na^{2}(x^{2}+a^{2})^{n}}+\dfrac{2n-1}{2na^{2}}J_{n}$，并求 $J_{2}$。
+\item 设 $K_{n}=\displaystyle\int(\ln x)^{n}\,\dx\ (n\ge1)$，导出 $K_{n}=x(\ln x)^{n}-nK_{n-1}$，并求 $K_{2}$。
+\end{enumerate}
+
+\difbar{128}{递推的难点不是分部本身，而是\emph{把 $I_{n}$ 挪到等号一边}时别丢系数：
+(1) 里 $\sin^{n}x=\sin^{n-2}x-\sin^{n-2}x\cos^{2}x$ 这一步要顺手；(2) 里要用 $x^{2}=(x^{2}+a^{2})-a^{2}$。
+做完 (1) 请顺便用换元法直接算 $\int\sin^{5}x\,\dx$，比较两条路的快慢。}
+\answerspace{16}
+
+\noindent\textbf{题目 6}\quad（B4 · 含抽象函数的积分 · 难度 130）\quad 这类题不给 $f$ 的表达式，只给它的原函数或导数满足的条件，要靠分部把 $f$ 与 $f'$ 的"负担"互相转嫁。
+
+\vspace{2pt}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 已知 $f(x)$ 的一个原函数是 $\cos x$，求 $\displaystyle\int x f'(x)\,\dx$。
+\item 设 $f'(e^{x})=1+x$，求 $f(x)$。
+\item 设 $f$ 二阶连续可导，求 $\displaystyle\int x^{2}f''(x)\,\dx$（用 $f$、$f'$ 与原函数表示）。
+\end{enumerate}
+
+\difbar{130}{(1) 的坑是"原函数是 $\cos x$"意味着 $\int f=\cos x+C$，于是 $f=-\sin x$——方向别反。
+(3) 要分部两次，每次把一阶导数往外"倒"一层，这是抽象函数题的固定节奏。}
+\answerspace{12}
+
+\subsection*{C 组 · 综合与一题多解}
+
+\noindent\textbf{题目 7}\quad（C1 · 一题多解 · 难度 133）\quad 下面两道题都至少有两条路，请各写两条，并说清为什么它们给出同一个答案。
+
+\vspace{2pt}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item $\displaystyle\int x\tan^{2}x\,\dx$；\qquad
+\item $\displaystyle\int \frac{x}{1+\cos x}\,\dx$。
+\end{enumerate}
+
+\difbar{133}{路一的共同思路是"先化简再分部"（$\tan^{2}x=\sec^{2}x-1$；$1+\cos x=2\cos^{2}\frac x2$）；
+路二故意\emph{不}化简：分部时取 $v=\tan x-x$（它也是 $\tan^{2}x$ 的原函数）、或把分子乘 $1-\cos x$。
+两条路的差别在于"$v$ 取得漂不漂亮"，答案只差一个常数。}
+\answerspace{14}
+
+\noindent\textbf{题目 8}\quad（C2 · 带参数的还原 · 难度 136）\quad 设 $a\ne0$，求
+\[
+I=\int e^{ax}\cos bx\,\dx,\qquad J=\int e^{ax}\sin bx\,\dx
+\]
+的通式（$a,b$ 为常数），并说明当 $b=0$、$a=0$、$a=b=1$ 时它分别退化成什么。
+
+\difbar{136}{把题目 3(1) 的两次分部原样搬过来，只是系数从 $1$ 变成 $a,b$，最后解一个二元一次方程组
+（$I$ 与 $J$ 互为"未知量"）。这类"带参数做一遍"的题最能检验是不是真懂了循环结构。}
+\answerspace{14}
+
+\noindent\textbf{题目 9}\quad（C3 · 多次分部与递推 · 难度 140）\quad 设 $I_{n}=\displaystyle\int x^{n}e^{-x}\,\dx\ (n=0,1,2,\dots)$。
+
+\vspace{2pt}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 导出递推公式 $I_{n}=-x^{n}e^{-x}+nI_{n-1}$，并写出 $I_{3}$ 的完整结果。
+\item 用"表格法"（把 $u$ 的逐次导数与 $\dv$ 的逐次原函数交叉相乘、符号 $+-+-\cdots$）\emph{一次}写出
+$\displaystyle\int x^{3}e^{-x}\,\dx$，并说明它与 (1) 的结果为什么一致。
+\item 一般地：若 $P(x)$ 是 $n$ 次多项式，说明 $\displaystyle\int P(x)e^{-x}\,\dx$ 为什么恰好要分部 $n$ 次就停机，
+并写出通式。
+\end{enumerate}
+
+\difbar{140}{从"分部一次"到"分部 $n$ 次"、再到"表格法"，是把同一件事压缩成流水线。
+(2) 的表格法在课件里叫"推广的分部积分法（了解）"；看懂它之后再回看 (1) 的递推，会发现两者是同一张表的两列。}
+\answerspace{16}
+
+\newpage
+\section*{二、提示}
+
+\noindent\textbf{A1}\quad
+(1) $u=x$，$\dv=e^{x}\dx$。(2) 分两次，第二次 $u=x$。(3) $u=x$，$\dv=\cos x\,\dx$。
+(4)(7) 强行分部：$u$ 取对数或反三角，$\dv=\dx$，$v=x$。(5)(6) 反过来：$u=\ln x$，幂进 $\dv$。
+(8) 分部后得 $\frac{x^{2}}2\arctan x-\frac12\int\frac{x^{2}}{1+x^{2}}\dx$，而 $\frac{x^{2}}{1+x^{2}}=1-\frac1{1+x^{2}}$。
+
+\vspace{3pt}
+\noindent\textbf{A2}\quad
+(1) 强行分部，$u=\ln(x+\sqrt{1+x^{2}})$，它的导数是 $\frac1{\sqrt{1+x^{2}}}$。(2) 令 $t=\sqrt{x}$，$x=t^{2}$，$\dx=2t\,\dt$。
+(3) 令 $t=\sqrt{x}$，化成 $2\int te^{t}\dt$。(4) 令 $t=x^{2}$，$x^{3}\dx=\frac12 t\,\dt$。
+
+\vspace{3pt}
+\noindent\textbf{B1}\quad
+(1)(3) 分部两次，第二次得到的积分与原积分只差一个负号或系数，移项。(2) 写成 $\sec x\cdot\sec^{2}x$，$v=\tan x$，
+再用 $\tan^{2}x=\sec^{2}x-1$ 把它化成 $\int\sec^{3}x$ 与 $\int\sec x\,\dx$。
+(4) 分部时 $x^{2}=a^{2}-(a^{2}-x^{2})$ 是关键一步。
+
+\vspace{3pt}
+\noindent\textbf{B2}\quad
+(2) $u=xe^{x}$，$\dv=\frac{\dx}{(1+x)^{2}}$，$v=-\frac1{1+x}$，$u'=e^{x}(1+x)$，正好把分母约掉。
+(1) $\frac{x^{2}+1}{(x+1)^{2}}=1-\frac{2x}{(x+1)^{2}}$。(3) $\frac{x^{2}}{(x+2)^{2}}=1-\frac{4(x+1)}{(x+2)^{2}}$，再重复 (2) 的手法，$v=-\frac1{x+2}$。
+
+\vspace{3pt}
+\noindent\textbf{B3}\quad
+(1) $u=\sin^{n-1}x$，$\dv=\sin x\,\dx$，$v=-\cos x$；把 $\cos^{2}x$ 换成 $1-\sin^{2}x$。
+(2) 分部取 $u=\frac1{(x^{2}+a^{2})^{n}}$，$\dv=\dx$，$v=x$，再把 $\frac{x^{2}}{(x^{2}+a^{2})^{n+1}}$ 写成 $\frac1{(x^{2}+a^{2})^{n}}-\frac{a^{2}}{(x^{2}+a^{2})^{n+1}}$。
+(3) $u=(\ln x)^{n}$，$\dv=\dx$，$v=x$。
+
+\vspace{3pt}
+\noindent\textbf{B4}\quad
+(1) 由 $\int f\,\dx=\cos x+C$ 得 $f=-\sin x$；分部 $\int xf'=xf-\int f$。
+(2) 记 $t=e^{x}$，则 $f'(t)=1+\ln t$，而 $\int\ln t\,\dt$ 用一次分部。
+(3) 分部两次：$\int x^{2}f''=x^{2}f'-2\int xf'$，再对 $\int xf'$ 用 (1) 的手法。
+
+\vspace{3pt}
+\noindent\textbf{C1}\quad
+(1) 路一：$\tan^{2}x=\sec^{2}x-1$，$\int x\sec^{2}x\,\dx$ 取 $u=x$、$v=\tan x$，剩下 $\int\tan x\,\dx$。
+路二：直接取 $\dv=\tan^{2}x\,\dx$，$v=\tan x-x$。
+(2) 路一：$1+\cos x=2\cos^{2}\frac x2$，$\int x\cdot\frac12\sec^{2}\frac x2\,\dx$ 分部。
+路二：分子分母乘 $1-\cos x$，得 $\frac{x}{\sin^{2}x}-\frac{x\cos x}{\sin^{2}x}$，分别分部。
+
+\vspace{3pt}
+\noindent\textbf{C2}\quad
+两次分部得 $I=\frac1b e^{ax}\sin bx-\frac ab J$ 与 $J=-\frac1b e^{ax}\cos bx+\frac ab I$，联立解 $I,J$。
+注意 $a\ne0$；$b=0$ 时 $J=0$、$I=\frac1a e^{ax}$。
+
+\vspace{3pt}
+\noindent\textbf{C3}\quad
+(1) $u=x^{n}$，$\dv=e^{-x}\dx$，$v=-e^{-x}$。(2) 表格：$x^{3}$ 的导数列 $3x^{2},6x,6,0$；
+$e^{-x}$ 的原函数列 $-e^{-x},e^{-x},-e^{-x},e^{-x}$；交叉相乘后符号依次 $+,-,+,-$。
+(3) 每分部一次，$P$ 的次数减 $1$，到第 $n+1$ 次导数为零，那一项消失。
+
+\newpage
+\section*{三、完整解答}
+
+\subsection*{A 组解答}
+
+\noindent\textbf{A1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 取 $u=x$，$\dv=e^{x}\dx$，则 $\du=\dx$，$v=e^{x}$：
+\[
+\int xe^{x}\dx=xe^{x}-\int e^{x}\dx=(x-1)e^{x}+C .
+\]
+\item 取 $u=x^{2}$，$\dv=e^{-x}\dx$，$v=-e^{-x}$：
+\[
+\int x^{2}e^{-x}\dx=-x^{2}e^{-x}+2\int xe^{-x}\dx .
+\]
+其中 $\int xe^{-x}\dx=-xe^{-x}+\int e^{-x}\dx=-(x+1)e^{-x}$，故
+\[
+\int x^{2}e^{-x}\dx=-\bigl(x^{2}+2x+2\bigr)e^{-x}+C .
+\]
+\item 取 $u=x$，$\dv=\cos x\,\dx$，$v=\sin x$：
+\[
+\int x\cos x\,\dx=x\sin x-\int\sin x\,\dx=x\sin x+\cos x+C .
+\]
+\item 只有 $\ln x$，只能强行分部：取 $u=\ln x$，$\dv=\dx$，$v=x$，$\du=\frac{\dx}x$：
+\[
+\int\ln x\,\dx=x\ln x-\int x\cdot\frac{\dx}x=x\ln x-x+C .
+\]
+\item 取 $u=\ln x$，$\dv=x\,\dx$，$v=\frac{x^{2}}2$：
+\[
+\int x\ln x\,\dx=\frac{x^{2}}2\ln x-\int\frac{x^{2}}2\cdot\frac{\dx}x
+=\frac{x^{2}}2\ln x-\frac{x^{2}}4+C .
+\]
+\item 同法取 $u=\ln x$，$\dv=x^{2}\dx$，$v=\frac{x^{3}}3$：
+\[
+\int x^{2}\ln x\,\dx=\frac{x^{3}}3\ln x-\frac13\int x^{2}\dx
+=\frac{x^{3}}3\ln x-\frac{x^{3}}9+C .
+\]
+\item 取 $u=\arcsin x$，$\dv=\dx$，$v=x$，$\du=\frac{\dx}{\sqrt{1-x^{2}}}$：
+\[
+\int\arcsin x\,\dx=x\arcsin x-\int\frac{x\,\dx}{\sqrt{1-x^{2}}}
+=x\arcsin x+\sqrt{1-x^{2}}+C .
+\]
+（最后一步：$\displaystyle\int\frac{x\,\dx}{\sqrt{1-x^{2}}}=-\sqrt{1-x^{2}}$，属基本凑微分 $\du=-\frac{x\,\dx}{\sqrt{1-x^{2}}}$。）
+
+\item 取 $u=\arctan x$，$\dv=x\,\dx$，$v=\frac{x^{2}}2$，$\du=\frac{\dx}{1+x^{2}}$：
+\[
+\int x\arctan x\,\dx=\frac{x^{2}}2\arctan x-\frac12\int\frac{x^{2}}{1+x^{2}}\dx .
+\]
+而 $\dfrac{x^{2}}{1+x^{2}}=1-\dfrac1{1+x^{2}}$，所以
+\[
+\int x\arctan x\,\dx=\frac{x^{2}}2\arctan x-\frac12\Bigl(x-\arctan x\Bigr)
+=\frac{x^{2}+1}{2}\arctan x-\frac x2+C .
+\]
+\end{enumerate}
+
+\noindent\textbf{小结（A1 真正要记的）}\quad 三类选择各自的后果：
+幂进 $\dv$（$u$ 取幂）会让幂每次降一阶，所以"幂 $\times$ 指数/三角"都这么办；
+$u$ 取对数或反三角，一次就把它求导成代数式，所以"幂 $\times\ln$"要\emph{反过来}让幂进 $\dv$；
+只有对数或反三角时没有选择，只能强行分部。判断标准始终是第三条原则：$\int v\,\du$ 是否更简单。
+
+\vspace{4pt}
+\noindent\textbf{A2.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 强行分部，取 $u=\ln\!\left(x+\sqrt{1+x^{2}}\right)$，$\dv=\dx$，$v=x$。而
+\[
+u'=\frac{1}{\sqrt{1+x^{2}}}\quad\Bigl(\text{因为}\ \bigl(x+\sqrt{1+x^{2}}\bigr)'=1+\frac{x}{\sqrt{1+x^{2}}}
+=\frac{x+\sqrt{1+x^{2}}}{\sqrt{1+x^{2}}}\Bigr),
+\]
+于是
+\[
+\int\ln\!\left(x+\sqrt{1+x^{2}}\right)\dx
+=x\ln\!\left(x+\sqrt{1+x^{2}}\right)-\int\frac{x\,\dx}{\sqrt{1+x^{2}}}
+=x\ln\!\left(x+\sqrt{1+x^{2}}\right)-\sqrt{1+x^{2}}+C .
+\]
+\item 令 $t=\sqrt{x}$，则 $x=t^{2}$，$\dx=2t\,\dt$，故
+\[
+\int\arctan\sqrt{x}\,\dx=2\int t\arctan t\,\dt .
+\]
+取 $u=\arctan t$，$\dv=t\,\dt$，$v=\frac{t^{2}}2$：
+\[
+2\int t\arctan t\,\dt=t^{2}\arctan t-\int\frac{t^{2}}{1+t^{2}}\dt
+=t^{2}\arctan t-\int\Bigl(1-\frac1{1+t^{2}}\Bigr)\dt
+\]
+\[
+=t^{2}\arctan t-t+\arctan t .
+\]
+回代 $t=\sqrt{x}$：
+\[
+\int\arctan\sqrt{x}\,\dx=(x+1)\arctan\sqrt{x}-\sqrt{x}+C .
+\]
+\item 令 $t=\sqrt{x}$，$\dx=2t\,\dt$：
+\[
+\int e^{\sqrt{x}}\,\dx=2\int te^{t}\,\dt=2\,(t-1)e^{t}
+=2\bigl(\sqrt{x}-1\bigr)e^{\sqrt{x}}+C
+\qquad(\text{用 A1(1) 的结果}).
+\]
+\item 令 $t=x^{2}$，则 $\dt=2x\,\dx$，$x^{3}\dx=\frac12 t\,\dt$：
+\[
+\int x^{3}e^{x^{2}}\dx=\frac12\int te^{t}\,\dt=\frac12(t-1)e^{t}
+=\frac12\bigl(x^{2}-1\bigr)e^{x^{2}}+C .
+\]
+\end{enumerate}
+
+\noindent\textbf{小结}\quad 这四道的共同点是：\emph{先让被积函数变成"乘积"该有的样子}。
+根号、平方这类东西在时，直接分部往往两边都变复杂；换掉它们之后，题目就退化成 A1 里的某一道
+（A2(3) 是 A1(1) 乘 $2$，A2(4) 是 A1(1) 乘 $\frac12$，A2(2) 是 A1(8) 的换元版）。
+
+\subsection*{B 组解答}
+
+\noindent\textbf{B1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 记 $I=\displaystyle\int e^{x}\sin x\,\dx$。取 $u=\sin x$，$\dv=e^{x}\dx$：
+\[
+I=e^{x}\sin x-\int e^{x}\cos x\,\dx .
+\]
+对右边的积分再分部一次，取 $u=\cos x$，$\dv=e^{x}\dx$：
+\[
+\int e^{x}\cos x\,\dx=e^{x}\cos x+\int e^{x}\sin x\,\dx=e^{x}\cos x+I .
+\]
+所以 $I=e^{x}\sin x-e^{x}\cos x-I$，即
+\[
+2I=e^{x}(\sin x-\cos x),\qquad
+I=\frac{e^{x}}{2}(\sin x-\cos x)+C .
+\]
+\item 记 $K=\displaystyle\int\sec^{3}x\,\dx=\int\sec x\cdot\sec^{2}x\,\dx$。
+取 $u=\sec x$，$\dv=\sec^{2}x\,\dx$，则 $\du=\sec x\tan x\,\dx$，$v=\tan x$：
+\[
+K=\sec x\tan x-\int\sec x\tan^{2}x\,\dx
+=\sec x\tan x-\int\sec x(\sec^{2}x-1)\dx
+\]
+\[
+=\sec x\tan x-K+\int\sec x\,\dx .
+\]
+用基本结果 $\displaystyle\int\sec x\,\dx=\ln|\sec x+\tan x|+C_1$，得
+\[
+2K=\sec x\tan x+\ln|\sec x+\tan x|,\qquad
+K=\frac12\Bigl(\sec x\tan x+\ln|\sec x+\tan x|\Bigr)+C .
+\]
+\item 记 $L=\displaystyle\int\cos(\ln x)\,\dx$。取 $u=\cos(\ln x)$，$\dv=\dx$，$v=x$，
+$\du=-\dfrac{\sin(\ln x)}{x}\dx$：
+\[
+L=x\cos(\ln x)+\int\sin(\ln x)\,\dx .
+\]
+再对 $\int\sin(\ln x)\dx$ 分部（$u=\sin(\ln x)$，$v=x$，$\du=\frac{\cos(\ln x)}{x}\dx$）：
+\[
+\int\sin(\ln x)\dx=x\sin(\ln x)-\int\cos(\ln x)\dx=x\sin(\ln x)-L .
+\]
+代入得 $L=x\cos(\ln x)+x\sin(\ln x)-L$，于是
+\[
+L=\frac x2\bigl(\cos(\ln x)+\sin(\ln x)\bigr)+C .
+\]
+\item 记 $I=\displaystyle\int\sqrt{a^{2}-x^{2}}\,\dx$。取 $u=\sqrt{a^{2}-x^{2}}$，$\dv=\dx$，$v=x$，
+$\du=-\dfrac{x}{\sqrt{a^{2}-x^{2}}}\dx$：
+\[
+I=x\sqrt{a^{2}-x^{2}}+\int\frac{x^{2}}{\sqrt{a^{2}-x^{2}}}\dx .
+\]
+关键一步：把分子写成 $x^{2}=a^{2}-(a^{2}-x^{2})$，则
+\[
+\int\frac{x^{2}}{\sqrt{a^{2}-x^{2}}}\dx
+=a^{2}\!\int\frac{\dx}{\sqrt{a^{2}-x^{2}}}-\int\sqrt{a^{2}-x^{2}}\,\dx
+=a^{2}\arcsin\frac xa-I .
+\]
+代回：$I=x\sqrt{a^{2}-x^{2}}+a^{2}\arcsin\dfrac xa-I$，故
+\[
+I=\frac12\Bigl(x\sqrt{a^{2}-x^{2}}+a^{2}\arcsin\frac xa\Bigr)+C .
+\]
+（与 Day 14 用 $x=a\sin t$ 得到的答案完全一致；那条路要多做一次"$\cos^{2}t$ 降幂"，这条路的代价是想出 $x^{2}=a^{2}-(a^{2}-x^{2})$。）
+\end{enumerate}
+
+\noindent\textbf{B2.} 先做 (2)，它是原型。
+
+\noindent (2) 取 $u=xe^{x}$，$\dv=\dfrac{\dx}{(1+x)^{2}}$，则 $v=-\dfrac1{1+x}$，$\du=e^{x}(1+x)\dx$：
+\[
+\int\frac{xe^{x}}{(1+x)^{2}}\dx=-\frac{xe^{x}}{1+x}+\int\frac{e^{x}(1+x)}{1+x}\dx
+=-\frac{xe^{x}}{1+x}+e^{x}
+=\frac{e^{x}}{1+x}+C .
+\]
+（最后一步：$e^{x}\Bigl(1-\dfrac{x}{1+x}\Bigr)=\dfrac{e^{x}}{1+x}$。注意 $\du$ 里的 $(1+x)$ 与 $v$ 的分母正好约掉——这就是"搭档"。）
+
+\noindent (1) 拆分子：
+\[
+\frac{x^{2}+1}{(x+1)^{2}}=\frac{(x+1)^{2}-2x}{(x+1)^{2}}=1-\frac{2x}{(x+1)^{2}} .
+\]
+于是由 (2) 的结论
+\[
+\int\frac{e^{x}(x^{2}+1)}{(x+1)^{2}}\dx=\int e^{x}\dx-2\int\frac{xe^{x}}{(x+1)^{2}}\dx
+=e^{x}-\frac{2e^{x}}{1+x}
+=\frac{e^{x}(x-1)}{x+1}+C .
+\]
+
+\noindent (3) 同法，把分母凑成 $(x+2)$：
+\[
+\frac{x^{2}}{(x+2)^{2}}=\frac{(x+2)^{2}-4x-4}{(x+2)^{2}}=1-\frac{4(x+1)}{(x+2)^{2}} .
+\]
+对 $\displaystyle\int\frac{(x+1)e^{x}}{(x+2)^{2}}\dx$ 取 $u=(x+1)e^{x}$，$\dv=\frac{\dx}{(x+2)^{2}}$，$v=-\frac1{x+2}$，
+$\du=e^{x}(x+2)\dx$：
+\[
+\int\frac{(x+1)e^{x}}{(x+2)^{2}}\dx=-\frac{(x+1)e^{x}}{x+2}+\int e^{x}\dx
+=-\frac{(x+1)e^{x}}{x+2}+e^{x}=\frac{e^{x}}{x+2} .
+\]
+故
+\[
+\int\frac{x^{2}e^{x}}{(x+2)^{2}}\dx=e^{x}-4\cdot\frac{e^{x}}{x+2}
+=\frac{e^{x}(x-2)}{x+2}+C .
+\]
+
+\noindent\textbf{小结}\quad 三道的机制完全一样：$\dv$ 取"分母的平方分之一"，$u$ 取"分子 $\times e^{x}$"，
+于是 $\du$ 里冒出的因子恰好是 $v$ 的分母，乘积被约成一个干净的 $\int e^{x}\dx$。
+这类题的做法是先\emph{猜}结果的形式（$e^{x}\cdot\frac{\text{一次式}}{\text{一次式}}$），再求导验证——猜不出来时就用上面的拆法。
+
+\vspace{4pt}
+\noindent\textbf{B3.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 取 $u=\sin^{n-1}x$，$\dv=\sin x\,\dx$，$v=-\cos x$，$\du=(n-1)\sin^{n-2}x\cos x\,\dx$：
+\[
+I_{n}=-\sin^{n-1}x\cos x+(n-1)\int\sin^{n-2}x\cos^{2}x\,\dx .
+\]
+用 $\cos^{2}x=1-\sin^{2}x$：
+\[
+I_{n}=-\sin^{n-1}x\cos x+(n-1)\int\sin^{n-2}x\,\dx-(n-1)\int\sin^{n}x\,\dx
+\]
+\[
+=-\sin^{n-1}x\cos x+(n-1)I_{n-2}-(n-1)I_{n}.
+\]
+移项得 $nI_{n}=-\sin^{n-1}x\cos x+(n-1)I_{n-2}$，即
+\[
+I_{n}=-\frac{\sin^{n-1}x\cos x}{n}+\frac{n-1}{n}I_{n-2} .
+\]
+逐阶下降：
+\[
+\int\sin^{5}x\,\dx=I_{5}=-\frac{\sin^{4}x\cos x}{5}+\frac45 I_{3},\qquad
+I_{3}=-\frac{\sin^{2}x\cos x}{3}+\frac23 I_{1},\qquad
+I_{1}=-\cos x .
+\]
+所以
+\[
+\int\sin^{5}x\,\dx=-\frac{\sin^{4}x\cos x}{5}-\frac{4\sin^{2}x\cos x}{15}-\frac{8\cos x}{15}+C .
+\]
+它和"换元 $u=\cos x$，$\sin^{5}x\,\dx=-(1-u^{2})^{2}\du$"得到的
+$-\cos x+\frac23\cos^{3}x-\frac15\cos^{5}x+C$ 是同一个答案（前者用 $\sin^{2}=1-\cos^{2}$ 展开即可核对）。
+\emph{结论：递推给通式，单题用换元更快。}
+
+\item 取 $u=\dfrac1{(x^{2}+a^{2})^{n}}$，$\dv=\dx$，$v=x$，
+$\du=-\dfrac{2nx}{(x^{2}+a^{2})^{n+1}}\dx$：
+\[
+J_{n}=\frac{x}{(x^{2}+a^{2})^{n}}+2n\int\frac{x^{2}}{(x^{2}+a^{2})^{n+1}}\dx .
+\]
+由 $x^{2}=(x^{2}+a^{2})-a^{2}$，
+\[
+\int\frac{x^{2}}{(x^{2}+a^{2})^{n+1}}\dx=J_{n}-a^{2}J_{n+1},
+\]
+代入得 $J_{n}=\dfrac{x}{(x^{2}+a^{2})^{n}}+2nJ_{n}-2na^{2}J_{n+1}$，整理：
+\[
+2na^{2}J_{n+1}=\frac{x}{(x^{2}+a^{2})^{n}}+(2n-1)J_{n},
+\]
+即
+\[
+J_{n+1}=\frac{x}{2na^{2}(x^{2}+a^{2})^{n}}+\frac{2n-1}{2na^{2}}J_{n} .
+\]
+取 $n=1$：$J_{1}=\dfrac1a\arctan\dfrac xa$，故
+\[
+J_{2}=\frac{x}{2a^{2}(x^{2}+a^{2})}+\frac{1}{2a^{2}}\cdot\frac1a\arctan\frac xa
+=\frac{x}{2a^{2}(x^{2}+a^{2})}+\frac{1}{2a^{3}}\arctan\frac xa+C .
+\]
+
+\item 取 $u=(\ln x)^{n}$，$\dv=\dx$，$v=x$，$\du=\dfrac{n(\ln x)^{n-1}}{x}\dx$：
+\[
+K_{n}=x(\ln x)^{n}-n\int(\ln x)^{n-1}\dx=x(\ln x)^{n}-nK_{n-1} .
+\]
+由 $K_{0}=x$、$K_{1}=x\ln x-x$（A1(4)），得
+\[
+K_{2}=x(\ln x)^{2}-2K_{1}=x(\ln x)^{2}-2x\ln x+2x+C .
+\]
+\end{enumerate}
+
+\noindent\textbf{小结}\quad 三条递推的骨架一模一样：分部 $\to$ 把新积分改写成"$J_{n}$ 或 $J_{n+1}$"与"$J_{n-1}$"的线性组合 $\to$ 移项。
+唯一的技术活是中间那步恒等变形（$\sin^{n}x$ 拆、$x^{2}$ 拆成 $(x^{2}+a^{2})-a^{2}$）。
+
+\vspace{4pt}
+\noindent\textbf{B4.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item "$f$ 的一个原函数是 $\cos x$" 的意思是 $\displaystyle\int f(x)\,\dx=\cos x+C$，两边求导得
+\[
+f(x)=-\sin x .
+\]
+于是分部（$u=x$，$\dv=f'(x)\dx$，$v=f(x)$）：
+\[
+\int xf'(x)\,\dx=xf(x)-\int f(x)\,\dx=x(-\sin x)-\cos x+C=-x\sin x-\cos x+C .
+\]
+\item 记 $t=e^{x}>0$，则 $x=\ln t$，条件给出
+\[
+f'(t)=1+\ln t .
+\]
+求原函数（对 $\ln t$ 用一次分部，见 A1(4)）：
+\[
+f(t)=\int(1+\ln t)\,\dt=t+\bigl(t\ln t-t\bigr)=t\ln t+C ,
+\]
+故 $f(x)=x\ln x+C\ (x>0)$。
+
+\item 两次分部，每次把一阶导数"往外挪一层"：
+\[
+\int x^{2}f''(x)\,\dx=x^{2}f'(x)-2\int xf'(x)\,\dx .
+\]
+对 $\int xf'(x)\dx$ 用 (1) 的手法：$=xf(x)-\int f(x)\dx$。代回：
+\[
+\int x^{2}f''(x)\,\dx=x^{2}f'(x)-2xf(x)+2\int f(x)\,\dx+C .
+\]
+核对：对右边求导得 $2xf'+x^{2}f''-2f-2xf'+2f=x^{2}f''$，成立。
+\end{enumerate}
+
+\noindent\textbf{小结}\quad 抽象函数题的全部内容是一句话：\emph{分部积分让导数换边}。
+$\int f'$ 变成 $f$，$\int xf'$ 变成 $xf-\int f$，$\int x^{2}f''$ 变成 $x^{2}f'-2xf+2\int f$。
+模式是"多项式 $\times$ 高阶导数 $\Rightarrow$ 多项式逐次求导、导数逐次降阶"，系数是 $1,-2,+2$（即 $1,-\binom21,\binom22$）。
+
+\subsection*{C 组解答}
+
+\noindent\textbf{C1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 记 $T=\displaystyle\int x\tan^{2}x\,\dx$。\textbf{路一（先化简）}：用 $\tan^{2}x=\sec^{2}x-1$，
+\[
+T=\int x\sec^{2}x\,\dx-\int x\,\dx .
+\]
+前一项取 $u=x$，$\dv=\sec^{2}x\,\dx$，$v=\tan x$：
+\[
+\int x\sec^{2}x\,\dx=x\tan x-\int\tan x\,\dx=x\tan x+\ln|\cos x| .
+\]
+故
+\[
+T=x\tan x+\ln|\cos x|-\frac{x^{2}}2+C .
+\]
+
+\textbf{路二（不化简，直接分部）}：$\tan^{2}x$ 的原函数取 $v=\tan x-x$（因为 $(\tan x-x)'=\sec^{2}x-1=\tan^{2}x$），
+$u=x$，$\du=\dx$：
+\[
+T=x(\tan x-x)-\int(\tan x-x)\,\dx
+=x\tan x-x^{2}+\ln|\cos x|+\frac{x^{2}}2
+=x\tan x+\ln|\cos x|-\frac{x^{2}}2+C .
+\]
+两条路一致。差别只在 $v$ 的取法：路二说明\emph{原函数不唯一并不要紧}，取 $v=\tan x-x$ 比取 $v=\tan x$ 更"配套"，
+因为它的导数恰好就是整个 $\tan^{2}x$。
+
+\item 记 $U=\displaystyle\int\frac{x}{1+\cos x}\,\dx$。\textbf{路一（半角化简）}：$1+\cos x=2\cos^{2}\dfrac x2$，
+\[
+U=\frac12\int x\sec^{2}\frac x2\,\dx .
+\]
+取 $u=x$，$\dv=\frac12\sec^{2}\frac x2\,\dx$，$v=\tan\dfrac x2$：
+\[
+U=x\tan\frac x2-\int\tan\frac x2\,\dx=x\tan\frac x2+2\ln\left|\cos\frac x2\right|+C .
+\]
+
+\textbf{路二（乘 $1-\cos x$）}：
+\[
+\frac{x}{1+\cos x}=\frac{x(1-\cos x)}{1-\cos^{2}x}=\frac{x}{\sin^{2}x}-\frac{x\cos x}{\sin^{2}x} .
+\]
+第一项取 $u=x$，$\dv=\csc^{2}x\,\dx$，$v=-\cot x$：
+\[
+\int\frac{x\,\dx}{\sin^{2}x}=-x\cot x+\int\cot x\,\dx=-x\cot x+\ln|\sin x| .
+\]
+第二项取 $u=x$，$\dv=\dfrac{\cos x}{\sin^{2}x}\dx$，$v=-\dfrac1{\sin x}$：
+\[
+\int\frac{x\cos x}{\sin^{2}x}\dx=-\frac{x}{\sin x}+\int\frac{\dx}{\sin x}
+=-\frac{x}{\sin x}+\ln\left|\tan\frac x2\right| .
+\]
+两式相减：
+\[
+U=-x\cot x+\ln|\sin x|+\frac{x}{\sin x}-\ln\left|\tan\frac x2\right|+C .
+\]
+化简核对：$\dfrac{1-\cos x}{\sin x}=\tan\dfrac x2$，故前两项合起来是 $x\tan\dfrac x2$；
+又 $\ln|\sin x|-\ln\left|\tan\frac x2\right|=\ln\left|2\cos^{2}\frac x2\right|=2\ln\left|\cos\frac x2\right|+\ln 2$。
+所以 $U=x\tan\dfrac x2+2\ln\left|\cos\dfrac x2\right|+C'$，与路一相同（差常数 $\ln2$，并入 $C$）。
+\end{enumerate}
+
+\noindent\textbf{小结}\quad 一题多解的价值不在于"多算一遍"，而在于看清哪一步是\emph{自由选择}。
+这道题里自由的是 $v$（原函数不唯一）与"要不要先化简"；不自由的是 $\du$——它一定是 $u$ 的导数。
+把"自由"与"不自由"分清楚，考试时就不会在细枝末节上耗时间。
+
+\vspace{4pt}
+\noindent\textbf{C2.} 两次分部，把 $I$ 与 $J$ 都保留下来当未知量。取 $u=e^{ax}$，$\dv=\cos bx\,\dx$，$v=\frac1b\sin bx$：
+\[
+I=\frac1b e^{ax}\sin bx-\frac ab\int e^{ax}\sin bx\,\dx=\frac1b e^{ax}\sin bx-\frac ab J .\tag{1}
+\]
+再取 $u=e^{ax}$，$\dv=\sin bx\,\dx$，$v=-\frac1b\cos bx$：
+\[
+J=-\frac1b e^{ax}\cos bx+\frac ab\int e^{ax}\cos bx\,\dx=-\frac1b e^{ax}\cos bx+\frac ab I .\tag{2}
+\]
+把 (2) 代入 (1)：
+\[
+I=\frac1b e^{ax}\sin bx-\frac ab\left(-\frac1b e^{ax}\cos bx+\frac ab I\right)
+=\frac{e^{ax}}{b^{2}}\bigl(b\sin bx+a\cos bx\bigr)-\frac{a^{2}}{b^{2}}I .
+\]
+于是
+\[
+\Bigl(1+\frac{a^{2}}{b^{2}}\Bigr)I=\frac{e^{ax}}{b^{2}}\bigl(a\cos bx+b\sin bx\bigr)
+\ \Longrightarrow\
+I=\frac{e^{ax}\bigl(a\cos bx+b\sin bx\bigr)}{a^{2}+b^{2}}+C .
+\]
+同理（把 (1) 代入 (2)），或直接把上式里的 $\cos$ 换成 $\sin$、$b\sin bx$ 换成 $-b\cos bx$：
+\[
+J=\frac{e^{ax}\bigl(a\sin bx-b\cos bx\bigr)}{a^{2}+b^{2}}+C .
+\]
+
+\textbf{几个退化情形}\quad
+$b\to0$ 时 $J\to0$、$I\to\frac1a e^{ax}$，正是 $\int e^{ax}\dx$；
+$a\to0$ 时 $I\to\frac{\sin bx}{b}$、$J\to-\frac{\cos bx}{b}$，正是 $\int\cos bx\,\dx$ 与 $\int\sin bx\,\dx$；
+$a=b=1$ 时 $I=\frac{e^{x}(\cos x+\sin x)}{2}$、$J=\frac{e^{x}(\sin x-\cos x)}{2}$，与 B1(1) 的答案对得上
+（B1(1) 求的是 $J$）。
+
+\noindent\textbf{小结}\quad "还原解出"的本质是把积分当未知量、解一个线性方程组。
+带参数时这个方程组的系数是 $a,b$，解出来就是通式；通式在退化情形下必须能退回到基本公式——
+这是检验答案对不对的免费手段。
+
+\vspace{4pt}
+\noindent\textbf{C3.}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 取 $u=x^{n}$，$\dv=e^{-x}\dx$，$v=-e^{-x}$，$\du=nx^{n-1}\dx$：
+\[
+I_{n}=-x^{n}e^{-x}+n\int x^{n-1}e^{-x}\dx=-x^{n}e^{-x}+nI_{n-1} .
+\]
+从 $I_{0}=-e^{-x}$ 递推：
+\[
+I_{1}=-(x+1)e^{-x},\qquad
+I_{2}=-(x^{2}+2x+2)e^{-x},\qquad
+I_{3}=-(x^{3}+3x^{2}+6x+6)e^{-x}+C .
+\]
+
+\item \textbf{表格法}：左列写 $u$ 的逐次导数，右列写 $\dv=e^{-x}\dx$ 的逐次原函数，符号依次 $+,-,+,-$：
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+符号 & $+$ & $-$ & $+$ & $-$ & \\
+\midrule
+$u$ 及其导数 & $x^{3}$ & $3x^{2}$ & $6x$ & $6$ & $0$\\
+$\dv$ 及其原函数 & $e^{-x}$ & $-e^{-x}$ & $e^{-x}$ & $-e^{-x}$ & $e^{-x}$\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\vspace{2pt}
+交叉相乘并求和：
+\[
+\int x^{3}e^{-x}\dx=x^{3}(-e^{-x})-(3x^{2})(e^{-x})+(6x)(-e^{-x})-(6)(e^{-x})
+=-\bigl(x^{3}+3x^{2}+6x+6\bigr)e^{-x}+C .
+\]
+与 (1) 的 $I_{3}$ 完全一致。原因是：表格法把 (1) 那条递推链上的每一次分部\emph{并列}写在一张表里，
+第 $k$ 列就是"第 $k$ 次分部之后的乘数"，把各列加起来就相当于把递推展开。
+
+\item 一般地，设 $P$ 为 $n$ 次多项式。每分部一次，$P$ 求导一次、次数减 $1$；$e^{-x}$ 反复求原函数不变形
+（只在 $\pm e^{-x}$ 之间跳）。所以进行到第 $n$ 次时 $P^{(n)}$ 已是常数，第 $n+1$ 次导数为零、那一项整块消失，
+过程\emph{必然}停机。通式为
+\[
+\int P(x)e^{-x}\dx=-e^{-x}\Bigl[P(x)+P'(x)+P''(x)+\cdots+P^{(n)}(x)\Bigr]+C .
+\]
+（验算：对 $-e^{-x}\bigl[P+P'+\cdots+P^{(n)}\bigr]$ 求导，得
+$e^{-x}\bigl[P+P'+\cdots+P^{(n)}\bigr]-e^{-x}\bigl[P'+P''+\cdots+P^{(n+1)}\bigr]
+=e^{-x}\bigl[P-P^{(n+1)}\bigr]=P(x)e^{-x}$，
+因为 $P^{(n+1)}=0$：相邻两项正好相消，这就是"必然停机"的另一面说法。）
+更一般地，$\displaystyle\int P(x)e^{\lambda x}\dx=e^{\lambda x}\sum_{k\ge0}\frac{(-1)^{k}P^{(k)}(x)}{\lambda^{k+1}}+C$（$\lambda\ne0$）。
+\end{enumerate}
+
+\noindent\textbf{小结}\quad 从"分部一次"到"分部 $n$ 次"，唯一变化的是\emph{选 $u$ 的层次}：
+每次都取剩下的多项式的最高次项当 $u$。表格法把这 $n$ 次选择并列成一张表，于是"技巧"变成了"查表"。
+这正是本日想说的：注意力可以练——把重复出现的判断固定在表格、口诀、模式下，需要临场想的东西就少了。
+
+\vspace{6pt}
+\newpage
+\begin{center}
+{\color{deepblue}\bfseries 本日要点回顾}
+\end{center}
+\vspace{-4pt}
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{4pt}
+
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{一条公式}：$\displaystyle\int u\,\dv=uv-\int v\,\du$，来路是 $(uv)'=u'v+uv'$。它只做一件事：把求导负担换边。
+\item \textbf{三条原则}：$v$ 易求；$\int v\,\du$ 更简单；$u$ 按\textbf{反对幂指三}取。
+\item \textbf{五类题型}：分部简化、还原解出、中途相消、递推公式、抽象函数。今天 A/B 两组正好一一对应。
+\item \textbf{还原解出}：分部两次后回到自身，移项得 $2I=\cdots$。带参数时（C2）就是解二元一次方程组。
+\item \textbf{中途相消}：$\dv$ 取"分母的平方"，$u$ 取"分子 $\times e^{x}$"，$\du$ 冒出的因子与分母约掉。
+\item \textbf{递推}：分部一次 $\to$ 用恒等式把新积分改写成 $I_{n}$ 与 $I_{n-1}$ 的组合 $\to$ 移项。系数最容易丢。
+\item \textbf{抽象函数}：分部让导数换边，$\int x^{2}f''=x^{2}f'-2xf+2\int f$。系数是 $1,-\binom21,\binom22$。
+\item \textbf{多次分部}：$P(x)e^{\lambda x}$ 的积分恰好要 $n+1$ 项，写成 $\displaystyle e^{\lambda x}\sum_{k}\frac{(-1)^{k}P^{(k)}}{\lambda^{k+1}}$；表格法就是它的"并列版"。
+\item \textbf{检验}：所有结果都求导回验。今天九道题的答案已全部用符号计算核对过（含 B3 的两条递推与 C2 的通式）。
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,501 @@
+% !TEX program = xelatex
+% ============================================================
+%  高等数学（上）阶段测验  ·  Day 17
+%  范围：第三章 3.1 微分中值定理 ~ 第四章不定积分（含 4.5 有理函数与三角有理式），
+%        以及第二章的微分；泰勒公式一并考。
+%  形式：仿西电试卷（5 选择 + 5 填空 + 6 大题），满分 100，120 分钟。
+%  编译：xelatex 高等数学_阶段测验_Day17.tex  （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.05cm,right=2.05cm,top=2.3cm,bottom=2.2cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+
+\newcommand{\D}{\mathrm{d}}
+\newcommand{\dx}{\D x}
+\newcommand{\dt}{\D t}
+\newcommand{\dv}{\D v}
+\newcommand{\du}{\D u}
+\newcommand{\pt}[1]{{\small\color{deepred}（#1 分）}\quad}
+
+\theoremstyle{definition}
+\newtheorem*{remark}{注}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}高等数学（上）· 阶段测验}
+\fancyhead[R]{\small\color{deepblue}第三章 $+$ 第四章（不定积分）}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=3pt,topsep=3pt}
+\setlist[itemize]{itemsep=2pt,topsep=2pt}
+\allowdisplaybreaks
+
+\newcommand{\ansline}[1]{%
+  \par\vspace{2pt}%
+  \noindent\makebox[#1]{\hrulefill}%
+}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries 高等数学（上）阶段测验}\\[6pt]
+{\large 微分中值定理 · 导数的应用 · 泰勒公式 · 不定积分}\\[6pt]
+{\small 闭卷 \quad 时间 120 分钟 \quad 满分 100 分}
+\end{center}
+
+\vspace{4pt}
+\begin{center}
+{\small
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+题号 & 一 & 二 & 三 & 总分\\
+\hline
+分数 & & & & \\
+\hline
+\end{tabular}}
+\end{center}
+
+\vspace{2pt}
+{\small\textbf{注意}：(a) 闭卷考试；(b) 时间 120 分钟；(c) 满分 100 分；(d) 计算题要写出必要的步骤，
+只写答案不给分；(e) 不定积分的结果一律要带任意常数 $C$。}
+
+\vspace{4pt}
+\noindent\rule{\textwidth}{0.8pt}
+
+\section*{一、单项选择题（每小题 4 分，共 20 分）}
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item 设 $f$ 在 $[a,b]$ 上连续，在 $(a,b)$ 内可导，则下列结论中\textbf{必定成立}的是（\quad）
+\begin{enumerate}[label=(\Alph*),leftmargin=1.6em,itemsep=1pt]
+\item 存在 $\xi\in(a,b)$，使 $f'(\xi)=0$
+\item 存在 $\xi\in(a,b)$，使 $f'(\xi)=\dfrac{f(b)-f(a)}{b-a}$
+\item 对任意 $c\in(a,b)$，存在 $\xi\in(a,b)$，使 $f'(\xi)=\dfrac{f(c)-f(a)}{b-a}$
+\item $f'(x)$ 在 $(a,b)$ 内必有界
+\end{enumerate}
+
+\item 设 $F(x)$ 是 $f(x)$ 在区间 $I$ 上的一个原函数，则下列等式中\textbf{正确}的是（\quad）
+\begin{enumerate}[label=(\Alph*),leftmargin=1.6em,itemsep=1pt]
+\item $\displaystyle\int f(x)\dx=F(x)$
+\item $\displaystyle\int F'(x)\dx=F(x)$
+\item $\displaystyle \D\!\int f(x)\dx=f(x)\dx$
+\item $\displaystyle\int \D f(x)=f(x)$
+\end{enumerate}
+
+\item 设 $f$ 在 $x=0$ 的某邻域内二阶可导，且 $f(0)=0$，$f'(0)=0$，$f''(0)=2$，则
+$\displaystyle\lim_{x\to0}\frac{f(x)}{x^{2}}=$（\quad）
+\begin{enumerate}[label=(\Alph*),leftmargin=1.6em,itemsep=1pt]
+\item $0$ \qquad (B) $1$ \qquad (C) $2$ \qquad (D) 不存在
+\end{enumerate}
+
+\item 设 $f$ 在 $x_{0}$ 的某邻域内有二阶导数，且 $f''(x_{0})=0$，则（\quad）
+\begin{enumerate}[label=(\Alph*),leftmargin=1.6em,itemsep=1pt]
+\item 点 $(x_{0},f(x_{0}))$ 一定是曲线 $y=f(x)$ 的拐点
+\item 若 $f'(x_{0})=0$，则 $x_{0}$ 一定是 $f$ 的极值点
+\item 若 $f'''(x_{0})\ne0$，则点 $(x_{0},f(x_{0}))$ 是拐点
+\item $x_{0}$ 一定不是 $f$ 的极值点
+\end{enumerate}
+
+\item 下列不定积分中，其原函数\textbf{不能}用初等函数表示的是（\quad）
+\begin{enumerate}[label=(\Alph*),leftmargin=1.6em,itemsep=1pt]
+\item $\displaystyle\int e^{-x^{2}}\dx$ \qquad (B) $\displaystyle\int e^{-x}\dx$ \qquad
+(C) $\displaystyle\int xe^{-x}\dx$ \qquad (D) $\displaystyle\int e^{\sqrt{x}}\dx$
+\end{enumerate}
+\end{enumerate}
+
+\section*{二、填空题（每小题 4 分，共 20 分）}
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em,itemsep=8pt]
+\item $\displaystyle\lim_{x\to0}\left(\frac1{x^{2}}-\frac1{\sin^{2}x}\right)=$ \dotfill
+
+\item 曲线 $y=x^{2}e^{-x}$ 的极大值为 \dotfill
+
+\item 设 $y=y(x)$ 由方程 $y^{3}+xy-x^{2}=1$ 确定，则 $\D y\big|_{x=0}=$ \dotfill
+
+\item $\displaystyle\int\frac{\dx}{x^{2}-3x+2}=$ \dotfill
+
+\item 设 $f'(\ln x)=1+x$，则 $f(x)=$ \dotfill
+\end{enumerate}
+
+\section*{三、计算题与证明题（共 60 分）}
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+
+\item\pt{8} 计算下列不定积分（假分式先化真分式，再考虑部分分式）：
+\[
+\int\frac{x^{5}+x^{4}-8}{x^{3}-x}\,\dx .
+\]
+
+\item\pt{8} 计算下列不定积分。第 (2) 小题允许使用任何方法，但要说明为什么另一种方法更繁。
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em,itemsep=2pt]
+\item $\displaystyle\int\frac{\dx}{2+\sin x}$；
+\item $\displaystyle\int\frac{\sin x}{\sin x+\cos x}\,\dx$。
+\end{enumerate}
+
+\item\pt{10} \begin{enumerate}[label=(\arabic*),leftmargin=1.8em,itemsep=2pt]
+\item 计算 $\displaystyle\int\ln\!\left(x^{2}+x+1\right)\dx$（需要分部，之后是假分式）。
+\item 设 $f(x)=\max\{1,x^{2}\}$，求 $\displaystyle\int f(x)\dx$。要求：分别写出三段的结果，
+并用"原函数必须连续"这一条件把各个常数配平。
+\end{enumerate}
+
+\item\pt{10} 设 $f$ 在 $[a,b]$ 上连续，在 $(a,b)$ 内可导，且 $f(a)=f(b)=0$。\begin{enumerate}[label=(\arabic*),leftmargin=1.8em,itemsep=2pt]
+\item 证明：对任意实数 $k$，存在 $\xi\in(a,b)$，使 $f'(\xi)=kf(\xi)$。
+\item 在 (1) 中取 $k=0$。若再假设 $f$ 在 $(a,b)$ 内不恒为零，问这样的 $\xi$ 是否唯一？
+若唯一请证明，若不唯一请举出反例。
+\item 利用 (1) 证明：若 $f'(\xi)=kf(\xi)$ 在 $(a,b)$ 内对\emph{一切} $x$ 成立，且 $f$ 在 $(a,b)$ 内某点为零，
+则 $f$ 在 $[a,b]$ 上恒为零。
+\end{enumerate}
+
+\item\pt{12} 利用泰勒公式处理 $\sqrt{1+x}$。\begin{enumerate}[label=(\arabic*),leftmargin=1.8em,itemsep=2pt]
+\item 写出 $\sqrt{1+x}$ 在 $x=0$ 处到二次项、带拉格朗日余项的泰勒公式。
+\item 用二次多项式 $1+\dfrac{x}{2}-\dfrac{x^{2}}{8}$ 估计 $\sqrt{1.1}$，并给出误差的绝对值上界。
+\item 若要求误差的绝对值小于 $10^{-6}$，在 $x=0.1$ 处应把泰勒多项式展开到几次？
+说明理由（只要求给出次数与对应的误差界，不必算出具体的数值）。
+\end{enumerate}
+
+\item\pt{12} 设 $f$ 在 $[0,+\infty)$ 上连续，$F$ 是 $f$ 的一个原函数，且当 $x\ge0$ 时
+\[
+f(x)F(x)=\frac{x e^{x}}{2(1+x)^{2}},\qquad F(0)=1,\qquad F(x)>0 .
+\]
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em,itemsep=2pt]
+\item 求 $F(x)$（提示：两边乘以 $F(x)$ 后，左边恰好是 $\frac12\bigl(F^{2}\bigr)'$）。
+\item 求 $f(x)$。
+\item 验证你求出的 $f,F$ 满足题设中的三个条件。
+\end{enumerate}
+\end{enumerate}
+
+\vspace{6pt}
+\noindent\rule{\textwidth}{0.6pt}
+{\small 试卷到此结束。以下为参考答案与评分要点，供做完后自评使用。}
+
+\newpage
+\section*{参考答案与评分要点}
+
+\subsection*{一、单项选择题（每小题 4 分，共 20 分）}
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item \textbf{(B)}。\quad 这正是拉格朗日中值定理的结论。
+(A) 只在 $f(a)=f(b)$ 时才成立（罗尔定理），一般不对；
+(C) 是"看着像拉格朗日"的干扰项：分母写错了。在 $[a,c]$ 上用拉格朗日只能得到
+$f'(\xi)=\dfrac{f(c)-f(a)}{c-a}$，而 $\dfrac{f(c)-f(a)}{b-a}$ 一般与它不相等，故不成立；
+(D) 反例 $f(x)=\sqrt{x}$ 在 $[0,1]$ 上，$f'(x)=\dfrac{1}{2\sqrt{x}}$ 在 $(0,1)$ 内无界。
+本题 4 分。
+
+\item \textbf{(C)}。\quad 微分与积分互逆，且这一步恰好不需要常数。
+(A) 少了 $+C$；(B) 少了 $+C$；(D) $\int\D f(x)=f(x)+C$，也少了 $+C$。
+记忆法：$\D\int f=f\dx$ 与 $\int\D f=f+C$——"先积后微"不用常数，"先微后积"要常数。
+
+\item \textbf{(B)}。\quad 由泰勒公式 $f(x)=f(0)+f'(0)x+\frac{f''(0)}{2}x^{2}+o(x^{2})=x^{2}+o(x^{2})$，
+故 $\dfrac{f(x)}{x^{2}}\to1$。
+（也可用洛必达：$\dfrac{f(x)}{x^{2}}\to\dfrac{f'(x)}{2x}\to\dfrac{f''(0)}{2}=1$，但用洛必达要说明 $f''$ 存在。）
+
+\item \textbf{(C)}。\quad 因为 $f''(x)=f''(x_{0})+f'''(x_{0})(x-x_{0})+o(x-x_{0})$，而 $f''(x_{0})=0$，
+故当 $x$ 在 $x_{0}$ 两侧时 $f''(x)$ 的符号由 $f'''(x_{0})(x-x_{0})$ 决定，必然变号，于是 $(x_{0},f(x_{0}))$ 是拐点。
+其余三个都能用 $f(x)=x^{4}$ 或 $f(x)=x^{3}$ 推翻：
+(A) 取 $f(x)=x^{4}$，$f''(0)=0$ 但 $(0,0)$ 不是拐点；
+(B) 取 $f(x)=x^{3}$，$f'(0)=0$ 但 $x=0$ 不是极值点（函数单调递增）；
+(D) 取 $f(x)=x^{4}$，$x=0$ 恰是极小值点。
+本题 4 分。
+
+\item \textbf{(A)}。\quad $\int e^{-x^{2}}\dx$ 的原函数不是初等函数（课本本章末尾已指明）。
+(B)(C)(D) 都能算出：$\int e^{-x}\dx=-e^{-x}+C$；$\int xe^{-x}\dx=-(x+1)e^{-x}+C$；
+$\int e^{\sqrt x}\dx=2(\sqrt x-1)e^{\sqrt x}+C$。
+\end{enumerate}
+
+\subsection*{二、填空题（每小题 4 分，共 20 分）}
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item $\boxed{-\dfrac13}$。
+\[
+\frac1{x^{2}}-\frac1{\sin^{2}x}=\frac{\sin^{2}x-x^{2}}{x^{2}\sin^{2}x},
+\]
+分子用 $\sin x=x-\frac{x^{3}}{6}+o(x^{3})$：$\sin^{2}x=x^{2}-\frac{x^{4}}{3}+o(x^{4})$，故分子 $=-\frac{x^{4}}{3}+o(x^{4})$，
+分母 $\sim x^{4}$，极限为 $-\frac13$。
+
+\item $\boxed{\dfrac{4}{e^{2}}}$。\quad $y'=xe^{-x}(2-x)$，驻点 $x=0,2$。
+$x<0$ 时 $y'<0$，$0<x<2$ 时 $y'>0$，$x>2$ 时 $y'<0$，故 $x=2$ 处取极大值 $y(2)=4e^{-2}$。
+
+\item $\boxed{-\dfrac13\dx}$。\quad 两边微分：$3y^{2}\D y+y\,\dx+x\,\D y-2x\,\dx=0$。
+由 $x=0$ 及方程得 $y=1$，代入得 $3\D y+\dx=0$，即 $\D y=-\frac13\dx$。
+
+\item $\boxed{\ln\left|\dfrac{x-2}{x-1}\right|+C}$。
+\[
+\frac1{x^{2}-3x+2}=\frac1{(x-1)(x-2)}=\frac{1}{x-2}-\frac{1}{x-1}.
+\]
+
+\item $\boxed{x+e^{x}+C}$。\quad 令 $t=\ln x$，则 $x=e^{t}$，$f'(t)=1+e^{t}$，积分得 $f(t)=t+e^{t}+C$。
+\end{enumerate}
+
+\subsection*{三、计算题与证明题（共 60 分）}
+
+\noindent\textbf{1.（8 分）}\quad
+先做多项式除法：$x^{5}+x^{4}-8=(x^{3}-x)(x^{2}+x+1)+(x^{2}+x-8)$，故
+\[
+\frac{x^{5}+x^{4}-8}{x^{3}-x}=x^{2}+x+1+\frac{x^{2}+x-8}{x(x-1)(x+1)} .
+\qquad\text{（3 分：除法 $+$ 分解分母）}
+\]
+再拆部分分式。设 $\dfrac{x^{2}+x-8}{x(x-1)(x+1)}=\dfrac{A}{x}+\dfrac{B}{x-1}+\dfrac{C}{x+1}$，
+用赋值法：$x=0$ 得 $A=8$；$x=1$ 得 $B=\dfrac{1+1-8}{1\cdot2}=-3$；$x=-1$ 得 $C=\dfrac{1-1-8}{(-1)(-2)}=-4$。
+（3 分）
+于是
+\[
+\int\frac{x^{5}+x^{4}-8}{x^{3}-x}\dx
+=\frac{x^{3}}{3}+\frac{x^{2}}{2}+x+8\ln|x|-3\ln|x-1|-4\ln|x+1|+C .
+\qquad\text{（2 分）}
+\]
+\emph{易错}：漏掉多项式部分（只做部分分式）——那是把一个假分式当成了真分式。
+
+\vspace{4pt}
+\noindent\textbf{2.（8 分）}\quad
+(1) 用万能代换 $t=\tan\dfrac{x}{2}$，则 $\sin x=\dfrac{2t}{1+t^{2}}$，$\dx=\dfrac{2\dt}{1+t^{2}}$，故
+\[
+\int\frac{\dx}{2+\sin x}=\int\frac{2\dt}{2(1+t^{2})+2t}=\int\frac{\dt}{t^{2}+t+1}
+=\int\frac{\dt}{\left(t+\frac12\right)^{2}+\frac34}
+=\frac{2}{\sqrt3}\arctan\frac{2t+1}{\sqrt3}+C ,
+\]
+即
+\[
+\boxed{\ \frac{2}{\sqrt3}\arctan\frac{2\tan\frac x2+1}{\sqrt3}+C\ }
+\qquad\text{（4 分）}
+\]
+
+(2) 记
+\[
+I=\int\frac{\sin x}{\sin x+\cos x}\dx,\qquad J=\int\frac{\cos x}{\sin x+\cos x}\dx .
+\]
+则
+\[
+I+J=\int\dx=x+C_{1},\qquad
+J-I=\int\frac{\cos x-\sin x}{\sin x+\cos x}\dx=\ln|\sin x+\cos x|+C_{2},
+\]
+两式相减并除以 $2$：
+\[
+\boxed{\ I=\frac{x}{2}-\frac12\ln|\sin x+\cos x|+C\ }
+\qquad\text{（4 分）}
+\]
+\emph{关于"另一种方法"}：本题也可用万能代换，但要处理 $\dfrac{2t}{2t+1-t^{2}}$ 的部分分式，计算量是上面的数倍；
+也可分子分母同乘 $1-\tan x$ 化成 $\frac{\tan x}{1+\tan x}$ 再作 $u=\tan x$，同样要拆部分分式。
+"凑成 $I\pm J$"这一手利用了 $\sin x$ 与 $\cos x$ 在分母中的对称性，是最省力的路。
+
+\vspace{4pt}
+\noindent\textbf{3.（10 分）}\quad
+(1) 分部积分（$\dv=\dx$，$v=x$）：
+\[
+\int\ln(x^{2}+x+1)\dx=x\ln(x^{2}+x+1)-\int\frac{x(2x+1)}{x^{2}+x+1}\dx .
+\qquad\text{（2 分）}
+\]
+被积函数是假分式，先化：$\dfrac{2x^{2}+x}{x^{2}+x+1}=2-\dfrac{x+2}{x^{2}+x+1}$，于是
+\[
+\int\frac{x(2x+1)}{x^{2}+x+1}\dx
+=2x-\int\frac{x+2}{x^{2}+x+1}\dx .
+\]
+而
+\[
+\int\frac{x+2}{x^{2}+x+1}\dx
+=\frac12\int\frac{2x+1}{x^{2}+x+1}\dx+\frac32\int\frac{\dx}{\left(x+\frac12\right)^{2}+\frac34}
+=\frac12\ln(x^{2}+x+1)+\sqrt3\arctan\frac{2x+1}{\sqrt3} .
+\]
+（2 分：拆项 $1$ 分，两个积分各 $0.5$ 分）故
+\[
+\boxed{\ \begin{gathered}
+\int\ln(x^{2}+x+1)\dx=x\ln(x^{2}+x+1)-2x\\
++\frac12\ln(x^{2}+x+1)+\sqrt3\arctan\frac{2x+1}{\sqrt3}+C
+\end{gathered}\ }
+\qquad\text{（1 分）}
+\]
+
+(2) $f(x)=\max\{1,x^{2}\}=\begin{cases}x^{2},&|x|>1,\\ 1,&|x|\le1.\end{cases}$
+
+在 $|x|<1$ 上 $\displaystyle\int f=x+C_{1}$；在 $x>1$ 上 $\displaystyle\int f=\frac{x^{3}}{3}+C_{2}$；
+在 $x<-1$ 上 $\displaystyle\int f=\frac{x^{3}}{3}+C_{3}$。（2 分）
+
+\textbf{配平}：原函数必须处处可导，故必须处处连续。在 $x=1$ 处：
+\[
+\lim_{x\to1^{-}}\Bigl(\int f\Bigr)=1+C_{1},\qquad \lim_{x\to1^{+}}\Bigl(\int f\Bigr)=\frac13+C_{2}
+\ \Longrightarrow\ C_{2}=C_{1}+\frac23 .
+\]
+在 $x=-1$ 处：
+\[
+-1+C_{1}=-\frac13+C_{3}\ \Longrightarrow\ C_{3}=C_{1}-\frac23 .
+\]
+令 $C_{1}=C$，得
+\[
+\boxed{
+\int\max\{1,x^{2}\}\dx=
+\begin{cases}
+\dfrac{x^{3}}{3}+\dfrac23+C, & x>1,\\[4pt]
+x+C, & -1\le x\le1,\\[4pt]
+\dfrac{x^{3}}{3}-\dfrac23+C, & x<-1.
+\end{cases}}
+\qquad\text{（2 分）}
+\]
+\textbf{检验}：在 $x=\pm1$ 处三段的导数都等于 $1$（因为 $x^{2}\big|_{x=\pm1}=1$），故上式确为 $f$ 的原函数。（1 分）
+\emph{要点}：分段积分时\emph{不能}三段各写一个独立的 $C$——那样得到的函数在分段点处不连续，根本不可导。
+
+\vspace{4pt}
+\noindent\textbf{4.（10 分）}\quad
+(1) 取辅助函数
+\[
+g(x)=e^{-kx}f(x).
+\]
+则 $g$ 在 $[a,b]$ 上连续、在 $(a,b)$ 内可导，且 $g(a)=g(b)=0$（因为 $f(a)=f(b)=0$）。
+由罗尔定理，存在 $\xi\in(a,b)$ 使 $g'(\xi)=0$。而
+\[
+g'(x)=e^{-kx}\bigl[f'(x)-kf(x)\bigr],
+\]
+故 $f'(\xi)-kf(\xi)=0$，即 $f'(\xi)=kf(\xi)$。（4 分：辅助函数 2 分，罗尔 1 分，求导代回 1 分）
+
+(2) 取 $k=0$：结论是"存在 $\xi$ 使 $f'(\xi)=0$"。这样的 $\xi$ \textbf{不一定唯一}。
+反例：$f(x)=x(x-1)(x-2)$ 在 $[0,2]$ 上，$f(0)=f(2)=0$，且 $f$ 在 $(0,2)$ 内不恒为零。
+但 $f'(x)=3x^{2}-6x+2$ 在 $(0,2)$ 内有两个零点 $x=1\pm\dfrac{\sqrt3}{3}$，都满足 $f'=0$。
+（3 分：反例 2 分，验证 1 分）
+
+(3) 设 $f'(x)=kf(x)$ 在 $(a,b)$ 内恒成立，且存在 $x_{0}\in(a,b)$ 使 $f(x_{0})=0$。
+由 (1) 的辅助函数 $g=e^{-kx}f$，有 $g'\equiv0$，故 $g$ 在 $(a,b)$ 内恒为常数；
+又 $g$ 连续，故 $g$ 在 $[a,b]$ 上恒等于 $g(x_{0})=e^{-kx_{0}}f(x_{0})=0$。
+于是 $f=e^{kx}g\equiv0$ 在 $[a,b]$ 上。（3 分）
+\emph{这说明}：微分方程 $y'=ky$ 的解只差一个常数因子，一旦某点为零就整体为零——
+这正是"通解含一个任意常数"的另一种说法。
+
+\vspace{4pt}
+\noindent\textbf{5.（12 分）}\quad
+(1) 设 $f(x)=\sqrt{1+x}=(1+x)^{1/2}$，则
+\[
+f(0)=1,\quad f'(x)=\frac12(1+x)^{-1/2},\ f'(0)=\frac12,\quad
+f''(x)=-\frac14(1+x)^{-3/2},\ f''(0)=-\frac14,
+\]
+\[
+f'''(x)=\frac38(1+x)^{-5/2}.
+\]
+故
+\[
+\boxed{\ \sqrt{1+x}=1+\frac{x}{2}-\frac{x^{2}}{8}+\frac{1}{16}(1+\theta x)^{-5/2}x^{3},\qquad 0<\theta<1\ }
+\qquad\text{（4 分）}
+\]
+（其中用到了 $R_{2}(x)=\dfrac{f'''(\theta x)}{3!}x^{3}=\dfrac{1}{16}(1+\theta x)^{-5/2}x^{3}$，$0<\theta<1$。）
+
+(2) 取 $x=0.1$：
+\[
+P_{2}(0.1)=1+0.05-\frac{0.01}{8}=1.04875 .
+\]
+误差 $R_{2}(0.1)=\dfrac{1}{16}(1+0.1\theta)^{-5/2}(0.1)^{3}$。因为 $1+0.1\theta\ge1$，故
+\[
+|R_{2}(0.1)|\le\frac{1}{16}(0.1)^{3}=6.25\times10^{-5}.
+\]
+所以
+\[
+\boxed{\ \sqrt{1.1}\approx1.04875,\qquad |\text{误差}|\le6.25\times10^{-5}\ }
+\qquad\text{（4 分：代入 2 分，误差界 2 分）}
+\]
+（真值 $1.0488088\cdots$，实际误差约 $5.9\times10^{-5}$，与上界相符。）
+
+(3) 只展到二次时误差界是 $6.25\times10^{-5}>10^{-6}$，不够。再看展到四次（含 $x^{4}$ 项）：
+\[
+\sqrt{1+x}=1+\frac{x}{2}-\frac{x^{2}}{8}+\frac{x^{3}}{16}-\frac{5x^{4}}{128}+R_{4}(x),
+\]
+其中 $R_{4}(x)=\dfrac{f^{(5)}(\theta x)}{5!}x^{5}$，$f^{(5)}(x)=-\dfrac{105}{32}(1+x)^{-9/2}$，故
+\[
+|R_{4}(0.1)|\le\frac{105}{32\cdot120}(0.1)^{5}=\frac{7}{256}\times10^{-5}\approx2.7\times10^{-8}<10^{-6}.
+\]
+所以应展开到\textbf{四次}（即保留到 $x^{4}$ 项）。
+（4 分：判断"二次不够" 1 分，四次项系数 2 分，误差界 1 分）
+
+\vspace{4pt}
+\noindent\textbf{6.（12 分）}\quad
+(1) 由 $F'=f$，把题设等式两边乘以 $F$：
+\[
+F'(x)F(x)=\frac12\bigl(F^{2}(x)\bigr)'=\frac{x e^{x}}{2(1+x)^{2}} .
+\]
+于是
+\[
+\bigl(F^{2}\bigr)'=\frac{x e^{x}}{(1+x)^{2}},\qquad
+F^{2}(x)=\int\frac{x e^{x}}{(1+x)^{2}}\dx .
+\qquad\text{（3 分）}
+\]
+计算这个积分：分部（取 $u=xe^{x}$，$\dv=\dfrac{\dx}{(1+x)^{2}}$，$v=-\dfrac1{1+x}$，$\du=e^{x}(1+x)\dx$）：
+\[
+\int\frac{x e^{x}}{(1+x)^{2}}\dx=-\frac{x e^{x}}{1+x}+\int e^{x}\dx
+=-\frac{x e^{x}}{1+x}+e^{x}=\frac{e^{x}}{1+x}+C .
+\qquad\text{（3 分）}
+\]
+故 $F^{2}(x)=\dfrac{e^{x}}{1+x}+C$。由 $F(0)=1$ 得 $1=1+C$，即 $C=0$；又 $F(x)>0$，取正根：
+\[
+\boxed{\ F(x)=\sqrt{\frac{e^{x}}{1+x}}\ }
+\qquad\text{（2 分）}
+\]
+
+(2)
+\[
+f(x)=F'(x)=\frac12\Bigl(\frac{e^{x}}{1+x}\Bigr)^{-1/2}\cdot
+\frac{e^{x}(1+x)-e^{x}}{(1+x)^{2}}
+=\frac12\sqrt{\frac{1+x}{e^{x}}}\cdot\frac{x e^{x}}{(1+x)^{2}}
+=\boxed{\frac{x\,e^{x/2}}{2(1+x)^{3/2}}}
+\qquad\text{（3 分）}
+\]
+
+(3) 检验：
+\[
+f(x)F(x)=\frac{x e^{x/2}}{2(1+x)^{3/2}}\cdot\sqrt{\frac{e^{x}}{1+x}}
+=\frac{x e^{x/2}\cdot e^{x/2}}{2(1+x)^{3/2}\cdot(1+x)^{1/2}}
+=\frac{x e^{x}}{2(1+x)^{2}}\ \checkmark
+\]
+$F(0)=\sqrt{1}=1\ \checkmark$；$F(x)>0$ 显然成立 $\checkmark$。（1 分）
+
+\emph{要注意的一点}：开方时 $F=\pm\sqrt{\cdots}$。由于 $F$ 连续、$F(0)=1>0$，而
+$F^{2}=\dfrac{e^{x}}{1+x}>0\ (x\ge0)$ 说明 $F$ 在 $[0,+\infty)$ 上恒不为零，所以 $F$ 始终为正，只能取正根。
+这也说明：题设里的"$F(x)>0$"其实是\emph{多余}的，它只是替我们省掉了讨论符号这一步。
+
+\vspace{6pt}
+\noindent\rule{\textwidth}{0.6pt}
+
+\subsection*{本次测验的知识点分布（自查用）}
+
+\begin{center}
+{\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+题号 & 主要考点 & 难度\\
+\midrule
+选 1 & 中值定理的条件与结论 & 85\\
+选 2 & 微分与积分的互逆关系、常数 & 95\\
+选 3 & 泰勒公式（或洛必达）求极限 & 90\\
+选 4 & 极值、拐点的判定与反例 & 105\\
+选 5 & 原函数的初等性 & 100\\
+\midrule
+填 1 & 泰勒展开求极限 & 95\\
+填 2 & 单调性、极值 & 85\\
+填 3 & 隐函数微分 & 90\\
+填 4 & 有理函数（部分分式）小款 & 90\\
+填 5 & 换元回代求抽象函数 & 100\\
+\midrule
+3.1 & 假分式 $+$ 部分分式 & 105\\
+3.2 & 三角有理式：万能代换 / 对称技巧 & 110\\
+3.3 & 分部 $+$ 假分式；分段函数的原函数 & 115\\
+3.4 & 中值定理（辅助函数）、反例、推论 & 120\\
+3.5 & 泰勒公式、误差估计 & 125\\
+3.6 & 抽象函数的积分方程 & 130\\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\vspace{4pt}
+{\small 说明：难度以"每日一题"的标尺给出（Day 01 的 B 题 $=100$），便于与平时的练习对照。
+本次全卷平均难度约 105，其中后两道大题（3.5、3.6）是拉开区分度的部分。}
+
+\end{document}

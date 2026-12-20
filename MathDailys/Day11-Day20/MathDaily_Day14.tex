@@ -1,0 +1,735 @@
+% !TEX program = xelatex
+% ============================================================
+%  数学每日一题  ·  Day 14
+%  主题：第四章 不定积分（4.1 概念与性质 · 4.2 第一类换元 · 4.3 第二类换元）
+%  卷首：积分公式汇总表 + 微分记号的四条约定（摘自专题《dx 到底意味着什么》）
+%  编译：xelatex MathDaily_Day14.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.05cm,right=2.05cm,top=2.4cm,bottom=2.3cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+\definecolor{shadeblue}{RGB}{236,241,248}
+
+\newcommand{\D}{\mathrm{d}}
+\newcommand{\dx}{\D x}
+\newcommand{\du}{\D u}
+\newcommand{\dt}{\D t}
+
+\theoremstyle{definition}
+\newtheorem{problem}{题目}
+\newtheorem*{remark}{注}
+
+\newcommand{\difbar}[2]{%
+  \nopagebreak[4]%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \draw[deepred,line width=1.3pt] ({#1*10/200},-0.22) -- ({#1*10/200},0.22);
+    \node[above,font=\scriptsize,deepred] at ({#1*10/200},0.22) {本题 #1};
+  \end{tikzpicture}\\[3pt]
+  {\small 参照系：#2}
+  \end{center}
+}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.99\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\bluebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadeblue}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\newcount\aslines
+\newcommand{\answerspace}[1]{%
+  \par\vspace{4pt}%
+  \aslines=0
+  \loop\ifnum\aslines<#1
+    \advance\aslines by 1
+    \noindent\textcolor{gray!50}{\rule{\linewidth}{0.4pt}}\par\vspace{0.9\baselineskip}%
+  \repeat
+  \vspace{4pt}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 14}
+\fancyhead[R]{\small\color{deepblue}不定积分 · 基本积分法与两类换元}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=2pt,topsep=3pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 数学每日一题}\\[6pt]
+{\large Day 14 \quad$\mid$\quad 不定积分：概念、基本积分法、两类换元}\\[4pt]
+{\small 基准：Day 01 的 B 题 = 100}
+\end{center}
+
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.8pt}
+\vspace{4pt}
+
+\notebox{%
+\textbf{今日范围}\quad 4.1 原函数与不定积分的概念、性质、基本积分表；4.2 第一类换元法（凑微分）；4.3 第二类换元法（根式代换、三角代换、倒代换）。
+分部积分法还没学，今天一律不用。
+
+\textbf{三条主线，三种难度}\quad
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{基本积分法}：只靠线性性质 + 恒等变形 + 基本表。技巧全在"变形成表里的样子"，是熟练度的底座。
+\item \textbf{第一类换元（凑微分）}：$\displaystyle\int f(g(x))g'(x)\dx=\int f(u)\du$。
+它"更拼凑"，因为要你\emph{认出} $g'(x)\dx$ 恰好是某个 $\du$。认不出来的题就只能卡住。
+\item \textbf{第二类换元}：$x=\varphi(t)$，$\dx=\varphi'(t)\dt$。用处更广，但新变量要自己引入，最后还要回代——
+"自己凑"的成分比第一类多，所以略难。
+\end{itemize}
+
+\textbf{一句话说清两类换元的差别}\quad
+第一类是\emph{把现成的 $g'(x)\dx$ 收成一个 $\du$}（收）；第二类是\emph{自己换一个变量，把整个积分改写成另一个模样}（换）。
+两者合法的依据是同一条：一阶微分形式不变性 $\D f=f'(u)\du$（$u$ 是自变量还是中间变量都一样）。
+}
+
+\vspace{4pt}
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{2pt}
+
+\noindent\textbf{\large 积分公式汇总表}\quad{\small（把课件里零散出现的公式集中在这里，建议背下来）}
+
+\vspace{2pt}
+{\relpenalty=10000 \binoppenalty=10000 \emergencystretch=1.5em
+
+\textbf{(1) 幂、指数、对数}\quad
+$\displaystyle\int k\,\dx=kx+C$；\quad
+$\displaystyle\int x^{\alpha}\dx=\frac{x^{\alpha+1}}{\alpha+1}+C\ (\alpha\ne-1)$；\quad
+$\displaystyle\int\frac{\dx}{x}=\ln|x|+C$；\quad
+$\displaystyle\int e^{x}\dx=e^{x}+C$；\quad
+$\displaystyle\int a^{x}\dx=\frac{a^{x}}{\ln a}+C$。
+
+\vspace{2pt}
+\textbf{(2) 三角}\quad
+$\displaystyle\int\sin x\,\dx=-\cos x+C$；\quad
+$\displaystyle\int\cos x\,\dx=\sin x+C$；\quad
+$\displaystyle\int\sec^{2}x\,\dx=\tan x+C$；\quad
+$\displaystyle\int\csc^{2}x\,\dx=-\cot x+C$；\quad
+$\displaystyle\int\sec x\tan x\,\dx=\sec x+C$；\quad
+$\displaystyle\int\csc x\cot x\,\dx=-\csc x+C$。
+
+\vspace{2pt}
+\textbf{(3) 反三角（基本表最后两条）}\quad
+$\displaystyle\int\frac{\dx}{1+x^{2}}=\arctan x+C$；\quad
+$\displaystyle\int\frac{\dx}{\sqrt{1-x^{2}}}=\arcsin x+C$。
+
+\vspace{2pt}
+\textbf{(4) 表外常用（多由换元得到，做题时直接当公式用）}\quad
+$\displaystyle\int\tan x\,\dx=-\ln|\cos x|+C$；\quad
+$\displaystyle\int\cot x\,\dx=\ln|\sin x|+C$；\quad
+$\displaystyle\int\sec x\,\dx=\ln|\sec x+\tan x|+C$；\quad
+$\displaystyle\int\csc x\,\dx=\ln|\csc x-\cot x|+C$；
+
+\vspace{1pt}
+$\displaystyle\int\frac{\dx}{a^{2}+x^{2}}=\frac1a\arctan\frac xa+C$；\quad
+$\displaystyle\int\frac{\dx}{\sqrt{a^{2}-x^{2}}}=\arcsin\frac xa+C$；\quad
+$\displaystyle\int\frac{\dx}{x^{2}-a^{2}}=\frac{1}{2a}\ln\left|\frac{x-a}{x+a}\right|+C$；\quad
+$\displaystyle\int\frac{\dx}{\sqrt{x^{2}+a^{2}}}=\ln\left|x+\sqrt{x^{2}+a^{2}}\right|+C$；
+
+\vspace{1pt}
+$\displaystyle\int\sqrt{a^{2}-x^{2}}\,\dx=\frac x2\sqrt{a^{2}-x^{2}}+\frac{a^{2}}{2}\arcsin\frac xa+C$；\quad
+$\displaystyle\int\frac{\dx}{\sqrt{x^{2}\pm a^{2}}}=\ln\left|x+\sqrt{x^{2}\pm a^{2}}\right|+C$。
+
+\vspace{3pt}
+\textbf{(5) 凑微分的"配方"清单（第一类换元的核心，等价写法）}
+
+{\small
+$\dx=\frac1a\D(ax+b)$；\quad $x\,\dx=\frac12\D(x^{2})$；\quad $x^{n-1}\dx=\frac1n\D(x^{n})$；\quad $\dfrac{\dx}{x}=\D(\ln x)$\par
+\vspace{2pt}
+$\dfrac{\dx}{x^{2}}=-\D\left(\dfrac1x\right)$；\quad $\dfrac{\dx}{\sqrt x}=2\D(\sqrt x)$；\quad $e^{x}\dx=\D(e^{x})$；\quad $a^{x}\dx=\dfrac1{\ln a}\D(a^{x})$\par
+\vspace{2pt}
+$\cos x\,\dx=\D(\sin x)$；\quad $\sin x\,\dx=-\D(\cos x)$；\quad $\sec^{2}x\,\dx=\D(\tan x)$；\quad $\csc^{2}x\,\dx=-\D(\cot x)$\par
+\vspace{2pt}
+$\sec x\tan x\,\dx=\D(\sec x)$；\quad $\dfrac{\dx}{1+x^{2}}=\D(\arctan x)$；\quad $\dfrac{\dx}{\sqrt{1-x^{2}}}=\D(\arcsin x)$。
+}
+
+\vspace{3pt}
+\textbf{(6) 第二类换元的三种三角代换}\par\vspace{3pt}
+{\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+根式 & 代换 & 用到的恒等式\\
+\midrule
+$\sqrt{a^{2}-x^{2}}$ & $x=a\sin t,\ t\in\left[-\frac\pi2,\frac\pi2\right]$ & $1-\sin^{2}t=\cos^{2}t$\\
+$\sqrt{a^{2}+x^{2}}$ & $x=a\tan t,\ t\in\left(-\frac\pi2,\frac\pi2\right)$ & $1+\tan^{2}t=\sec^{2}t$\\
+$\sqrt{x^{2}-a^{2}}$ & $x=a\sec t$ & $\sec^{2}t-1=\tan^{2}t$\\
+\bottomrule
+\end{tabular}}
+
+{\small （第三行设 $x>a$、取 $t\in\left(0,\frac\pi2\right)$；若 $x<-a$ 则取 $t\in\left(\frac\pi2,\pi\right)$，此时 $\tan t<0$，开方要带符号。）}
+
+\vspace{2pt}
+\textbf{(7) 另外两种常用代换}\quad
+\emph{根式代换}：出现 $\sqrt[n]{ax+b}$ 时令 $t=\sqrt[n]{ax+b}$（把整个根式设成 $t$，一次根式必可行）；
+\emph{倒代换}：分母次数明显高于分子（如 $\dfrac{\sqrt{a^{2}-x^{2}}}{x^{4}}$）时令 $x=\dfrac1t$。
+
+\vspace{3pt}
+\textbf{(8) 遇到二次式先配方}\quad
+$\sqrt{ax^{2}+bx+c}$（$b^{2}-4ac\ne0$）先化成 $\sqrt{p^{2}-u^{2}}$ 或 $\sqrt{u^{2}\pm p^{2}}$，再用三角代换。
+}
+
+\vspace{4pt}
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{4pt}
+
+\vspace{2pt}
+\bluebox{%
+\textbf{今天只用一阶微分（摘自已单独成文的专题《$\D x$ 到底意味着什么》，那份 PDF 放在 \texttt{专题\_dx的意义} 文件夹里）}\quad
+\emph{(i)} 换元合法的唯一依据是 $\D f=f'(u)\du$，与 $u$ 是自变量还是中间变量无关；\\
+\emph{(ii)} $\displaystyle\int f(x)\dx$ 的含义是"求 $F$ 使 $\D F=f(x)\dx$"，所以 $\dx$ 是\emph{被求原函数的那个微分}的一部分，不是装饰；\\
+\emph{(iii)} 凑微分的动作是"把 $g'(x)\dx$ 合成一个 $\du$"，不是"消掉 $\dx$"；\\
+\emph{(iv)} 二阶那套记号（$\D^{2}y/\D x^{2}$ 里 $\D x^{2}=(\dx)^{2}$）今天用不到，但写解答时切忌写成 $\D^{2}y=f''(x)\D(x^{2})$。
+}
+
+\section*{一、题目}
+
+\subsection*{A 组 · 概念与基本积分法}
+
+\textbf{题目 1}（A1 · 基本积分法八道 · 难度 100）\quad 求下列不定积分：
+\[
+\text{(1)}\int\left(3x^{2}-\frac2x+5e^{x}\right)\dx;
+\qquad
+\text{(2)}\int\frac{x^{4}+1}{x^{2}+1}\dx;
+\qquad
+\text{(3)}\int\tan^{2}x\,\dx;
+\]
+\[
+\text{(4)}\int\sin^{2}\frac x2\,\dx;
+\qquad
+\text{(5)}\int\frac{1+\cos^{2}x}{\cos^{2}x}\dx;
+\qquad
+\text{(6)}\int 2^{x}e^{x}\,\dx;
+\]
+\[
+\text{(7)}\int\frac{(x+1)^{2}}{\sqrt x}\dx;
+\qquad
+\text{(8)}\int\frac{\dx}{\sin^{2}x\cos^{2}x}.
+\]
+
+\difbar{100}{全部只靠线性性质 + 恒等变形 + 基本表。(2)(7) 要先做除法或展开；(3)(5)(8) 要靠 $1=\sin^{2}x+\cos^{2}x$ 与 $\sec^{2}x-\tan^{2}x=1$ 把被积函数拆成表里的形状。做完对每一项求导验算。}
+\answerspace{12}
+
+\textbf{题目 2}（A2 · 原函数的概念与分段函数 · 难度 110）\quad
+(1) 已知 $f(x)$ 的一个原函数是 $\cos x$，求 $f(x)$ 与 $\displaystyle\int f(x)\dx$。
+
+(2) 已知 $\displaystyle\int f(x)\dx=\sin x+C$，求 $f(x)$。
+
+(3) 设 $f$ 在区间 $I$ 上连续，写出 $\D\!\left(\displaystyle\int f(x)\dx\right)$ 与 $\left(\displaystyle\int f(x)\dx\right)'$ 分别等于什么。
+
+(4) 设
+\[
+f(x)=\begin{cases}x, & x<0,\\ x^{2}, & x\ge 0,\end{cases}
+\qquad
+\text{求 }f\text{ 在 }(-\infty,+\infty)\text{ 上的原函数 }F(x).
+\]
+并说明：为什么两段上的任意常数必须是\emph{同一个}。
+
+\difbar{110}{(1) 要知道"原函数"与"被积函数"差一次求导，方向别弄反。(4) 的坑是两个：分段点要\emph{连续}（原函数连续），且分段点要\emph{可导}（左右导数都等于 $f(0)$）。两段各自带常数会导致原函数在 $0$ 处断开。}
+\answerspace{12}
+
+\subsection*{B 组 · 第一类换元（凑微分）}
+
+\textbf{题目 3}（B1 · 凑微分八道 · 难度 115）\quad 求下列不定积分：
+\[
+\text{(1)}\int(3x-2)^{10}\dx;
+\qquad
+\text{(2)}\int x(x^{2}+1)^{5}\dx;
+\qquad
+\text{(3)}\int\frac{\dx}{x^{2}+2x+5};
+\]
+\[
+\text{(4)}\int\frac{e^{\sqrt x}}{\sqrt x}\dx;
+\qquad
+\text{(5)}\int\frac{\dx}{x(1+\ln x)};
+\qquad
+\text{(6)}\int\frac{\sin x}{1+\cos^{2}x}\dx;
+\]
+\[
+\text{(7)}\int\cos^{3}x\,\dx;
+\qquad
+\text{(8)}\int\frac{\tan x}{\cos^{2}x}\dx.
+\]
+
+\difbar{115}{八道题对应八个"配方"：(1) $\dx=\frac13\D(3x-2)$；(2) $x\dx=\frac12\D(x^{2})$；(3) 先配方再凑 $\arctan$；(4) $\frac{\dx}{\sqrt x}=2\D(\sqrt x)$；(5) $\frac{\dx}{x}=\D(\ln x)$；(6) $\sin x\dx=-\D(\cos x)$；(7) 拆成 $\cos^{2}x\cdot\cos x$ 再把 $\cos^{2}x$ 写成 $1-\sin^{2}x$；(8) $\frac{\dx}{\cos^{2}x}=\D(\tan x)$。}
+\answerspace{13}
+
+\textbf{题目 4}（B2 · 凑微分里"要动手改造"的六道 · 难度 125）\quad 求下列不定积分：
+\[
+\text{(1)}\int\frac{\dx}{x^{2}-4};
+\qquad
+\text{(2)}\int\sec x\,\dx;
+\qquad
+\text{(3)}\int\frac{\dx}{1+e^{x}};
+\]
+\[
+\text{(4)}\int\sin^{2}x\cos^{2}x\,\dx;
+\qquad
+\text{(5)}\int\frac{\dx}{\sin x};
+\qquad
+\text{(6)}\int\cos^{2}x\,\dx.
+\]
+
+\difbar{125}{这六道都不能"直接看出"是哪个 $\du$，必须先改造被积函数：(1) 拆成 $\frac{1}{4}\left(\frac{1}{x-2}-\frac{1}{x+2}\right)$；(2)(5) 分子分母同乘一个因子，凑出 $\frac{\du}{u}$；(3) 拆成 $1-\frac{e^{x}}{1+e^{x}}$；(4)(6) 用倍角公式降幂。}
+\answerspace{14}
+
+\textbf{题目 5}（B3 · 抽象函数的凑微分 · 难度 130）\quad 设 $f$ 可导，求
+\[
+\text{(1)}\int f(x)f'(x)\,\dx;
+\qquad
+\text{(2)}\int\frac{f'(x)}{f(x)}\,\dx;
+\qquad
+\text{(3)}\int x f'(x^{2})\,\dx .
+\]
+(4) 把这三道的做法总结成一句"口诀"，并说明它为什么成立（用到今天卷首的哪一条？）。
+
+\difbar{130}{三道题都只有一个动作：把含 $f'$ 的部分整体认成一个微分。(1) $f'(x)\dx=\D f(x)$；(2) 同左，再凑 $\frac{\du}{u}$；(3) 注意 $x\dx=\frac12\D(x^{2})$，所以是"先凑 $x^{2}$，再把它当 $u$"。这里的"$f'$ 与 $\du$ 一对一"正是形式不变性。}
+\answerspace{12}
+
+\subsection*{C 组 · 第二类换元（自己引入变量）}
+
+\textbf{题目 6}（C1 · 根式代换 · 难度 115）\quad 求下列不定积分：
+\[
+\text{(1)}\int\frac{\dx}{1+\sqrt x};
+\qquad
+\text{(2)}\int\frac{x}{\sqrt{x+1}}\dx;
+\qquad
+\text{(3)}\int\frac{\dx}{\sqrt[3]{1+x}}.
+\]
+每道题都要写清：设了什么、$\dx$ 换成了什么、最后怎么回代。
+
+\difbar{115}{(1) 令 $t=\sqrt x$，则 $x=t^{2}$、$\dx=2t\,\dt$，被积函数变成有理式；(2) 令 $t=\sqrt{x+1}$，$\dx=2t\,\dt$；(3) 令 $t=\sqrt[3]{1+x}$ 或直接用幂函数公式——两种做法都试一下，比较哪个更快。}
+\answerspace{13}
+
+\textbf{题目 7}（C2 · 三角代换 · 难度 125）\quad 求下列不定积分（结果中不许留 $t$，必须回代到 $x$）：
+\[
+\text{(1)}\int\sqrt{4-x^{2}}\,\dx;
+\qquad
+\text{(2)}\int\frac{\dx}{\sqrt{x^{2}+4}};
+\qquad
+\text{(3)}\int\frac{\sqrt{x^{2}-4}}{x}\dx .
+\]
+
+\difbar{125}{(1) $x=2\sin t$；(2) $x=2\tan t$；(3) $x=2\sec t$。回代时别硬记：画一个直角三角形，把 $\sin t,\tan t,\sec t$ 用 $x$ 表示出来。(3) 的答案可以用 $\arccos\frac2x$ 也可以用 $\arctan\frac{\sqrt{x^{2}-4}}{2}$，两种都对。}
+\answerspace{14}
+
+\textbf{题目 8}（C3 · 先配方、再倒代换 · 难度 130）\quad 求下列不定积分：
+\[
+\text{(1)}\int\sqrt{3-2x-x^{2}}\,\dx;
+\qquad
+\text{(2)}\int\frac{\dx}{x\sqrt{x^{2}+1}};
+\qquad
+\text{(3)}\int\frac{\sqrt{a^{2}-x^{2}}}{x^{2}}\dx\quad(a>0).
+\]
+
+\difbar{130}{(1) 先配方成 $\sqrt{4-(x+1)^{2}}$，再令 $x+1=2\sin t$；(2) 倒代换 $x=\frac1t$，注意开方时 $t$ 的符号；(3) 也是倒代换，或者 $x=a\sin t$ 之后化简——两条路都走一遍，体会"分母次数高就用倒代换"这句话。}
+\answerspace{15}
+
+\newpage
+
+\section*{二、提示}
+
+\textbf{A1}\quad (1)(6) 直接分项；(2) 先做带余除法 $x^{4}+1=(x^{2}+1)(x^{2}-1)+2$；(3) $\tan^{2}x=\sec^{2}x-1$；(4) $\sin^{2}\frac x2=\frac{1-\cos x}2$；(5) 拆成 $\frac{1}{\cos^{2}x}+1$；(7) 展开成 $x^{3/2}+2x^{1/2}+x^{-1/2}$；(8) $\frac{1}{\sin^{2}x\cos^{2}x}=\frac{\sin^{2}x+\cos^{2}x}{\sin^{2}x\cos^{2}x}=\frac{1}{\cos^{2}x}+\frac{1}{\sin^{2}x}$。
+
+\textbf{A2}\quad (1) 原函数求导得被积函数；(4) 先分别求两段的原函数（各带一个常数），再用"在 $x=0$ 处连续"与"在 $x=0$ 处可导且导数等于 $f(0)$"两条定常数。
+
+\textbf{B1}\quad 见各题的配方，逐条对照卷首的清单。特别地 (3) 的 $x^{2}+2x+5=(x+1)^{2}+4$，(8) 的 $\frac{\dx}{\cos^{2}x}=\D(\tan x)$。
+
+\textbf{B2}\quad (2) $\sec x=\frac{\sec x(\sec x+\tan x)}{\sec x+\tan x}$；(5) $\frac{1}{\sin x}=\frac{\sin x}{1-\cos^{2}x}$，再拆成两个 $\frac{\du}{u}$；(3) $\frac{1}{1+e^{x}}=1-\frac{e^{x}}{1+e^{x}}$。
+
+\textbf{B3}\quad 三道的共同点是"$f'$ 出现的地方，正好配着一份 $\D f$"。第 (3) 道要先把 $x\dx$ 换成 $\frac12\D(x^{2})$，此时 $f'(x^{2})$ 就是 $\frac{\D f(x^{2})}{2x\dx}$ 里的那一份——把 $x^{2}$ 记成 $u$ 就一目了然。
+
+\textbf{C1}\quad 三道都用"把整个根式设成 $t$"。(3) 也可以不换元：$\int(1+x)^{-1/3}\dx$ 直接套幂函数公式。
+
+\textbf{C2}\quad 三角代换的标准流程：设代换 → 算 $\dx$ → 把根式化成三角函数 → 积分 → 画三角形回代。
+
+\textbf{C3}\quad (1) $3-2x-x^{2}=4-(x+1)^{2}$；(2) 令 $x=\frac1t$ 后 $\sqrt{x^{2}+1}=\frac{\sqrt{1+t^{2}}}{t}$（$t>0$ 时）；(3) 先试倒代换，看分母能否变简单。
+
+\section*{三、完整解答}
+
+\subsection*{A 组解答}
+
+\textbf{A1.}
+
+(1) 逐项积分：
+\[
+\int\left(3x^{2}-\frac2x+5e^{x}\right)\dx=x^{3}-2\ln|x|+5e^{x}+C .
+\]
+
+(2) 先做除法：$x^{4}+1=(x^{2}+1)(x^{2}-1)+2$，故
+\[
+\int\frac{x^{4}+1}{x^{2}+1}\dx=\int\left(x^{2}-1+\frac{2}{x^{2}+1}\right)\dx
+=\frac{x^{3}}{3}-x+2\arctan x+C .
+\]
+
+(3) $\tan^{2}x=\sec^{2}x-1$，故
+\[
+\int\tan^{2}x\,\dx=\int(\sec^{2}x-1)\dx=\tan x-x+C .
+\]
+
+(4) 用降幂公式 $\sin^{2}\frac x2=\dfrac{1-\cos x}{2}$：
+\[
+\int\sin^{2}\frac x2\,\dx=\frac12\int(1-\cos x)\dx=\frac x2-\frac{\sin x}{2}+C .
+\]
+
+(5) $\dfrac{1+\cos^{2}x}{\cos^{2}x}=\sec^{2}x+1$，故
+\[
+\int\frac{1+\cos^{2}x}{\cos^{2}x}\dx=\tan x+x+C .
+\]
+
+(6) $2^{x}e^{x}=(2e)^{x}$，故
+\[
+\int 2^{x}e^{x}\,\dx=\frac{(2e)^{x}}{\ln(2e)}+C=\frac{2^{x}e^{x}}{1+\ln 2}+C .
+\]
+
+(7) 展开：
+\[
+\frac{(x+1)^{2}}{\sqrt x}=x^{3/2}+2x^{1/2}+x^{-1/2},
+\]
+故
+\[
+\int\frac{(x+1)^{2}}{\sqrt x}\dx=\frac25x^{5/2}+\frac43x^{3/2}+2x^{1/2}+C
+=\frac{2\sqrt x}{15}\left(3x^{2}+10x+15\right)+C .
+\]
+
+(8) 用 $1=\sin^{2}x+\cos^{2}x$：
+\[
+\frac{1}{\sin^{2}x\cos^{2}x}=\frac{\sin^{2}x+\cos^{2}x}{\sin^{2}x\cos^{2}x}=\frac{1}{\cos^{2}x}+\frac{1}{\sin^{2}x},
+\]
+故
+\[
+\int\frac{\dx}{\sin^{2}x\cos^{2}x}=\tan x-\cot x+C .
+\]
+
+\medskip
+\textbf{A2.}
+
+(1) "$\cos x$ 是 $f$ 的一个原函数"意味着 $(\cos x)'=f(x)$，即
+\[
+f(x)=-\sin x .
+\]
+而按定义，$f$ 的全部原函数就是 $\cos x+C$：
+\[
+\int f(x)\dx=\cos x+C .
+\]
+（注意方向：\emph{原函数求导}得被积函数，不是反过来。）
+
+(2) 由定义，$\left(\sin x+C\right)'=\cos x$，故
+\[
+f(x)=\cos x .
+\]
+
+(3) 由不定积分的性质：
+\[
+\D\left(\int f(x)\dx\right)=f(x)\,\dx,\qquad
+\left(\int f(x)\dx\right)'=f(x).
+\]
+第一式是"微分形式"，第二式是"导数"；两式差一个 $\dx$，这正是今天的主题之一。
+
+(4) $x<0$ 时，$f(x)=x$ 的原函数是 $\dfrac{x^{2}}{2}+C_{1}$；$x\ge0$ 时，$f(x)=x^{2}$ 的原函数是 $\dfrac{x^{3}}{3}+C_{2}$。所以
+\[
+F(x)=\begin{cases}\dfrac{x^{2}}{2}+C_{1}, & x<0,\\[4pt] \dfrac{x^{3}}{3}+C_{2}, & x\ge 0.\end{cases}
+\]
+
+\emph{为什么要 $C_{1}=C_{2}$}：原函数必须\emph{可导}，可导必\emph{连续}，特别地要在 $x=0$ 处连续。而
+\[
+\lim_{x\to0^{-}}F(x)=C_{1},\qquad \lim_{x\to0^{+}}F(x)=C_{2},
+\]
+连续要求 $C_{1}=C_{2}$。取共同值记作 $C$，还需检查 $x=0$ 处可导且 $F'(0)=f(0)=0$：
+\[
+F_{-}'(0)=\lim_{x\to0^{-}}\frac{\frac{x^{2}}{2}+C-C}{x}=0,\qquad
+F_{+}'(0)=\lim_{x\to0^{+}}\frac{\frac{x^{3}}{3}+C-C}{x}=0,
+\]
+两者相等且等于 $f(0)$，故
+\[
+\boxed{F(x)=\begin{cases}\dfrac{x^{2}}{2}+C, & x<0,\\[4pt] \dfrac{x^{3}}{3}+C, & x\ge0.\end{cases}}
+\]
+若在两段各取一个任意常数，$F$ 在 $0$ 处就断开，从而不可导，也就不是原函数了。
+
+\subsection*{B 组解答}
+
+\textbf{B1.}
+
+(1) $\dx=\frac13\D(3x-2)$，故
+\[
+\int(3x-2)^{10}\dx=\frac13\cdot\frac{(3x-2)^{11}}{11}+C=\frac{(3x-2)^{11}}{33}+C .
+\]
+
+(2) $x\dx=\frac12\D(x^{2}+1)$，令 $u=x^{2}+1$：
+\[
+\int x(x^{2}+1)^{5}\dx=\frac12\int u^{5}\,\du=\frac{u^{6}}{12}+C=\frac{(x^{2}+1)^{6}}{12}+C .
+\]
+
+(3) 配方：$x^{2}+2x+5=(x+1)^{2}+4$。令 $u=x+1$，$\dx=\du$：
+\[
+\int\frac{\dx}{(x+1)^{2}+4}=\frac12\arctan\frac{x+1}{2}+C .
+\]
+
+(4) $\dfrac{\dx}{\sqrt x}=2\D(\sqrt x)$，令 $u=\sqrt x$：
+\[
+\int\frac{e^{\sqrt x}}{\sqrt x}\dx=2\int e^{u}\,\du=2e^{\sqrt x}+C .
+\]
+
+(5) $\dfrac{\dx}{x}=\D(\ln x)$，令 $u=1+\ln x$：
+\[
+\int\frac{\dx}{x(1+\ln x)}=\int\frac{\du}{u}=\ln|1+\ln x|+C .
+\]
+
+(6) $\sin x\,\dx=-\D(\cos x)$，令 $u=\cos x$：
+\[
+\int\frac{\sin x}{1+\cos^{2}x}\dx=-\int\frac{\du}{1+u^{2}}=-\arctan(\cos x)+C .
+\]
+
+(7) 拆开：$\cos^{3}x=\cos^{2}x\cdot\cos x=(1-\sin^{2}x)\cos x$，故
+\[
+\int\cos^{3}x\,\dx=\int(1-\sin^{2}x)\D(\sin x)=\sin x-\frac{\sin^{3}x}{3}+C .
+\]
+
+(8) $\dfrac{\dx}{\cos^{2}x}=\D(\tan x)$，令 $u=\tan x$：
+\[
+\int\frac{\tan x}{\cos^{2}x}\dx=\int u\,\du=\frac{\tan^{2}x}{2}+C .
+\]
+（写成 $\frac{1}{2\cos^{2}x}+C$ 或 $\frac{\sec^{2}x}{2}+C$ 也是对的，它们与 $\frac{\tan^{2}x}{2}+C$ 只差一个常数 $\frac12$。）
+
+\medskip
+\textbf{B2.}
+
+(1) 拆成部分分式（先通分验算）：
+\[
+\frac{1}{x^{2}-4}=\frac{1}{(x-2)(x+2)}=\frac14\left(\frac{1}{x-2}-\frac{1}{x+2}\right),
+\]
+故
+\[
+\int\frac{\dx}{x^{2}-4}=\frac14\ln|x-2|-\frac14\ln|x+2|+C
+=\frac14\ln\left|\frac{x-2}{x+2}\right|+C .
+\]
+
+(2) 分子分母同乘 $\sec x+\tan x$：
+\[
+\sec x=\frac{\sec x(\sec x+\tan x)}{\sec x+\tan x}=\frac{\sec^{2}x+\sec x\tan x}{\sec x+\tan x}.
+\]
+分子恰好是分母的导数，于是
+\[
+\int\sec x\,\dx=\ln|\sec x+\tan x|+C .
+\]
+
+(3) 拆：$\dfrac{1}{1+e^{x}}=1-\dfrac{e^{x}}{1+e^{x}}$，而 $e^{x}\dx=\D(1+e^{x})$，故
+\[
+\int\frac{\dx}{1+e^{x}}=\int\dx-\int\frac{\D(1+e^{x})}{1+e^{x}}
+=x-\ln(1+e^{x})+C .
+\]
+
+(4) 用降幂与倍角：$\sin^{2}x\cos^{2}x=\dfrac14\sin^{2}2x=\dfrac{1-\cos4x}{8}$，故
+\[
+\int\sin^{2}x\cos^{2}x\,\dx=\frac18\int(1-\cos4x)\dx=\frac x8-\frac{\sin 4x}{32}+C .
+\]
+
+(5) $\dfrac{1}{\sin x}=\dfrac{\sin x}{1-\cos^{2}x}$，令 $u=\cos x$，$\du=-\sin x\dx$：
+\[
+\int\frac{\dx}{\sin x}=-\int\frac{\du}{1-u^{2}}=-\frac12\ln\left|\frac{1+u}{1-u}\right|+C
+=\frac12\ln\left|\frac{1-\cos x}{1+\cos x}\right|+C .
+\]
+由半角公式 $\dfrac{1-\cos x}{1+\cos x}=\tan^{2}\dfrac x2$，所以也可以写成
+\[
+\boxed{\int\frac{\dx}{\sin x}=\ln\left|\tan\frac x2\right|+C ,}
+\]
+两种写法只差一个常数。
+
+(6) 降幂：$\cos^{2}x=\dfrac{1+\cos2x}{2}$，故
+\[
+\int\cos^{2}x\,\dx=\frac x2+\frac{\sin 2x}{4}+C .
+\]
+
+\medskip
+\textbf{B3.}
+
+(1) 把 $f'(x)\dx$ 整体看成 $\D f(x)$，令 $u=f(x)$：
+\[
+\int f(x)f'(x)\dx=\int u\,\du=\frac{u^{2}}{2}+C=\frac{f^{2}(x)}{2}+C .
+\]
+
+(2) 同理，$\dfrac{f'(x)\dx}{f(x)}=\dfrac{\du}{u}$：
+\[
+\int\frac{f'(x)}{f(x)}\dx=\ln|f(x)|+C .
+\]
+
+(3) 先凑 $x^{2}$：$x\dx=\frac12\D(x^{2})$，令 $u=x^{2}$：
+\[
+\int x f'(x^{2})\dx=\frac12\int f'(u)\,\du=\frac12 f(x^{2})+C .
+\]
+
+(4) \textbf{口诀}："\emph{谁的导数在分子，就把谁整个设成 $u$}。"也就是：见到 $\dfrac{g'(x)}{g(x)}$、$g(x)g'(x)$、$g'(x)\dx$ 这类形状，一律令 $u=g(x)$，此时 $\du=g'(x)\dx$ 恰好把外面的因子全部吸收进去。
+
+它成立的依据是卷首那条\emph{一阶微分形式不变性}：$\D f=f'(u)\du$ 与 $u$ 的身份无关。所以"$f'(x)\dx$ 就是 $\D f$"这句话对抽象函数 $f$ 同样有效，不需要知道 $f$ 长什么样。
+
+\subsection*{C 组解答}
+
+\textbf{C1.}
+
+(1) 令 $t=\sqrt x$，则 $x=t^{2}$，$\dx=2t\,\dt$：
+\[
+\int\frac{\dx}{1+\sqrt x}=\int\frac{2t\,\dt}{1+t}=2\int\left(1-\frac{1}{1+t}\right)\dt=2t-2\ln(1+t)+C .
+\]
+回代 $t=\sqrt x$：
+\[
+\boxed{\int\frac{\dx}{1+\sqrt x}=2\sqrt x-2\ln(1+\sqrt x)+C .}
+\]
+
+(2) 令 $t=\sqrt{x+1}$，则 $x=t^{2}-1$，$\dx=2t\,\dt$：
+\[
+\int\frac{x}{\sqrt{x+1}}\dx=\int\frac{t^{2}-1}{t}\cdot 2t\,\dt=2\int(t^{2}-1)\dt=\frac{2t^{3}}{3}-2t+C .
+\]
+回代：
+\[
+\boxed{\int\frac{x}{\sqrt{x+1}}\dx=\frac{2}{3}(x+1)^{3/2}-2\sqrt{x+1}+C=\frac23(x-2)\sqrt{x+1}+C .}
+\]
+（最后一式是把 $2\sqrt{x+1}$ 提出来：$\frac23(x+1)-2=\frac23(x-2)$。）
+
+(3) 令 $t=\sqrt[3]{1+x}$，则 $x=t^{3}-1$，$\dx=3t^{2}\dt$，于是
+\[
+\int\frac{\dx}{\sqrt[3]{1+x}}=\int\frac{3t^{2}}{t}\dt=3\int t\,\dt=\frac{3t^{2}}{2}+C=\frac32(1+x)^{2/3}+C .
+\]
+\emph{更快的一条路}：把 $\dfrac{1}{\sqrt[3]{1+x}}=(1+x)^{-1/3}$ 直接套幂函数公式，令 $u=1+x$：
+\[
+\int(1+x)^{-1/3}\dx=\frac{(1+x)^{2/3}}{2/3}+C=\frac32(1+x)^{2/3}+C ,
+\]
+结果相同。凡"一次式的负分数次幂"，直接套公式比换元快。
+
+\medskip
+\textbf{C2.}
+
+(1) 令 $x=2\sin t$，$t\in\left[-\frac\pi2,\frac\pi2\right]$，则 $\dx=2\cos t\,\dt$，$\sqrt{4-x^{2}}=2\cos t$（因为 $\cos t\ge0$）：
+\[
+\int\sqrt{4-x^{2}}\,\dx=\int 2\cos t\cdot2\cos t\,\dt=4\int\cos^{2}t\,\dt
+=4\left(\frac t2+\frac{\sin 2t}{4}\right)+C=2t+\sin 2t+C .
+\]
+用 $\sin 2t=2\sin t\cos t=2\cdot\dfrac x2\cdot\dfrac{\sqrt{4-x^{2}}}{2}=\dfrac{x\sqrt{4-x^{2}}}{2}$ 与 $t=\arcsin\dfrac x2$ 回代：
+\[
+\boxed{\int\sqrt{4-x^{2}}\,\dx=\frac x2\sqrt{4-x^{2}}+2\arcsin\frac x2+C .}
+\]
+
+(2) 令 $x=2\tan t$，$t\in\left(-\frac\pi2,\frac\pi2\right)$，则 $\dx=2\sec^{2}t\,\dt$，$\sqrt{x^{2}+4}=2\sec t$：
+\[
+\int\frac{\dx}{\sqrt{x^{2}+4}}=\int\frac{2\sec^{2}t}{2\sec t}\dt=\int\sec t\,\dt=\ln|\sec t+\tan t|+C .
+\]
+回代 $\tan t=\dfrac x2$，$\sec t=\dfrac{\sqrt{x^{2}+4}}{2}$：
+\[
+\boxed{\int\frac{\dx}{\sqrt{x^{2}+4}}=\ln\left(\frac{\sqrt{x^{2}+4}}{2}+\frac x2\right)+C
+=\ln\left(x+\sqrt{x^{2}+4}\right)+C'}
+\]
+（最后的常数 $C'=C-\ln2$ 并入了 $C$。）
+
+(3) 令 $x=2\sec t$（取 $x>2$，$t\in\left(0,\frac\pi2\right)$），则 $\dx=2\sec t\tan t\,\dt$，$\sqrt{x^{2}-4}=2\tan t$：
+\[
+\int\frac{\sqrt{x^{2}-4}}{x}\dx=\int\frac{2\tan t}{2\sec t}\cdot2\sec t\tan t\,\dt=2\int\tan^{2}t\,\dt=2(\tan t-t)+C .
+\]
+回代 $\tan t=\dfrac{\sqrt{x^{2}-4}}{2}$，$t=\arccos\dfrac2x$：
+\[
+\boxed{\int\frac{\sqrt{x^{2}-4}}{x}\dx=\sqrt{x^{2}-4}-2\arccos\frac2x+C .}
+\]
+若用 $t=\arctan\dfrac{\sqrt{x^{2}-4}}{2}$ 回代（两者在 $x>2$ 上只差常数），也可写成
+\[
+\sqrt{x^{2}-4}-2\arctan\frac{\sqrt{x^{2}-4}}{2}+C .
+\]
+
+\emph{验算}：对 $\sqrt{x^{2}-4}-2\arccos\dfrac2x$ 求导，第一项给 $\dfrac{x}{\sqrt{x^{2}-4}}$，第二项给
+$-2\cdot\dfrac{-1}{\sqrt{1-4/x^{2}}}\cdot\left(-\dfrac{2}{x^{2}}\right)=-\dfrac{4}{x\sqrt{x^{2}-4}}$，两项合并即 $\dfrac{\sqrt{x^{2}-4}}{x}$。
+
+\medskip
+\textbf{C3.}
+
+(1) 先配方：$3-2x-x^{2}=4-(x+1)^{2}$。令 $u=x+1$，$\du=\dx$，则
+\[
+\int\sqrt{3-2x-x^{2}}\,\dx=\int\sqrt{4-u^{2}}\,\du .
+\]
+由 C2(1) 的结果（把 $x$ 换成 $u$）：
+\[
+\int\sqrt{4-u^{2}}\,\du=\frac u2\sqrt{4-u^{2}}+2\arcsin\frac u2+C .
+\]
+回代 $u=x+1$ 并注意 $\sqrt{4-u^{2}}=\sqrt{3-2x-x^{2}}$：
+\[
+\boxed{\int\sqrt{3-2x-x^{2}}\,\dx=\frac{x+1}{2}\sqrt{3-2x-x^{2}}+2\arcsin\frac{x+1}{2}+C .}
+\]
+
+(2) 倒代换：令 $x=\dfrac1t$（先设 $x>0$，此时 $t>0$），则 $\dx=-\dfrac{\dt}{t^{2}}$，
+\[
+\sqrt{x^{2}+1}=\sqrt{\frac{1}{t^{2}}+1}=\frac{\sqrt{1+t^{2}}}{t}\quad(t>0).
+\]
+代入：
+\[
+\int\frac{\dx}{x\sqrt{x^{2}+1}}
+=\int\frac{-\dt/t^{2}}{\frac1t\cdot\frac{\sqrt{1+t^{2}}}{t}}
+=-\int\frac{\dt}{\sqrt{1+t^{2}}}=-\ln\left(t+\sqrt{1+t^{2}}\right)+C .
+\]
+回代 $t=\dfrac1x$：
+\[
+\boxed{\int\frac{\dx}{x\sqrt{x^{2}+1}}=-\ln\left(\frac1x+\frac{\sqrt{x^{2}+1}}{|x|}\right)+C
+=-\ln\frac{1+\sqrt{x^{2}+1}}{x}+C\quad(x>0).}
+\]
+（$x<0$ 时同理，结果在形式上多一个符号，可合并写成 $-\ln\left|\dfrac{1+\sqrt{x^{2}+1}}{x}\right|+C$。）
+
+(3) 令 $x=a\sin t$，$t\in\left(0,\frac\pi2\right)$，则 $\dx=a\cos t\,\dt$，$\sqrt{a^{2}-x^{2}}=a\cos t$：
+\[
+\int\frac{\sqrt{a^{2}-x^{2}}}{x^{2}}\dx=\int\frac{a\cos t}{a^{2}\sin^{2}t}\cdot a\cos t\,\dt
+=\int\frac{\cos^{2}t}{\sin^{2}t}\dt=\int\left(\csc^{2}t-1\right)\dt=-\cot t-t+C .
+\]
+回代：$\sin t=\dfrac xa$，$\cot t=\dfrac{\sqrt{a^{2}-x^{2}}}{x}$，$t=\arcsin\dfrac xa$，故
+\[
+\boxed{\int\frac{\sqrt{a^{2}-x^{2}}}{x^{2}}\dx=-\frac{\sqrt{a^{2}-x^{2}}}{x}-\arcsin\frac xa+C .}
+\]
+\emph{倒代换也走得通}：令 $x=\dfrac1t$，则 $\sqrt{a^{2}-x^{2}}=\dfrac{\sqrt{a^{2}t^{2}-1}}{t}$，被积式变成 $t\sqrt{a^{2}t^{2}-1}\cdot\left(-\dfrac{\dt}{t^{2}}\right)$，
+即 $-\displaystyle\int\frac{\sqrt{a^{2}t^{2}-1}}{t}\dt$，再令 $u=\sqrt{a^{2}t^{2}-1}$ 即可；两条路的结果相同，倒代换的计算量略大一些。
+这说明"分母次数高就用倒代换"只是一条经验，不是铁律——先看哪条路能把根式变简单。
+
+\vspace{10pt}
+\begin{center}
+{\small\color{gray}—— 本日要点回顾 ——}
+
+\begin{minipage}{0.96\textwidth}
+\small
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item 不定积分是微分的逆运算：$\displaystyle\int f\dx=F+C\iff \D F=f\dx$。所以 $\dx$ 是"被求的那个微分"的一部分。
+\item 基本积分法：线性性质 + 恒等变形（除法、展开、$1=\sin^{2}+\cos^{2}$、$\tan^{2}=\sec^{2}-1$、降幂）+ 基本表。
+\item 第一类换元就是"收"：把 $g'(x)\dx$ 认成 $\du$。八种配方（卷首清单）要熟到能一眼认出。
+\item 第二类换元就是"换"：自己设 $x=\varphi(t)$，$\dx=\varphi'(t)\dt$，最后必须回代。
+  三种三角代换对应三种根式，二次式先配方，一次根式一律"整根设 $t$"，分母次数高时试倒代换。
+\item 两类换元合法的依据是同一条：一阶微分形式不变性 $\D f=f'(u)\du$。
+\item 验算习惯：把结果求导，看是否回到被积函数。这一条能挡住绝大多数符号错误。
+\end{itemize}
+\end{minipage}
+\end{center}
+
+\end{document}

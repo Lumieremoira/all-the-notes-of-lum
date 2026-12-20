@@ -1,0 +1,773 @@
+% !TEX program = xelatex
+% ============================================================
+%  数学每日一题  ·  Day 02
+%  知识点：函数极限、数列极限、无穷小与无穷大
+%  编译：xelatex MathDaily_Day02.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.4cm,right=2.4cm,top=2.6cm,bottom=2.4cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+
+\theoremstyle{definition}
+\newtheorem{problem}{题目}
+\newtheorem*{remark}{注}
+\theoremstyle{plain}
+\newtheorem*{lemma*}{引理}
+
+% ---------- 难度标尺 ----------
+\newcommand{\difbar}[2]{%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \draw[deepred,line width=1.3pt] ({#1*10/200},-0.22) -- ({#1*10/200},0.22);
+    \node[above,font=\scriptsize,deepred] at ({#1*10/200},0.22) {本题 #1};
+  \end{tikzpicture}\\[3pt]
+  {\small 参照系：#2}
+  \end{center}
+}
+
+\newcommand{\difbarnone}[2]{%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \node[above,font=\scriptsize,deepblue] at (5,0.26) {#1};
+    \node[below,font=\scriptsize,gray] at (5,-0.42) {\textit{（不落入标尺）}};
+  \end{tikzpicture}\\[3pt]
+  {\small 参照系：#2}
+  \end{center}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 02}
+\fancyhead[R]{\small\color{deepblue}函数极限 · 数列极限 · 无穷小与无穷大}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=3pt,topsep=3pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+
+\begin{document}
+
+% ==================== 抬头 ====================
+\begin{center}
+  {\LARGE\bfseries\color{deepblue} 数学每日一题}\\[6pt]
+  {\large Day 02 \quad|\quad 函数极限 · 数列极限 · 无穷小与无穷大}\\[4pt]
+  {\small 基准：Day 01 的 B 题 $=100$}\\[8pt]
+\end{center}
+\vspace{-6pt}
+\hrule
+\vspace{8pt}
+
+\noindent\textbf{本日安排}
+\begin{itemize}
+  \item \textbf{A 题（计算 · 难度 60）}：以课上的函数 $f(x)=\dfrac1x\sin\dfrac1x$ 为背景做\emph{数列极限计算}。
+        只用定义与基本不等式，不涉及未学的求极限方法；切入点是"沿不同子列走，函数形态完全不同"。
+  \item \textbf{B 题（证明 · 难度 130）}：综合运用函数极限与数列极限的性质，核心是一个
+        \emph{量词顺序}问题——"每点都有有限极限"究竟能推出什么。需要自己想出反例所在的层次，
+        并最终与 Day 01 的"局部有界"接上。
+\end{itemize}
+
+% ==================== 题目 ====================
+\section*{一、题目}
+
+\begin{problem}[A 题 · 数列极限的计算 · 难度 60]
+沿用课上的函数
+\[
+f:(0,1]\longrightarrow\mathbb{R},\qquad f(x)=\frac1x\sin\frac1x .
+\]
+\begin{enumerate}[label=(\arabic*)]
+  \item 取 $x_n=\dfrac{1}{n\pi}$，求 $f(x_n)$ 与 $\displaystyle\lim_{n\to\infty}f(x_n)$。
+  \item 取 $y_n=\dfrac{1}{n\pi+\frac\pi2}$，求 $\bigl|f(y_n)\bigr|$ 的表达式，
+        并求出最小的正整数 $n_0$，使得 $n\ge n_0$ 时 $\bigl|f(y_n)\bigr|>1000$；
+        再对一般的 $G>0$ 写出 $n_0$。
+  \item 取 $z_n=\dfrac{1}{n\pi+\frac\pi4}$，求 $\bigl|f(z_n)\bigr|$；比较 $\bigl|f(z_n)\bigr|$
+        与 $\bigl|f(y_n)\bigr|$ 的大小（对每个 $n$），并求
+        $\displaystyle\lim_{n\to\infty}\frac{\bigl|f(z_n)\bigr|}{\bigl|f(y_n)\bigr|}$。
+  \item 判断 $\displaystyle\lim_{x\to0^+}f(x)$ 是否存在、是否为 $+\infty$。
+        （只要求结论与一句理由。）
+\end{enumerate}
+\end{problem}
+
+\difbar{60}{A 题以课例的函数为背景，但问法是"沿子列计算"，比课例的取点反证只多一步整理；
+基础好约 15 分钟可完成，故定 60（比课例略高，但不需要新方法）。}
+
+\begin{problem}[B 题 · 函数极限与数列极限的性质 · 难度 130]
+围绕一个量词问题展开：
+\textbf{“函数在每个点处都有有限的极限”这一条件，究竟能推出函数的什么性质？}
+请注意区分"每个点"与"整个区间"，以及"有限区间"与"无穷远处"。
+
+\medskip
+\noindent\textbf{(1) 逐点 $\Rightarrow$ 局部.}\;
+设 $f$ 在 $x_0$ 处有有限极限 $L=\lim\limits_{x\to x_0}f(x)\in\mathbb{R}$。
+证明：存在 $\delta>0$ 与 $M<\infty$，使得
+\[
+0<|x-x_0|<\delta\ \Longrightarrow\ |f(x)|\le M .
+\]
+（即"极限存在"能给出\textbf{一个邻域内}的统一控制。请写清你取的是哪个 $\varepsilon$。）
+
+\medskip
+\noindent\textbf{(2) 局部 $\Rightarrow$ 整体？}\;
+\begin{enumerate}[label=(\alph*)]
+  \item 设 $f$ 在\emph{闭区间} $[a,b]$ 的每一点处都有有限极限。
+        证明：$f$ 在 $[a,b]$ 上\textbf{有界}。
+  \item 若把 $[a,b]$ 换成\emph{半开区间} $(0,1]$，结论还成立吗？
+        证明或举出反例。
+  \item 综合 (a)(b)，一句话说明：造成两者差别的原因是什么。
+\end{enumerate}
+
+\medskip
+\noindent\textbf{(3) 一个精细的反例：每点极限存在，却在每个子区间上无界.}\;
+本小问要用到"复合"与"极限存在"的相互作用。
+\begin{enumerate}[label=(\alph*)]
+  \item 证明：若 $g$ 在 $\mathbb{R}$ 上连续且无界，则 $h(x)=g(1/x)$ 在 $(0,1]$ 上连续，
+        且存在数列 $t_n\to0^+$ 使 $|h(t_n)|\to+\infty$；
+        再证明：若 $g$ 连续无界，则 $\lim_{x\to0^+}h(x)$ 一定不存在。
+  \item 现在反过来问：能否构造 $g:\mathbb{R}\to\mathbb{R}$，使得
+        \begin{itemize}
+          \item $g$ 在\textbf{每一点} $y_0\in\mathbb{R}$ 处都有有限的极限 $\lim_{y\to y_0}g(y)$；
+          \item $g$ 在 $(0,+\infty)$ 上\textbf{无界}？
+        \end{itemize}
+        若存在，请显式构造（提示：可让 $g$ 在一个趋于 $+\infty$ 的点列取大值，
+        同时保证每个点处的极限仍为有限值）；若不存在，请证明。
+        明确写出你构造的 $g$ 满足"每点极限存在"的验证过程。
+  \item 用 (b) 的 $g$ 与 (a) 的复合 $h(x)=g(1/x)$，求出两个数列 $u_n,v_n\to0^+$，
+        使 $h(u_n)\to0$ 而 $h(v_n)\to+\infty$，并判断 $\lim_{x\to0^+}h(x)$ 是否存在。
+\end{enumerate}
+
+\medskip
+\noindent\textbf{(4) 条件的强弱（与 Day 01 对照）.}\;
+设 $f$ 在 $(0,1]$ 上有定义。
+\begin{enumerate}[label=(\alph*)]
+  \item 证明：若 $\lim\limits_{x\to0^+}f(x)=L$（有限），则存在 $\delta>0$ 使 $f$ 在 $(0,\delta)$ 上有界。
+  \item 反过来：若 $f$ 在 $(0,\delta)$ 上有界，能否断定 $\lim\limits_{x\to0^+}f(x)$ 存在？
+        举例说明，并据此填出下列两个箭头中哪些成立：
+        \[
+        \text{“极限存在”}\ \square\ \text{“局部有界”},
+        \qquad
+        \text{“局部有界”}\ \square\ \text{“极限存在”}.
+        \]
+        联系 Day 01 的结论"局部有界 $\Rightarrow$ 在紧区间上有界"，说明
+        \textbf{Day 01 与 Day 02 的知识点在这里是如何接上的}。
+\end{enumerate}
+\end{problem}
+
+\difbar{130}{B 题(2)(a) 需要有限子覆盖（紧性），(3)(b) 需要自己设计一个"每点极限仍有限、
+整体无界"的函数，并把复合与数列极限串起来——比课例的"取点否证"多两层构造，故定 130。}
+
+\begin{problem}[C 题 · 极限运算法则的计算 · 难度 110（补充）]
+本小题只用 1.5 节的方法：\textbf{四则运算法则（含使用条件）、有理分式的代入法、
+$0/0$ 与 $\infty/\infty$ 未定式的处理（消去零因子、分子有理化、分子分母同除以最高次幂）、
+复合函数极限的变量代换法、以及无穷小与无穷大的关系}。
+\emph{不使用导数（L'Hôpital 法则）与 Taylor 展开。}
+
+\medskip
+\noindent\textbf{(1) 有理分式：先看条件，再算参数.}\;
+设 $a,b$ 为常数。
+\begin{enumerate}[label=(\arabic*)]
+  \item 求 $a,b$，使得 $\displaystyle\lim_{x\to\infty}\frac{(a-1)x^2+bx+1}{x+2}=3$。
+  \item 求 $a,b$，使得 $\displaystyle\lim_{x\to\infty}\frac{(a-1)x^2+bx+1}{x+2}=1$。
+\end{enumerate}
+（注意：分母的最高次幂只有 $1$，而分子含 $x^2$ 项——先判断什么情况下极限才是有限的。）
+
+\medskip
+\noindent\textbf{(2) 根式：$\infty-\infty$ 型的处理.}\;
+\begin{enumerate}[label=(\arabic*)]
+  \item 求 $\displaystyle\lim_{n\to\infty}\Bigl(\sqrt{n^2+2n+3}-\sqrt{n^2-n+1}\Bigr)$。
+  \item 求常数 $k$，使得 $\displaystyle\lim_{n\to\infty}n\Bigl(\sqrt{n^2+kn+1}-n\Bigr)=1$。
+  \item 设 $a$ 为常数，求 $\displaystyle\lim_{n\to\infty}
+        \Bigl(\sqrt{n^2+2an+a^2+3}-n\Bigr)$（答案用 $a$ 表示）；
+        再求 $a$，使得该极限等于 $2$。
+\end{enumerate}
+
+\medskip
+\noindent\textbf{(3) 复合函数的极限：定理的使用条件为何不能省.}\;
+沿用课上的复合函数极限运算法则：设
+\[
+\lim_{x\to x_0}g(x)=u_0,\qquad \lim_{u\to u_0}f(u)=A,
+\]
+\emph{且存在 $\delta_0>0$，当 $0<|x-x_0|<\delta_0$ 时 $g(x)\ne u_0$}，则
+$\lim\limits_{x\to x_0}f[g(x)]=A$。
+
+定义
+\[
+f(u)=\begin{cases}u,& u\ne1,\\[2pt] 99,& u=1,\end{cases}
+\qquad\text{于是 }\lim_{u\to1}f(u)=1 .
+\]
+\begin{enumerate}[label=(\arabic*)]
+  \item 取 $g(x)\equiv1$（常函数），求 $\lim\limits_{x\to0}f[g(x)]$，
+        并与 $\lim\limits_{u\to1}f(u)$ 比较。定理的结论成立吗？哪一条假设被破坏了？
+  \item 取 $g(x)=1+(x-1)^2$，验证定理的\emph{全部}假设都满足，并求出
+        $\lim\limits_{x\to1}f[g(x)]$。
+  \item 取 $x_0=0$、$u_0=1$、$g(x)=1+x\sin\dfrac1x$。验证
+        $\lim\limits_{x\to0}g(x)=1$；
+        证明此时\emph{不存在} $\delta_0>0$ 使 $0<|x|<\delta_0$ 时恒有 $g(x)\ne1$；
+        并证明 $\lim\limits_{x\to0}f[g(x)]$ \textbf{不存在}。
+\end{enumerate}
+\end{problem}
+
+\difbar{110}{C 题全部使用 1.5 节的方法，但把"代入法"升级为"先查条件、再定参数"，
+并在 (2)(3) 中要求处理 $\infty-\infty$ 型与检验复合定理的假设——比课例的单个例题多 2–3 步衔接，故定 110。}
+
+\newpage
+% ==================== 提示 ====================
+\section*{二、提示（先自己做，再看解答）}
+
+\noindent\textbf{A 题提示}
+\begin{itemize}
+  \item (1) $\sin(n\pi)=0$——这一列取到的值恒为同一个常数。
+  \item (2) $\sin\bigl(n\pi+\frac\pi2\bigr)=(-1)^n$，其绝对值为 $1$；解的是关于 $n$ 的一次不等式。
+  \item (3) $\bigl|\sin\bigl(n\pi+\frac\pi4\bigr)\bigr|=\frac{\sqrt2}{2}$，与 (2) 只差一个固定倍数；
+        $\frac{a n+b}{cn+d}$ 型比值的极限用"分子分母同除 $n$"。
+  \item (4) 两条子列一条恒为 $0$、一条趋于无穷，不可能是同一个有限值。
+\end{itemize}
+
+\noindent\textbf{B 题提示}
+\begin{itemize}
+  \item (1) 把 $\varepsilon$ 取成一个\emph{具体}的正数（$\varepsilon=1$ 最省事），
+        再用三角不等式 $|f(x)|\le|f(x)-L|+|L|$。
+  \item (2)(a) 用 (1) 得到每点的开邻域，这些邻域覆盖 $[a,b]$，取\emph{有限}子覆盖，
+        对有限个界取最大值。(b) 想想 $f(x)=1/x$：它在哪个点处失效？
+  \item (3)(a) $g$ 无界给出一列 $y_n\to$ 使 $|g(y_n)|\to\infty$，令 $t_n=1/y_n$。
+        极限不存在：用 Heine 归结原则，找两条极限不同的子列。
+  \item (3)(b) 关键想法：让 $g$ 只在\emph{孤立}的一列点上取大值，其余处取 $0$。
+        但这样在那些点处极限会变成 $0\ne$ 该点的值——你要检查这\emph{不影响}"极限存在且有限"；
+        若要更自然，可让大值出现在一段小区间上并让两侧衔接好。
+  \item (4)(b) $\sin\frac1x$ 在 $x\to0^+$ 时有界但不收敛。
+\end{itemize}
+
+\noindent\textbf{C 题提示}
+\begin{itemize}
+  \item (1) 分母次数是 $1$。若分子保留 $x^2$ 项，则当 $x\to\infty$ 时整体像 $x$ 一样发散，
+        极限不可能是有限数。所以\emph{首要条件}是 $x^2$ 的系数为零；此后用"分子分母同除以 $x$"，
+        极限值就等于分子分母最高次系数之比。两小问的区别在于：一个的答案唯一，另一个——
+        请自己检查是否真的能得到 $1$。
+  \item (2)(i)(ii) 都是 $\infty-\infty$ 型：分子有理化（乘共轭）把它变成 $\frac{\infty}{\infty}$，
+        再"分子分母同除以 $n$"（(ii) 中要除以 $n^2$，见解答）。
+  \item (2)(iii) 先看被开方式子是否为完全平方的"近似"：
+        $n^2+2an+a^2=(n+a)^2$，所以
+        \[
+        \sqrt{n^2+2an+a^2+3}=\sqrt{(n+a)^2+3}=(n+a)\sqrt{1+\frac{3}{(n+a)^2}},
+        \]
+        再用 $(1+t)^{1/2}$ 在 $t\to0$ 时的\emph{线性}近似 $\sqrt{1+t}\approx1+\frac t2$
+        （这是一个可以直接验证的极限：$\lim_{t\to0}\frac{\sqrt{1+t}-1}{t}=\frac12$，属课上例 5 的同型）。
+        若不用近似，也可直接有理化：把 $\sqrt{(n+a)^2+3}-n$ 写成
+        $\frac{(n+a)^2+3-n^2}{\sqrt{(n+a)^2+3}+n}$ 再同除以 $n$。
+  \item (3)(i) 常函数代入后 $f(g(x))\equiv f(1)=99$——极限与 $\lim_{u\to1}f(u)=1$ 不同。
+  \item (3)(ii) 关键是 $x\ne1$ 时 $(x-1)^2>0$，故 $g(x)>1$，取 $\delta_0=1$ 即可。
+  \item (3)(iii) 取 $x_k=\frac1{k\pi}$，则 $\sin\frac1{x_k}=0$，于是 $g(x_k)=1$ 而
+        $f[g(x_k)]=99$；再取一列使 $g\ne1$ 的点，比较两列的极限。
+\end{itemize}
+
+\newpage
+% ==================== 解答 ====================
+\section*{三、完整解答}
+
+\subsection*{A 题解答（数列极限的计算）}
+
+\noindent\textbf{(1)}\; 由 $\frac{1}{x_n}=n\pi$ 得
+\[
+f(x_n)=\frac1{x_n}\sin\frac1{x_n}=n\pi\sin(n\pi)=0 .
+\]
+故 $\{f(x_n)\}$ 是恒为 $0$ 的常数列，
+\[
+\boxed{\ \lim_{n\to\infty}f(x_n)=0\ }
+\]
+$\square$
+
+\medskip
+\noindent\textbf{(2)}\; 由 $\frac{1}{y_n}=n\pi+\frac\pi2$ 得
+$\sin\frac{1}{y_n}=\sin\bigl(n\pi+\frac\pi2\bigr)=(-1)^n$，于是
+\[
+f(y_n)=\Bigl(n\pi+\frac\pi2\Bigr)(-1)^n,\qquad
+\boxed{\ \bigl|f(y_n)\bigr|=n\pi+\frac\pi2\ }
+\]
+解不等式
+\[
+n\pi+\frac\pi2>1000\iff n>\frac{1000}{\pi}-\frac12=317.81\cdots,
+\]
+故最小的正整数
+\[
+\boxed{\ n_0=\Bigl\lceil\frac{1000}{\pi}-\frac12\Bigr\rceil=318\ }
+\]
+一般地（$G>0$）：
+\[
+\boxed{\ n_0(G)=\Bigl\lceil\frac{G}{\pi}-\frac12\Bigr\rceil\ }
+\]
+例如 $G=100$ 时 $n_0=32$，$G=10^6$ 时 $n_0=318310$。
+注意 $|f(y_n)|\to+\infty$，即 $\{f(y_n)\}$ 是\emph{无穷大}数列。$\square$
+
+\medskip
+\noindent\textbf{(3)}\; 由 $\frac{1}{z_n}=n\pi+\frac\pi4$ 得
+$\bigl|\sin\frac{1}{z_n}\bigr|=\bigl|\sin(n\pi+\frac\pi4)\bigr|=\frac{\sqrt2}2$，于是
+\[
+\boxed{\ \bigl|f(z_n)\bigr|=\Bigl(n\pi+\frac\pi4\Bigr)\frac{\sqrt2}{2}\ }
+\]
+
+\emph{比较.}\; 因为 $\frac{\sqrt2}{2}<1$，立即得
+\[
+\bigl|f(z_n)\bigr|=\frac{\sqrt2}{2}\Bigl(n\pi+\frac\pi4\Bigr)
+<\Bigl(n\pi+\frac\pi4\Bigr)<n\pi+\frac\pi2=\bigl|f(y_n)\bigr|
+\]
+对每个 $n\ge1$ 成立。又
+\[
+\frac{\bigl|f(z_n)\bigr|}{\bigl|f(y_n)\bigr|}
+=\frac{\sqrt2}{2}\cdot\frac{n\pi+\frac\pi4}{n\pi+\frac\pi2}
+=\frac{\sqrt2}{2}\cdot\frac{1+\frac{1}{4n}}{1+\frac{1}{2n}}
+\ \xrightarrow[\ n\to\infty\ ]{}\ \frac{\sqrt2}{2},
+\]
+因为 $\frac1n\to0$（无穷小）。故
+\[
+\boxed{\ \lim_{n\to\infty}\frac{\bigl|f(z_n)\bigr|}{\bigl|f(y_n)\bigr|}
+=\frac{\sqrt2}{2}\approx0.7071\ }
+\]
+$\square$
+
+\medskip
+\noindent\textbf{(4)}\; 注意 $\frac{1}{x_n},\frac{1}{y_n},\frac{1}{z_n}\to+\infty$，
+故三条数列都满足 $x_n,y_n,z_n\to0^+$。但
+\[
+f(x_n)\equiv0,\qquad \bigl|f(y_n)\bigr|=n\pi+\frac\pi2\to+\infty,\qquad
+\bigl|f(z_n)\bigr|=\frac{\sqrt2}{2}\Bigl(n\pi+\frac\pi4\Bigr)\to+\infty .
+\]
+由 Heine 归结原则：若 $\lim_{x\to0^+}f(x)$ 存在（有限），则沿\emph{任何}趋于 $0^+$ 的数列
+$\{t_n\}$ 都有 $f(t_n)\to$ 同一个值。而这里沿 $\{x_n\}$ 得 $0$、沿 $\{y_n\}$ 得 $\pm\infty$
+（符号随 $n$ 交替），不可能同为某个有限值。故
+\[
+\boxed{\ \lim_{x\to0^+}f(x)\ \text{不存在}\ }
+\]
+它也不是 $+\infty$ 或 $-\infty$：无穷大要求\emph{一切}趋于 $0^+$ 的数列都使 $|f|\to+\infty$，
+而 $\{x_n\}$ 使 $f\equiv0$，故不满足。这正是课上"$f$ 不是 $x\to0^+$ 时的无穷大"的加强版。$\square$
+
+\begin{remark}
+本题的重点是\emph{沿子列看函数}这一思想：三条子列分别对应
+$\bigl|\sin\frac1x\bigr|$ 取 $0,\ 1,\ \frac{\sqrt2}{2}$ 三种形态，
+而 $\frac1x$ 这个因子把任何固定振幅放大成无穷。
+看极限是否存在，就是看"沿所有靠近方式得到的结果是否一致"。
+\end{remark}
+
+\subsection*{B 题解答（函数极限与数列极限的性质）}
+
+\subsubsection*{(1) 逐点 $\Rightarrow$ 局部}
+
+取 $\varepsilon=1>0$（这是关键的一步：$\varepsilon$ 必须是具体的正数）。由
+$\lim_{x\to x_0}f(x)=L$，存在 $\delta>0$，使得
+\[
+0<|x-x_0|<\delta\ \Longrightarrow\ |f(x)-L|<\varepsilon=1 .
+\]
+于是对该邻域内的一切 $x$，
+\[
+|f(x)|=|f(x)-L+L|\le|f(x)-L|+|L|<1+|L| .
+\]
+取 $M=1+|L|<\infty$ 即得。$\square$
+
+\begin{remark}
+注意结论里的 $M$ 依赖 $x_0$（不同的点有不同的 $M$），而且\emph{不}包含 $x=x_0$ 那一点。
+若要包含 $x_0$，只需把 $M$ 换为 $\max\{1+|L|,\ |f(x_0)|\}$，但 $f(x_0)$ 可能与 $L$ 毫无关系。
+\end{remark}
+
+\subsubsection*{(2) 局部 $\Rightarrow$ 整体}
+
+\noindent\textbf{(a) 闭区间上有界.}\;
+对每个 $x_0\in[a,b]$，由 (1) 存在 $\delta_{x_0}>0$ 与 $M_{x_0}<\infty$ 使
+\[
+|f(x)|\le M_{x_0}\qquad\bigl(0<|x-x_0|<\delta_{x_0}\bigr).
+\]
+令 $U_{x_0}=(x_0-\delta_{x_0},x_0+\delta_{x_0})$。则 $\{U_{x_0}\}_{x_0\in[a,b]}$ 是紧集 $[a,b]$
+的开覆盖，由 Heine--Borel 有限覆盖定理，存在有限子覆盖
+\[
+[a,b]\subseteq U_{x_1}\cup\cdots\cup U_{x_m}.
+\]
+令
+\[
+M=\max_{1\le i\le m}\Bigl\{\max\{M_{x_i},\ |f(x_i)|\}\Bigr\}<\infty .
+\]
+任取 $x\in[a,b]$。由 $[a,b]\subseteq\bigcup_i U_{x_i}$，存在 $i$ 使 $x\in U_{x_i}$，即
+$|x-x_i|<\delta_{x_i}$。分两种情形：
+\begin{itemize}
+  \item 若 $x\ne x_i$，则 $0<|x-x_i|<\delta_{x_i}$，由 $U_{x_i}$ 的定义得 $|f(x)|\le M_{x_i}\le M$；
+  \item 若 $x=x_i$，则 $|f(x)|=|f(x_i)|\le M$。
+\end{itemize}
+两种情形下都有 $|f(x)|\le M$。故 $|f|\le M$ 于 $[a,b]$，即 $f$ 在 $[a,b]$ 上有界。$\square$
+
+\medskip
+\noindent\textbf{(b) 换成 $(0,1]$ 则不成立.}\;
+反例：
+\[
+f(x)=\frac1x,\qquad x\in(0,1].
+\]
+\emph{每点都有有限极限.}\; 设 $x_0\in(0,1]$，$f$ 在 $x_0$ 的某个邻域内有定义且连续，
+故 $\lim_{x\to x_0}f(x)=f(x_0)=\frac{1}{x_0}$，有限。
+\emph{但无界.}\; 取 $t_n=\frac1n\in(0,1]$，则 $f(t_n)=n\to+\infty$，故 $f$ 在 $(0,1]$ 上无界。$\square$
+
+\medskip
+\noindent\textbf{(c) 差别的原因.}\;
+一句话：\textbf{$[a,b]$ 是紧集（有界闭集），$(0,1]$ 不是}——有限子覆盖只在紧集上保证存在。
+
+具体地：(2)(a) 的证明只用到两件事——(i) 每点给出一个开邻域，(ii) 这些邻域有\emph{有限}子覆盖。
+在 $(0,1]$ 上，(i) 仍然成立（(1) 对每个 $x_0>0$ 都适用），但 (ii) 失效：
+\[
+\bigl\{(x-\delta_x,\ x+\delta_x)\cap(0,1]\bigr\}_{x\in(0,1]}
+\]
+这个开覆盖没有有限子覆盖，因为任何有限个成员都留下 $(0,\eta)$ 这样一段（$\eta>0$）没被盖住。
+失败的根源是\textbf{端点 $0$ 不属于定义域}，而所有困难恰好都集中在 $x\to0^+$ 这一端：
+$x$ 越靠近 $0$，能保证控制的邻域越小，这些邻域"向 $0$ 收缩"而无法压缩成有限个。
+
+这也解释了为何 (b) 的反例必须取 $f(x)=\frac1x$：它在每点局部有界（(1) 保证），
+但局部界 $M_x=1/x_0+1$ 随 $x_0\to0^+$ 发散，合成不出统一界。
+（这正是 Day 01 的 A 题里 $f(1/n)=n$ 有界性论证失败的同一机制。）
+
+\subsubsection*{(3) 一个精细的反例}
+
+\noindent\textbf{(a) 复合 $h(x)=g(1/x)$ 的性质.}\;
+设 $g$ 在 $\mathbb{R}$ 上连续且无界。
+
+\emph{连续.}\; $x\mapsto1/x$ 在 $(0,1]$ 上连续且取值于 $[1,+\infty)\subseteq\mathbb{R}$，
+$g$ 在 $\mathbb{R}$ 上连续，故复合 $h=g\circ(1/x)$ 在 $(0,1]$ 上连续。
+
+\emph{存在 $t_n\to0^+$ 使 $|h(t_n)|\to+\infty$.}\;
+由 $g$ 无界，存在 $y_n\in\mathbb{R}$ 使 $|g(y_n)|\to+\infty$。
+这些 $y_n$ 满足 $|y_n|\to+\infty$（否则若某个子列有界，$g$ 连续必在该子列上有界，矛盾）。
+于是 $t_n=1/y_n$（取足够大的 $n$ 使 $y_n>0$）满足 $t_n\in(0,1]$、$t_n\to0^+$，且
+\[
+|h(t_n)|=|g(y_n)|\to+\infty .
+\]
+
+\emph{$\lim_{x\to0^+}h(x)$ 不存在.}\; 若该极限存在且为有限值 $A$，则由 Heine 归结原则
+沿数列 $\{t_n\}$（它满足 $t_n\to0^+$）也应有 $h(t_n)\to A$；
+但 $|h(t_n)|\to+\infty$，矛盾。故极限不存在。$\square$
+
+\medskip
+\noindent\textbf{(b) 构造"每点极限存在、整体无界"的 $g$.}\;
+
+\textbf{结论：存在。}取
+\[
+\boxed{\;
+g:\mathbb{R}\to\mathbb{R},\qquad
+g(y)=
+\begin{cases}
+n, & y=n\ (n\in\mathbb{Z}_{>0}),\\[2pt]
+0, & \text{其它}.
+\end{cases}
+\;}
+\]
+（即只在正整数点上取 $g(n)=n$，其余点取 $0$。）
+
+\emph{验证 1：$g$ 无界.}\; $g(n)=n\to+\infty$，故 $g$ 在 $(0,+\infty)$ 上无界。$\checkmark$
+
+\emph{验证 2：每点 $y_0\in\mathbb{R}$ 处 $\lim_{y\to y_0}g(y)$ 存在且有限.}\;
+由极限的定义（\emph{去心}邻域），我们逐点检验：
+\begin{itemize}
+  \item 若 $y_0\notin\mathbb{Z}_{>0}$：取 $\delta=\mathrm{dist}(y_0,\mathbb{Z}_{>0})>0$
+        （$y_0$ 与正整数集的距离，为正），则 $0<|y-y_0|<\delta$ 时 $y$ 不是正整数，
+        故 $g(y)=0$。于是 $\lim_{y\to y_0}g(y)=0$，有限。
+  \item 若 $y_0=n\in\mathbb{Z}_{>0}$：同样取 $\delta=\frac12$，则 $0<|y-n|<\frac12$ 时 $y$ 不是整数，
+        故 $g(y)=0$。于是 $\lim_{y\to n}g(y)=0$，有限。
+        （注意：这里极限等于 $0$，而 $g(n)=n$——极限值与被考察点处的函数值可以完全不同！）
+\end{itemize}
+故 $g$ 在每一点处都有有限极限 $\lim_{y\to y_0}g(y)=0$。$\checkmark$
+
+\noindent\textbf{结论.}\; 这样的 $g$ 存在，而且极其简单：
+\textbf{逐点的有限极限完全不控制函数值的大小}。
+极限只看\emph{去心邻域}，所以把每一处的"点值"改得多大都不影响极限的存在性。
+
+\medskip
+\noindent\textbf{(c) 复合 $h(x)=g(1/x)$ 的两条子列.}\;
+取上面构造的 $g$。定义
+\[
+u_n=\frac{1}{n+1/2}\in(0,1],\qquad v_n=\frac1n\in(0,1].
+\]
+则 $u_n,v_n\to0^+$。又 $1/u_n=n+\frac12\notin\mathbb{Z}_{>0}$，$1/v_n=n\in\mathbb{Z}_{>0}$，故
+\[
+h(u_n)=g\Bigl(n+\tfrac12\Bigr)=0\ \longrightarrow\ 0,\qquad
+h(v_n)=g(n)=n\ \longrightarrow\ +\infty .
+\]
+（也可取 $u_n=\frac{1}{n+\frac12\alpha}$ 对任意非整 $\alpha$。）
+
+\emph{$\lim_{x\to0^+}h(x)$ 不存在.}\; 两条数列都趋于 $0^+$，但 $h$ 沿它们的极限分别是 $0$ 与 $+\infty$，
+不相同；由 Heine 归结原则，极限不存在（也不是 $+\infty$，因为沿 $\{u_n\}$ 得 $0$）。$\square$
+
+\begin{remark}
+这一小问把 (3)(a) 的结论反过来了：那里 $g$ 连续，这里 $g$ \emph{不}连续却仍满足
+"每点极限存在且有限"。可见"每点极限存在"是一个比"连续"弱得多的条件，
+它允许函数在每一点都"跳"，只要跳之前的值趋于一个有限数。
+\end{remark}
+
+\subsubsection*{(4) 条件的强弱，与 Day 01 的衔接}
+
+\noindent\textbf{(a) 极限存在 $\Rightarrow$ 在某个 $(0,\delta)$ 上有界.}\;
+设 $\lim_{x\to0^+}f(x)=L$（有限）。取 $\varepsilon=1$，存在 $\delta>0$ 使
+\[
+0<x<\delta\ \Longrightarrow\ |f(x)-L|<1\ \Longrightarrow\ |f(x)|<1+|L| .
+\]
+故 $f$ 在 $(0,\delta)$ 上有界（界为 $1+|L|$）。$\square$
+
+\medskip
+\noindent\textbf{(b) 有界 $\not\Rightarrow$ 极限存在.}\;
+反例：$f(x)=\sin\frac1x$ 于 $(0,1]$。它是\emph{有界}的（$|f|\le1$），
+但 $\lim_{x\to0^+}\sin\frac1x$ \textbf{不存在}：取
+\[
+x_n=\frac{1}{n\pi}\ (f(x_n)=0),\qquad
+y_n=\frac{1}{n\pi+\frac\pi2}\ \Bigl(f(y_n)=(-1)^n\Bigr),
+\]
+两者都趋于 $0^+$，但一条给出 $0$、一条给出 $(-1)^n$（不收敛），故极限不存在。$\square$
+
+\medskip
+\noindent\textbf{填空.}\;
+\[
+\boxed{\ \text{“极限存在”}\ \Longrightarrow\ \text{“局部有界”}\ }
+\qquad(\text{充分，不必要})
+\]
+\[
+\boxed{\ \text{“局部有界”}\ \not\Longrightarrow\ \text{“极限存在”}\ }
+\qquad(\sin\tfrac1x\ \text{即反例})
+\]
+即：\textbf{局部有界是极限存在的必要条件，但不是充分条件。}
+只有\emph{否命题}方向可用：无界 $\Rightarrow$ 极限不存在（B 题第一部分与 (3)(a) 都是这个用法）。
+
+\medskip
+\noindent\textbf{与 Day 01 的衔接.}\; 把两天的结论串成一条链：
+\[
+\text{每点有有限极限}
+\ \overset{\text{(1)}}{\Longrightarrow}\
+\text{每点局部有界}
+\ \overset{\text{Day 01 紧性}}{\Longrightarrow}\
+\text{在任一紧区间 }[a,b]\text{ 上有界},
+\]
+而 Day 01 的 A 题给出的 $f(p/q)=q$ 恰恰是"处处\emph{不}局部有界"的例子，
+由上面的链（逆否）它必定\emph{处处没有有限极限}——
+这与 Day 01 中"$f$ 处处不连续"的结论完全一致。
+所以：
+\begin{itemize}
+  \item Day 01 的"局部有界"是\emph{有界性}那一侧的概念；
+  \item Day 02 的"极限存在"会\emph{自动产生}局部有界；
+  \item 两者的桥梁是同一个工具——\emph{紧集上的有限子覆盖}。
+\end{itemize}
+$\blacksquare$
+
+\begin{remark}
+本题最值得记住的一句话：
+\[
+\text{极限是\emph{局部}概念，它只控制\emph{去心邻域}，不控制点值，也不自动控制整体。}
+\]
+B(1) 说明它给\emph{局部}控制；B(2)(a) 说明局部控制经\emph{紧性}可升级为整体控制；
+B(2)(b) 说明非紧集合上会失败；B(3)(b) 说明它甚至不控制点值本身。
+\end{remark}
+
+\newpage
+\subsection*{C 题解答（极限运算法则的计算）}
+
+\subsubsection*{(1) 有理分式：先看条件，再算参数}
+
+记
+\[
+F(x)=\frac{(a-1)x^2+bx+1}{x+2}.
+\]
+\emph{先判断极限为有限的条件.}\; 分母是 $1$ 次的。若 $a-1\ne0$，则
+\[
+F(x)=\frac{(a-1)x^2(1+o(1))}{x(1+o(1))}=(a-1)x\,(1+o(1))\ \longrightarrow\ \pm\infty ,
+\]
+即分子的 $x^2$ 项未被抵消，$F$ 在 $x\to\infty$ 时像 $x$ 一样发散，极限不可能是有限数。
+故必须
+\[
+\boxed{\ a=1\ }
+\]
+（这一步是本题的关键：不能跳过"条件检查"直接套商的运算法则，因为分母极限为 $0$「型」的问题在 $\infty$ 处同样存在。）
+
+\medskip
+\noindent\textbf{(1)(i)}\; 取 $a=1$，则 $F(x)=\dfrac{bx+1}{x+2}$。分子分母同除以 $x$：
+\[
+F(x)=\frac{b+\frac1x}{1+\frac2x}\ \longrightarrow\ \frac{b+0}{1+0}=b
+\]
+（这里用到了 $\frac1x\to0$，以及商的运算法则：分母极限为 $1\ne0$）。
+要求极限 $=3$，故
+\[
+\boxed{\ a=1,\quad b=3\ }
+\]
+
+\noindent\textbf{(1)(ii)}\; 同法，$a=1$ 时极限为 $b$。要求 $b=1$，故
+\[
+\boxed{\ a=1,\quad b=1\ }
+\]
+（两小问的答案都存在；本题的"陷阱"在于容易忘记先检查 $a=1$ 这个前提出，
+若直接对 $(a-1)x^2$ 与 $x$ 作商就会得到错误的结论。）$\square$
+
+\subsubsection*{(2) 根式：$\infty-\infty$ 型}
+
+\noindent\textbf{(2)(i)}\; 这是 $\infty-\infty$ 型。分子有理化（乘共轭）：
+\[
+\sqrt{n^2+2n+3}-\sqrt{n^2-n+1}
+=\frac{(n^2+2n+3)-(n^2-n+1)}{\sqrt{n^2+2n+3}+\sqrt{n^2-n+1}}
+=\frac{3n+2}{\sqrt{n^2+2n+3}+\sqrt{n^2-n+1}} .
+\]
+右端是 $\frac{\infty}{\infty}$ 型。分子分母同除以 $n$（并注意 $\frac{\sqrt{\cdot}}{n}=\sqrt{\frac{\cdot}{n^2}}$）：
+\[
+\frac{3+\frac2n}{\sqrt{1+\frac2n+\frac3{n^2}}+\sqrt{1-\frac1n+\frac1{n^2}}}
+\ \longrightarrow\ \frac{3+0}{1+1}=\frac32 .
+\]
+故
+\[
+\boxed{\ \lim_{n\to\infty}\Bigl(\sqrt{n^2+2n+3}-\sqrt{n^2-n+1}\Bigr)=\frac32\ }
+\]
+
+\noindent\textbf{(2)(ii)}\; 这是 $\infty-\infty$ 型（乘以 $n$ 后是 $\infty\cdot0$ 型）。先有理化：
+\[
+n\Bigl(\sqrt{n^2+kn+1}-n\Bigr)
+=n\cdot\frac{(n^2+kn+1)-n^2}{\sqrt{n^2+kn+1}+n}
+=\frac{n(kn+1)}{\sqrt{n^2+kn+1}+n}
+=\frac{kn^2+n}{\sqrt{n^2+kn+1}+n}.
+\]
+分子分母同除以 $n^2$：分子的 $\dfrac{kn^2+n}{n^2}=k+\dfrac1n$；
+分母的 $\dfrac{\sqrt{n^2+kn+1}+n}{n}=\sqrt{1+\dfrac kn+\dfrac1{n^2}}+1$。故
+\[
+n\Bigl(\sqrt{n^2+kn+1}-n\Bigr)
+=\frac{k+\frac1n}{\sqrt{1+\frac kn+\frac1{n^2}}+1}
+\ \longrightarrow\ \frac{k+0}{1+1}=\frac k2 .
+\]
+要求极限 $=1$，即 $\frac k2=1$，故
+\[
+\boxed{\ k=2\ }
+\]
+（顺带得到一般结论 $\displaystyle\lim_{n\to\infty}n\bigl(\sqrt{n^2+kn+1}-n\bigr)=\frac k2$，
+对一切使根式有定义的 $k>-2$ 成立。\emph{关键一步是"分母同除以 $n^2$"而不是除以 $n$}：
+若只除以 $n$，分子会留下 $kn$ 这一项，看上去像发散，容易得出错误结论。）
+
+\medskip
+\noindent\textbf{(2)(iii)}\; 关键观察：$n^2+2an+a^2=(n+a)^2$ 是\emph{完全平方}，故
+\[
+\sqrt{n^2+2an+a^2+3}=\sqrt{(n+a)^2+3}=(n+a)\sqrt{1+\frac{3}{(n+a)^2}} .
+\]
+令 $t=\dfrac{3}{(n+a)^2}\to0$，用课上例 5 的同型极限
+\[
+\lim_{t\to0}\frac{\sqrt{1+t}-1}{t}=\frac12
+\qquad\Bigl(\text{即 }\sqrt{1+t}=1+\frac t2+o(t)\Bigr),
+\]
+得
+\[
+\sqrt{(n+a)^2+3}=(n+a)\Bigl(1+\frac{3}{2(n+a)^2}+o\Bigl(\frac1{n^2}\Bigr)\Bigr)
+=n+a+\frac{3}{2(n+a)}+o\Bigl(\frac1n\Bigr).
+\]
+于是
+\[
+\sqrt{n^2+2an+a^2+3}-n=a+\frac{3}{2(n+a)}+o\Bigl(\frac1n\Bigr)\ \longrightarrow\ a .
+\]
+故
+\[
+\boxed{\ \lim_{n\to\infty}\Bigl(\sqrt{n^2+2an+a^2+3}-n\Bigr)=a\ }
+\]
+（不使用近似也可直接有理化：
+$\sqrt{(n+a)^2+3}-n=\dfrac{(n+a)^2+3-n^2}{\sqrt{(n+a)^2+3}+n}
+=\dfrac{2an+a^2+3}{\sqrt{(n+a)^2+3}+n}$，分子分母同除以 $n$ 立得
+$\dfrac{2a+\frac an+\frac3n}{\sqrt{1+\frac{2a}n+\frac{a^2+3}{n^2}}+1}\to\dfrac{2a}{2}=a$。）
+
+\emph{再求 $a$ 使该极限 $=2$：}\; 由上式 $a=2$。故
+\[
+\boxed{\ a=2\ }
+\]
+$\square$
+
+\subsubsection*{(3) 复合函数的极限：定理的使用条件}
+
+\noindent\textbf{(3)(i)}\; $g(x)\equiv1$，故对每个 $x$，
+\[
+f[g(x)]=f(1)=99\qquad(\text{常值}),
+\]
+于是
+\[
+\lim_{x\to0}f[g(x)]=99\ \ne\ 1=\lim_{u\to1}f(u).
+\]
+\textbf{定理的结论不成立。} 被破坏的是第三组假设：\emph{不存在} $\delta_0>0$ 使
+$0<|x-0|<\delta_0$ 时 $g(x)\ne1$——因为 $g(x)\equiv1$ 在\emph{每一点}都取到 $u_0=1$，
+所以这个条件对任何 $\delta_0$ 都失败。
+（这也说明该条件并非多余：$u\to u_0$ 时 $f$ 的极限不理会 $u=u_0$ 那一点，
+但 $g$ 若恰好\emph{停在} $u_0$ 上，复合的结果就恰取到那个被忽略的点值。）$\square$
+
+\medskip
+\noindent\textbf{(3)(ii)}\; 取 $g(x)=1+(x-1)^2$。逐条验证假设：
+\begin{itemize}
+  \item $\lim\limits_{x\to1}g(x)=1+(1-1)^2=1=u_0$（$g$ 是多项式，用代入法）；
+  \item $\lim\limits_{u\to1}f(u)=1$（因为 $u\ne1$ 时 $f(u)=u\to1$）；
+  \item 取 $\delta_0=1$：当 $0<|x-1|<1$ 时 $x\ne1$，故 $(x-1)^2>0$，于是
+        $g(x)=1+(x-1)^2>1$，即 $g(x)\ne1=u_0$。$\checkmark$
+\end{itemize}
+三条假设全部满足，故定理可用：
+\[
+\lim_{x\to1}f[g(x)]=\lim_{u\to1}f(u)=1 .
+\]
+\emph{直接验算.}\; 对 $0<|x-1|<1$ 有 $g(x)>1\ne1$，故 $f[g(x)]=g(x)=1+(x-1)^2\to1$。$\checkmark$
+（此例中 $f$ 在 $u=1$ 处的值 $99$ 被"绕过"了——因为 $g$ 从不取到 $1$。）$\square$
+
+\medskip
+\noindent\textbf{(3)(iii)}\; 取 $x_0=0$、$u_0=1$、$g(x)=1+x\sin\dfrac1x$（$x\ne0$，并规定 $g(0)=1$）。
+
+\emph{$\lim_{x\to0}g(x)=1$.}\; 因为 $\bigl|x\sin\frac1x\bigr|\le|x|\to0$，
+即 $x\sin\frac1x$ 是无穷小（\emph{有界量与无穷小的乘积}仍为无穷小，
+而 $\sin\frac1x$ 有界、$x\to0$ 是无穷小）。故 $g(x)=1+o(1)\to1$。
+（注意 $g(0)=1$ 的取值不影响极限。）$\checkmark$
+
+\emph{不存在满足假设的 $\delta_0$.}\; 对任意 $\delta_0>0$，取正整数 $k$ 使
+$x_k=\dfrac{1}{k\pi}<\delta_0$。则 $x_k\ne0$、$|x_k|<\delta_0$，而
+\[
+g(x_k)=1+x_k\sin(k\pi)=1+x_k\cdot0=1=u_0 .
+\]
+故对任意 $\delta_0>0$ 都存在 $0<|x|<\delta_0$ 使 $g(x)=u_0$，假设失败。$\checkmark$
+
+\emph{$\lim_{x\to0}f[g(x)]$ 不存在.}\;
+考虑两条趋于 $0$ 且都不取 $0$ 的数列：
+\[
+a_k=\frac{1}{k\pi}\ \Rightarrow\ g(a_k)=1\ \Rightarrow\ f[g(a_k)]=99 ,
+\]
+\[
+b_k=\frac{1}{k\pi+\frac\pi2}\ \Rightarrow\
+\sin\frac1{b_k}=(-1)^k\ \Rightarrow\
+g(b_k)=1+(-1)^k b_k\ne1 ,
+\]
+\[
+f[g(b_k)]=g(b_k)=1+(-1)^k b_k\ \longrightarrow\ 1 .
+\]
+于是 $a_k,b_k\to0$，但 $f[g(a_k)]\equiv99\to99$ 而 $f[g(b_k)]\to1$。
+由 Heine 归结原则，$\lim\limits_{x\to0}f[g(x)]$ 不存在。$\square$
+
+\begin{remark}
+(3) 的三小问是同一个定理的三种命运：
+\[
+\textbf{(ii)}\ \text{假设全满足}\ \Rightarrow\ \text{定理可用};
+\]
+\[
+\textbf{(i)(iii)}\ \text{第三条假设失败}\ \Rightarrow\ \text{结论可以完全不同（甚至极限不存在）。}
+\]
+所以"复合函数极限运算法则"里那句
+"$\exists\delta_0>0$，当 $x\in\mathring U(x_0,\delta_0)$ 时 $g(x)\ne u_0$"
+\emph{不能省}。它的作用正是保证 $g$ 不会"停在" $u_0$ 上、从而绕过 $u\to u_0$ 时的极限过程。
+\end{remark}
+
+\vspace{10pt}
+\hrule
+\vspace{6pt}
+\noindent{\small\textbf{难度标尺记录}：本日 A 题 $=60$、B 题 $=130$、C 题 $=110$（补充，限用 1.5 节方法）。
+基准：Day 01 的 B 题 $=100$。}
+
+\end{document}

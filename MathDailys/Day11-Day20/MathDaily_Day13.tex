@@ -1,0 +1,732 @@
+% !TEX program = xelatex
+% ============================================================
+%  数学每日一题  ·  Day 13
+%  主题：第四章 向量组的秩 · 线性相关性 · 向量空间与过渡矩阵
+%  特色：每题附"信息论视角"（辅助理解，不改动知识本身）
+%  编译：xelatex MathDaily_Day13.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.1cm,right=2.1cm,top=2.5cm,bottom=2.3cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+\definecolor{shadegrn}{RGB}{238,246,240}
+
+\theoremstyle{definition}
+\newtheorem{problem}{题目}
+\newtheorem*{remark}{注}
+
+\newcommand{\difbar}[2]{%
+  \nopagebreak[4]%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \draw[deepred,line width=1.3pt] ({#1*10/200},-0.22) -- ({#1*10/200},0.22);
+    \node[above,font=\scriptsize,deepred] at ({#1*10/200},0.22) {本题 #1};
+  \end{tikzpicture}\\[3pt]
+  {\small 参照系：#2}
+  \end{center}
+}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\newcommand{\infobox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.96\textwidth}
+  \colorbox{shadegrn}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small
+  {\color{deepgreen}\textbf{信息论视角}}\quad #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\newcount\aslines
+\newcommand{\answerspace}[1]{%
+  \par\vspace{4pt}%
+  \aslines=0
+  \loop\ifnum\aslines<#1
+    \advance\aslines by 1
+    \noindent\textcolor{gray!50}{\rule{\linewidth}{0.4pt}}\par\vspace{0.9\baselineskip}%
+  \repeat
+  \vspace{4pt}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 13}
+\fancyhead[R]{\small\color{deepblue}向量组的秩 · 向量空间 · 过渡矩阵}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 数学每日一题}\\[6pt]
+{\large Day 13 \quad$\mid$\quad 向量组的秩、线性相关性与向量空间}\\[4pt]
+{\small 基准：Day 01 的 B 题 = 100}
+\end{center}
+
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.8pt}
+\vspace{4pt}
+
+\notebox{%
+\textbf{今日范围}\quad 一、$n$ 维向量、线性组合与线性表示、线性相关与线性无关；二、向量组的秩与极大无关组、等价向量组；
+三、向量空间与子空间、基与维数、坐标；四、过渡矩阵与坐标变换公式（内积与正交化放到下一次）。
+
+\textbf{这一章在做的事}\quad 把 Day 12 的"矩阵的秩"整体搬到"一串向量"上。搬的时候用一句话就够了：
+\emph{把向量竖着排成一个矩阵，向量组就是那个矩阵的列向量组}。于是
+"相关/无关"变成"齐次方程组有没有非零解"，"极大无关组"变成"主元列"，"向量组的秩"变成"矩阵的秩"。
+所以本章没有新工具，只有新语言——每道题都能翻译回 Day 12 的算法。
+
+\textbf{翻译表（本日反复使用）}
+
+\vspace{2pt}
+{\small
+\begin{tabular}{@{}p{0.30\textwidth}p{0.30\textwidth}p{0.32\textwidth}@{}}
+\toprule
+向量组的语言 & 矩阵 / 方程组的语言 & 信息论的读法\\
+\midrule
+$m$ 个 $n$ 维向量 $\alpha_{1},\dots,\alpha_{m}$ & 以它们为列的 $n\times m$ 矩阵 $A$ & $m$ 条信息，每条 $n$ 个自由度\\
+线性相关 & $Ax=0$ 有非零解 & 有冗余：某条是别人的组合\\
+线性无关 & $Ax=0$ 只有零解 & 每条都提供新信息\\
+极大无关组 & 主元列 & 真正在提供新信息的那几条\\
+向量组的秩 $r$ & $r(A)$ & 有效信息量\\
+$m>n$ 时必相关 & $r\le n<m$ & 信息过载\\
+基础解系（$n-r$ 个） & 零空间维数 $n-r$ & 空信息的维数\\
+\bottomrule
+\end{tabular}}
+
+\vspace{3pt}
+\textbf{关于"信息论视角"}\quad 以下每题后面会附一个小绿框。它是\emph{辅助理解}，不是证明工具；
+凡是判断"是否相关""秩是几"，仍然一律回到定义与行变换。这个视角只帮两件事：
+记住结论为什么长这样，以及在抽象题里知道下一步该往哪个方向试。
+
+\textbf{书写区}\quad 每题后留有横线，纸上先算，这里只写流程。
+}
+
+\section*{一、题目}
+
+\subsection*{A 组 · 判定与计算：把向量组翻译成矩阵}
+
+\textbf{题目 1}（A1 · 求秩、极大无关组与线性表示 · 难度 105）\quad 设
+\[
+\alpha_{1}=(1,1,2,1)^{T},\quad
+\alpha_{2}=(2,3,5,2)^{T},\quad
+\alpha_{3}=(1,2,3,1)^{T},\quad
+\alpha_{4}=(3,5,8,3)^{T},\quad
+\alpha_{5}=(2,2,4,3)^{T}.
+\]
+(1) 求向量组 $\alpha_{1},\dots,\alpha_{5}$ 的秩。
+
+(2) 求它的一个极大无关组。
+
+(3) 把其余向量用这个极大无关组线性表示。
+
+\difbar{105}{计算量不大，但有一个陷阱：按顺序往下试，"前三个"恰好不是极大无关组。必须老老实实把矩阵化成行阶梯形、看主元列落在哪几列。}
+\answerspace{10}
+
+\textbf{题目 2}（A2 · 信息过载的具体一例 · 难度 115）\quad 设
+\[
+\alpha_{1}=(1,1,1)^{T},\quad \alpha_{2}=(1,2,3)^{T},\quad
+\alpha_{3}=(1,4,t)^{T},\quad \alpha_{4}=(2,3,4)^{T},\qquad t\in\mathbb R .
+\]
+(1) 不计算，说明这 $4$ 个向量对任何 $t$ 都线性相关，并指出"最多有几个提供新信息"。
+
+(2) 求 $t$，使这个向量组的秩恰为 $2$；此时写出一个极大无关组，并把另外两个向量用它表示。
+
+(3) 取 (2) 中的 $t$，以 $\alpha_{1},\dots,\alpha_{4}$ 为列作矩阵 $A$，求 $Ax=0$ 的基础解系，并核对"自由未知量个数 = $4-r(A)$"。
+
+\difbar{115}{(2) 要看清 $t$ 只影响第三个向量；(3) 的答案有两组解，对应"空出来的两个自由度"。}
+\answerspace{13}
+
+\subsection*{B 组 · 三条基本定理与两个"秩"的统一}
+
+\textbf{题目 3}（B1 · 相关性的三条基本定理 · 难度 120）\quad 证明下列三条，并把每条用一句话翻译成"信息"的说法。
+
+(1) 设 $\alpha_{1},\dots,\alpha_{m}$ 是 $n$ 维向量，若 $m>n$，则它们必线性相关。（教材上常叫作"信息过载"）
+
+(2) 若向量组中\emph{有一部分}线性相关，则整个向量组线性相关；等价地，若整个向量组线性无关，则它的任何一部分都线性无关。
+
+(3) 设 $\alpha_{1},\dots,\alpha_{r}$ 线性无关，而 $\alpha_{1},\dots,\alpha_{r},\beta$ 线性相关，则 $\beta$ 可由 $\alpha_{1},\dots,\alpha_{r}$ 线性表示，且表示法唯一。
+
+\difbar{120}{三条都要"回到定义写方程"。(1) 要把"相关"翻译成"齐次方程组有非零解"，再用未知量个数与秩比较；(3) 的关键是证明"$\beta$ 的系数不能为零"，唯一性则用无关性。}
+\answerspace{14}
+
+\textbf{题目 4}（B2 · 两个"秩"是同一个数 · 难度 125）\quad 设 $\alpha_{1},\dots,\alpha_{m}$ 是 $n$ 维向量，$A=(\alpha_{1},\dots,\alpha_{m})$ 是以它们为列的 $n\times m$ 矩阵。
+
+(1) 证明：向量组的秩 $r(\alpha_{1},\dots,\alpha_{m})$ 等于矩阵的秩 $r(A)$，从而 $r\le\min\{m,n\}$。
+（提示：先说明初等行变换不改变列向量之间的线性关系。）
+
+(2) 设向量组（I）可由向量组（II）线性表示，证明 $r(\text{I})\le r(\text{II})$。
+
+(3) 两个向量组的秩相等，是否一定等价？若成立则证明，若不成立则举反例；并给出"等价"的正确判据。
+
+\difbar{125}{(1) 的核心是"行变换不改变 $Ax=0$ 的解集"，所以列之间的线性关系被完整保留；(3) 的反例只要两组秩相同但彼此表示不出来即可，注意"等价"要求\emph{双向}。}
+\answerspace{14}
+
+\textbf{题目 5}（B3 · 零空间是子空间，维数是 $n-r$ · 难度 130）\quad 设 $A$ 是 $m\times n$ 矩阵，$r(A)=r$，
+\[
+N(A)=\{\,x\in\mathbb R^{n}:Ax=0\,\}.
+\]
+(1) 证明 $N(A)$ 是 $\mathbb R^{n}$ 的子空间（即对加法、数乘封闭且非空）。
+
+(2) 证明 $\dim N(A)=n-r$，并指出"基础解系"就是 $N(A)$ 的一组基。
+
+(3) 由此把 Day 12 里"解的自由度 $=n-r$"这句话，换成本章的说法重述一遍。
+
+\difbar{130}{(2) 按"行最简形的主元列 / 自由未知量"来构造：让每个自由未知量取 $1$、其余取 $0$，得到 $n-r$ 个向量，先证它们无关（看自由分量），再证它们张成。}
+\answerspace{13}
+
+\subsection*{C 组 · 向量空间与过渡矩阵}
+
+\textbf{题目 6}（C1 · 判定子空间 · 难度 120）\quad 判断下列集合是否为 $\mathbb R^{3}$（或 $\mathbb R^{4}$）的子空间；是的，给出一组基与维数；不是的，说明破坏的是哪一条。
+
+(1) $W_{1}=\{(x,y,z)^{T}:x+y+z=0\}$；
+
+(2) $W_{2}=\{(x,y,z)^{T}:x+y+z=1\}$；
+
+(3) $W_{3}=\{Ax:x\in\mathbb R^{4}\}$，其中 $A$ 是题目 1 中那 $5$ 个向量拼成的 $4\times5$ 矩阵；
+
+(4) $W_{4}=\{(x,y,z)^{T}:x^{2}+y^{2}=z^{2}\}$。
+
+\difbar{120}{(1)(3) 都是"某个齐次方程组的解集"或"某个矩阵的列向量组"，这两种天然是子空间；(2)(4) 各缺一条性质，注意 (2) 连零向量都不含。}
+\answerspace{13}
+
+\textbf{题目 7}（C2 · 求过渡矩阵与坐标变换 · 难度 125）\quad 设
+\[
+A:\quad \alpha_{1}=(1,1,1)^{T},\quad \alpha_{2}=(1,2,4)^{T},\quad \alpha_{3}=(1,3,9)^{T};
+\]
+\[
+B:\quad \beta_{1}=(2,4,10)^{T},\quad \beta_{2}=(2,3,5)^{T},\quad \beta_{3}=(2,5,13)^{T}.
+\]
+已知两组都是 $\mathbb R^{3}$ 的基。
+
+(1) 求从基 $A$ 到基 $B$ 的过渡矩阵 $C$，即满足 $(\beta_{1},\beta_{2},\beta_{3})=(\alpha_{1},\alpha_{2},\alpha_{3})C$ 的矩阵。
+
+(2) 求 $|C|$，并说明为什么过渡矩阵一定可逆。
+
+(3) 若向量 $\xi$ 在基 $A$ 下的坐标是 $x=(1,2,3)^{T}$，求 $\xi$ 在基 $B$ 下的坐标 $y$，并验证 $\xi=(\alpha)x=(\beta)y$。
+
+\difbar{125}{"我的向量组 = 你的向量组 × 用你的规则描述我的向量组"——这句话的方向最容易记反。检验办法：把两边都展开成同一组基下的坐标，看 $x$ 与 $y$ 谁左乘谁。}
+\answerspace{14}
+
+\textbf{题目 8}（C3 · 过渡矩阵的复合与反方向 · 难度 130）\quad 设 $A,B,D$ 都是 $\mathbb R^{n}$ 的基，$(\beta)=(\alpha)C$，$(\delta)=(\beta)D$。
+
+(1) 证明 $(\delta)=(\alpha)(CD)$，即"从 $A$ 到 $D$ 的过渡矩阵"等于两个过渡矩阵之积，并指出\emph{顺序}为什么是这样。
+
+(2) 证明 $C$ 可逆，且 $C^{-1}$ 恰好是从 $B$ 到 $A$ 的过渡矩阵。
+
+(3) 设 $\xi$ 在基 $A,B$ 下的坐标分别为 $x,y$。证明 $x=Cy$（即 $y=C^{-1}x$），并解释为什么是 $C$ 而不是 $C^{-1}$ 把 $y$ 送到 $x$。
+
+(4) 用题目 7 的数据验证 (2)：算出 $C^{-1}$，并说明它把 $B$ 的向量组表示成了 $A$ 的向量组的什么组合。
+
+\difbar{130}{(1) 只需把两个定义式逐层展开、交换求和次序；(3) 的答案取决于 (1) 的方向约定，写错方向在 (4) 会立刻露馅。}
+\answerspace{14}
+
+\newpage
+
+\section*{二、提示}
+
+\textbf{A1}\quad 以 $\alpha_{1},\dots,\alpha_{5}$ 为列作 $4\times5$ 矩阵，作 $R_{2}-R_{1}$、$R_{3}-2R_{1}$、$R_{4}-R_{1}$，马上会出现两个全零行与一个只剩第五个分量的行。
+
+\textbf{A2}\quad (1) $4$ 个向量住在一个 $3$ 维空间里。(2) 让第三个向量落进前两个张成的平面：解 $\alpha_{3}=a\alpha_{1}+b\alpha_{2}$，比较前两个分量定出 $a,b$，再看第三个分量要求 $t$ 是多少。(3) 用行最简形读自由未知量。
+
+\textbf{B1}\quad (1) 以它们为列得 $n\times m$ 矩阵，未知量 $m$ 个而秩 $\le n<m$，套 Day 12 B2(2)。(2) 把"相关"写成"存在不全为零的系数使组合为零"。(3) 设 $\sum c_{i}\alpha_{i}+c\beta=0$，先排除 $c=0$。
+
+\textbf{B2}\quad (1) 初等行变换把 $A$ 化成行阶梯形，$Ax=0$ 的解集不变，所以列之间的线性关系一字不改；主元列在阶梯形里线性无关，其余列由它们表示，回到原矩阵同样成立。(2) 用"能表示"的传递性。(3) 秩相等只保证"信息量相同"，不保证"内容相同"。
+
+\textbf{B3}\quad (1) $A0=0$；$Ax_{1}=Ax_{2}=0\Rightarrow A(x_{1}+x_{2})=0$，$A(kx)=kAx=0$。(2) 设行最简形的主元列为 $j_{1}<\cdots<j_{r}$，其余 $n-r$ 列为自由列；对每个自由列 $k$ 令 $x_{k}=1$、其余自由分量为 $0$，解出主元分量，得 $\xi_{k}$。(3) 换词即可。
+
+\textbf{C1}\quad (1) 是零空间；(2) 代 $(0,0,0)$ 不满足；(3) 是列空间，维数就是 $r(A)$；(4) 试 $(3,4,5)$ 与 $(3,4,-5)$，再看和。
+
+\textbf{C2}\quad (1) 直接观察 $\beta_{1},\beta_{2},\beta_{3}$ 分别是哪两个 $\alpha$ 的和，或者解三个方程组、用 $A^{-1}B$。(2) $|C|\ne0$。(3) 由 $(\alpha)x=(\beta)y=(\alpha)Cy$ 得 $x=Cy$，于是 $y=C^{-1}x$。
+
+\textbf{C3}\quad (1) 把 $\delta_{k}=\sum_{j}\beta_{j}D_{jk}$ 中的 $\beta_{j}$ 再展开成 $\alpha$ 的组合，交换求和次序。(2) 两个基可以互相表示，过渡矩阵的乘积是单位矩阵。(3) 见 C2 提示。(4) 用 $C$ 的伴随矩阵或行变换求逆。
+
+\section*{三、完整解答}
+
+\subsection*{A 组解答}
+
+\textbf{A1.}
+
+(1) 以 $\alpha_{1},\dots,\alpha_{5}$ 为列作矩阵，作行变换
+\[
+\begin{pmatrix}
+1&2&1&3&2\\
+1&3&2&5&2\\
+2&5&3&8&4\\
+1&2&1&3&3
+\end{pmatrix}
+\xrightarrow[R_{3}-2R_{1}]{R_{2}-R_{1},\ R_{4}-R_{1}}
+\begin{pmatrix}
+1&2&1&3&2\\
+0&1&1&2&0\\
+0&1&1&2&0\\
+0&0&0&0&1
+\end{pmatrix}
+\xrightarrow{R_{3}-R_{2}}
+\begin{pmatrix}
+1&2&1&3&2\\
+0&1&1&2&0\\
+0&0&0&0&0\\
+0&0&0&0&1
+\end{pmatrix}.
+\]
+交换第 $3,4$ 行，得行阶梯形
+\[
+\begin{pmatrix}
+1&2&1&3&2\\
+0&1&1&2&0\\
+0&0&0&0&1\\
+0&0&0&0&0
+\end{pmatrix},
+\]
+非零行 $3$ 个，故
+\[
+\boxed{r(\alpha_{1},\dots,\alpha_{5})=3.}
+\]
+
+(2) 主元落在第 $1,2,5$ 列，所以
+\[
+\boxed{\alpha_{1},\ \alpha_{2},\ \alpha_{5}\ \text{是一个极大无关组}.}
+\]
+
+\emph{注意}：$\alpha_{1},\alpha_{2},\alpha_{3}$ 并不是极大无关组——
+把上面阶梯形继续化成行最简形，
+\[
+\begin{pmatrix}
+1&0&-1&-1&0\\
+0&1&1&2&0\\
+0&0&0&0&1\\
+0&0&0&0&0
+\end{pmatrix},
+\]
+第 $3$ 列的坐标是 $(-1,1,0)$、第 $4$ 列是 $(-1,2,0)$，都落在前两个主元列上，说明 $\alpha_{3},\alpha_{4}$ 都能被 $\alpha_{1},\alpha_{2}$ 表示；
+而第 $5$ 列是 $(0,0,1)$，它\emph{不能}被前两个表示，所以必须把它换进极大无关组。
+
+(3) 由行最简形第 $3,4$ 列读出
+\[
+\boxed{\alpha_{3}=-\alpha_{1}+\alpha_{2},\qquad \alpha_{4}=-\alpha_{1}+2\alpha_{2}.}
+\]
+验算：$-\alpha_{1}+\alpha_{2}=-(1,1,2,1)+(2,3,5,2)=(1,2,3,1)=\alpha_{3}$；
+$-\alpha_{1}+2\alpha_{2}=-(1,1,2,1)+(4,6,10,4)=(3,5,8,3)=\alpha_{4}$，都对。
+
+\medskip
+\infobox{这个向量组有 $5$ 条"信息"，但只有 $3$ 条在提供新内容：$\alpha_{3}=\alpha_{2}-\alpha_{1}$ 说的是"$\alpha_{1}$ 与 $\alpha_{2}$ 的差"，
+$\alpha_{4}=2\alpha_{2}-\alpha_{1}$ 说的是"$\alpha_{2}$ 的两倍与 $\alpha_{1}$ 的差"，两条都只是把已有的两条重新组合了一遍，没有新东西。
+$\alpha_{5}$ 之所以必须进极大无关组：$\alpha_{1},\alpha_{2}$ 的任意组合 $a\alpha_{1}+b\alpha_{2}=(a+2b,\ a+3b,\ 2a+5b,\ a+2b)$ 的\emph{第一个分量与第四个分量恒相等}，
+而 $\alpha_{5}=(2,2,4,3)$ 的第一个分量是 $2$、第四个是 $3$，这条"约束"被破坏了——多出来的那一格就是它带来的新信息。
+所以"能否被表示"在数值上就体现为"某个分量之间原有的约束是否被破坏"。}
+
+\textbf{A2.}
+
+(1) 这是 $3$ 维空间里的 $4$ 个向量。以它们为列得 $3\times4$ 矩阵 $A$，未知量 $4$ 个而 $r(A)\le3<4$，故 $Ax=0$ 必有非零解，即四个向量线性相关。
+
+所以无论 $t$ 取什么，最多只有 $3$ 个向量能提供"新信息"（$3$ 维空间最多容纳 $3$ 条独立的信息）。
+
+(2) 要让秩降到 $2$，只需 $\alpha_{3}$ 落进 $\alpha_{1},\alpha_{2}$ 张成的平面。设 $\alpha_{3}=a\alpha_{1}+b\alpha_{2}$，比较前两个分量：
+\[
+a+b=1,\qquad a+2b=4\ \Longrightarrow\ b=3,\ a=-2 .
+\]
+第三个分量要求 $1\cdot a+3\cdot b=t$，即 $t=-2+9=7$。此时
+\[
+\alpha_{3}=-2\alpha_{1}+3\alpha_{2},\qquad
+\alpha_{4}=\alpha_{1}+\alpha_{2}\quad(\text{因为 }(1,1,1)+(1,2,3)=(2,3,4)).
+\]
+而 $\alpha_{1},\alpha_{2}$ 不成比例、线性无关，所以 $t=7$ 时秩确为 $2$，极大无关组可取
+\[
+\boxed{\{\alpha_{1},\alpha_{2}\}\ \text{为极大无关组},\quad \alpha_{3}=-2\alpha_{1}+3\alpha_{2},\quad \alpha_{4}=\alpha_{1}+\alpha_{2}\qquad(t=7).}
+\]
+
+(3) 取 $t=7$，$A=\begin{pmatrix}1&1&1&2\\1&2&4&3\\1&3&7&4\end{pmatrix}$。作 $R_{2}-R_{1}$、$R_{3}-R_{1}$ 得
+\[
+\begin{pmatrix}
+1&1&1&2\\
+0&1&3&1\\
+0&2&6&2
+\end{pmatrix}
+\xrightarrow{R_{3}-2R_{2}}
+\begin{pmatrix}
+1&1&1&2\\
+0&1&3&1\\
+0&0&0&0
+\end{pmatrix}.
+\]
+主元在第 $1,2$ 列，自由未知量为 $x_{3}=s,\ x_{4}=t$。由第二式 $x_{2}=-3s-t$，由第一式
+\[
+x_{1}=-x_{2}-x_{3}-2x_{4}=3s+t-s-2t=2s-t .
+\]
+故
+\[
+x=\begin{pmatrix}2s-t\\-3s-t\\s\\t\end{pmatrix}
+=s\underbrace{\begin{pmatrix}2\\-3\\1\\0\end{pmatrix}}_{\xi_{1}}
++t\underbrace{\begin{pmatrix}-1\\-1\\0\\1\end{pmatrix}}_{\xi_{2}},
+\qquad s,t\in\mathbb R,
+\]
+$\xi_{1},\xi_{2}$ 即为一个基础解系。验算：$2\alpha_{1}-3\alpha_{2}+\alpha_{3}=2(1,1,1)-3(1,2,3)+(1,4,7)=(0,0,0)$；
+$-\alpha_{1}-\alpha_{2}+\alpha_{4}=-(1,1,1)-(1,2,3)+(2,3,4)=(0,0,0)$，都对。
+
+自由未知量个数 $4-2=2$，与 $n-r=4-2=2$ 一致。
+
+\medskip
+\infobox{四个向量在 $3$ 维空间里，本身就"过载"了一条；$t=7$ 时 $\alpha_{3}$ 又恰好回收成了 $\alpha_{1},\alpha_{2}$ 的组合，于是过载变成了两条，有效信息从 $3$ 降到 $2$。
+方程 $Ax=0$ 的两个基础解向量，就是那两个"空出来的方向"：$\xi_{1}$ 说的是"多用了 $2$ 份 $\alpha_{1}$、少了 $3$ 份 $\alpha_{2}$、补上 $1$ 份 $\alpha_{3}$，总数归零"——这正是 $\alpha_{3}=-2\alpha_{1}+3\alpha_{2}$ 移项的结果。
+所以"基础解系的一个向量"与"一条冗余关系"是同一件事的两种写法。}
+
+\subsection*{B 组解答}
+
+\textbf{B1.}
+
+(1) 以 $\alpha_{1},\dots,\alpha_{m}$ 为列作 $n\times m$ 矩阵 $A$。齐次方程组 $Ax=0$ 有 $m$ 个未知量，而 $r(A)\le n<m$。由 Day 12 的结论（$r(A)<$ 未知量个数 $\Rightarrow$ 有非零解），$Ax=0$ 有非零解 $x=(x_{1},\dots,x_{m})^{T}\ne0$，即
+\[
+x_{1}\alpha_{1}+\cdots+x_{m}\alpha_{m}=0
+\]
+是系数不全为零的线性关系，故 $\alpha_{1},\dots,\alpha_{m}$ 线性相关。$\square$
+
+(2) 设其中某一部分（不妨设为 $\alpha_{1},\dots,\alpha_{s}$，$s\le m$）线性相关，即存在不全为零的 $c_{1},\dots,c_{s}$ 使
+\[
+c_{1}\alpha_{1}+\cdots+c_{s}\alpha_{s}=0 .
+\]
+把其余系数都取 $0$，就得到 $\alpha_{1},\dots,\alpha_{m}$ 的一个系数不全为零的线性关系，故整体线性相关。
+
+逆否命题即"整体无关 $\Rightarrow$ 部分无关"。$\square$
+
+(3) 由 $\alpha_{1},\dots,\alpha_{r},\beta$ 线性相关，存在不全为零的 $c_{1},\dots,c_{r},c$ 使
+\[
+c_{1}\alpha_{1}+\cdots+c_{r}\alpha_{r}+c\beta=0 .
+\]
+若 $c=0$，则 $c_{1}\alpha_{1}+\cdots+c_{r}\alpha_{r}=0$ 且 $c_{1},\dots,c_{r}$ 不全为零，与 $\alpha_{1},\dots,\alpha_{r}$ 无关矛盾。故 $c\ne0$，于是
+\[
+\beta=-\frac{c_{1}}{c}\alpha_{1}-\cdots-\frac{c_{r}}{c}\alpha_{r},
+\]
+即 $\beta$ 可被表示。
+
+若又有 $\beta=d_{1}\alpha_{1}+\cdots+d_{r}\alpha_{r}$，两式相减得
+\[
+\left(-\frac{c_{1}}{c}-d_{1}\right)\alpha_{1}+\cdots+\left(-\frac{c_{r}}{c}-d_{r}\right)\alpha_{r}=0,
+\]
+由 $\alpha_{1},\dots,\alpha_{r}$ 线性无关，各系数为 $0$，故 $d_{i}=-\dfrac{c_{i}}{c}$，表示法唯一。$\square$
+
+\medskip
+\infobox{(1) 是"承载量"问题：$n$ 维空间最多容纳 $n$ 条互不冗余的信息，第 $n+1$ 条必然是在重复前人的话。
+(2) 是"冗余会传染"：一堆信息里只要有一条是冗余的，整堆就是冗余的；反过来，整堆都不冗余，抽掉几条更不会冗余。
+(3) 是"新信息只有一条时，它就是旧的"：$r$ 条已经满了 $r$ 个方向，再加一条就过载，说明这第 $r+1$ 条没有开出新方向，只能由前面几条拼出来——所以它能被表示，而且表示的系数是唯一的（"拼法只有一种"）。}
+
+\textbf{B2.}
+
+(1) 记 $r(A)=r$。把 $A$ 用初等行变换化成行阶梯形 $R$（存在可逆 $P$ 使 $PA=R$）。由于 $P$ 可逆，
+\[
+Ax=0\iff PAx=0\iff Rx=0,
+\]
+即两个齐次方程组解集相同。而"$x$ 是 $Ax=0$ 的解"就是"$\sum x_{j}\alpha_{j}=0$"，所以\emph{列向量之间的线性关系在行变换下完全不变}：哪几列线性无关、哪一列是另外几列的什么组合，都保持不变。
+
+设 $R$ 的主元列为 $j_{1}<\cdots<j_{r}$。在行阶梯形中，主元列线性无关，且其余每一列都是主元列的线性组合（把 $R$ 化成行最简形即看出）。由上一段的"关系不变"，在原矩阵 $A$ 中同样成立：$\alpha_{j_{1}},\dots,\alpha_{j_{r}}$ 线性无关，且其余各列都可被它们表示。故它们构成极大无关组，其个数 $r$ 就是向量组的秩：
+\[
+\boxed{r(\alpha_{1},\dots,\alpha_{m})=r(A).}
+\]
+又极大无关组的向量都取自这 $m$ 个向量，故 $r\le m$；且它们是 $n$ 维向量，由 B1(1) 的推理 $r\le n$。故 $r\le\min\{m,n\}$。$\square$
+
+(2) 设（I）的极大无关组为 $\alpha_{i_{1}},\dots,\alpha_{i_{r_{1}}}$，（II）的极大无关组为 $\beta_{j_{1}},\dots,\beta_{j_{r_{2}}}$，其中 $r_{1}=r(\text{I})$、$r_{2}=r(\text{II})$。
+
+因为（I）可由（II）表示，所以每个 $\alpha_{i_{k}}$ 都是（II）中向量的组合；而（II）中每个向量都是 $\beta_{j_{1}},\dots,\beta_{j_{r_{2}}}$ 的组合（极大无关组的定义）。由传递性，每个 $\alpha_{i_{k}}$ 都是 $\beta_{j_{1}},\dots,\beta_{j_{r_{2}}}$ 的组合。
+
+于是 $\alpha_{i_{1}},\dots,\alpha_{i_{r_{1}}}$ 这 $r_{1}$ 个线性无关的向量全落在 $\beta_{j_{1}},\dots,\beta_{j_{r_{2}}}$ 张成的空间里。若 $r_{1}>r_{2}$，则这 $r_{2}$ 个向量（按 B1(1)）无法容纳 $r_{1}$ 个线性无关的向量，矛盾。故
+\[
+\boxed{r(\text{I})\le r(\text{II}).}
+\]
+（$\square$）
+
+(3) \textbf{不一定等价。} 反例：$\mathbb R^{3}$ 中
+\[
+\text{(I)}:\ \alpha_{1}=(1,0,0)^{T};\qquad \text{(II)}:\ \beta_{1}=(0,1,0)^{T}.
+\]
+两者秩都是 $1$，但 $\alpha_{1}$ 不是 $\beta_{1}$ 的倍数、$\beta_{1}$ 也不是 $\alpha_{1}$ 的倍数，互相都表示不出来，所以不等价。
+
+\textbf{正确的判据}：两个向量组等价 $\iff$ 它们能互相线性表示 $\iff$
+\[
+r(\text{I})=r(\text{II})=r(\text{I}\cup\text{II}),
+\]
+即"把两组并在一起求秩，秩不增加"。（若单向只能表示，只得到 $r(\text{I})\le r(\text{II})$。）
+
+\medskip
+\infobox{秩相等只说明"信息量一样多"，不说明"信息内容一样"。$\alpha_{1}$ 与 $\beta_{1}$ 都是 $1$ 比特，但一格说的是 $x$ 方向、一格说的是 $y$ 方向，互相翻译不出来。
+要能互相翻译，必须两条信息\emph{张成同一个方向}——这就是并起来求秩不增加的含义。}
+
+\textbf{B3.}
+
+(1) 非空：$A\cdot0=0$，故 $0\in N(A)$。
+
+对加法封闭：若 $x_{1},x_{2}\in N(A)$，则 $A(x_{1}+x_{2})=Ax_{1}+Ax_{2}=0+0=0$，故 $x_{1}+x_{2}\in N(A)$。
+
+对数乘封闭：若 $x\in N(A)$、$k\in\mathbb R$，则 $A(kx)=kAx=0$，故 $kx\in N(A)$。
+
+所以 $N(A)$ 是 $\mathbb R^{n}$ 的子空间。$\square$
+
+(2) 对 $A$ 作初等行变换化成行最简形（不改变 $Ax=0$ 的解集）。设主元列为 $j_{1}<\cdots<j_{r}$，则其余 $n-r$ 列对应的未知量是\textbf{自由未知量}。
+
+对每个自由未知量所在的位置 $k$（共 $n-r$ 个），令
+\[
+x_{k}=1,\qquad \text{其余自由未知量全取 }0,
+\]
+再从行最简形的每个主元行解出对应的主元分量，得到一个解向量 $\xi_{k}$。
+
+\emph{线性无关}：$\xi_{k}$ 在自由分量位置上的取值构成一个单位向量（第 $k$ 个位置为 $1$，其余自由位置为 $0$）。若 $\sum c_{k}\xi_{k}=0$，看这些自由分量即得所有 $c_{k}=0$。
+
+\emph{张成}：任取 $x\in N(A)$，设它在自由分量上的取值为 $b_{k}$。则 $x-\sum b_{k}\xi_{k}$ 也是 $N(A)$ 中的向量，而它的自由分量全为 $0$；但自由分量全为 $0$ 的解，其主元分量也被唯一确定为 $0$，故 $x-\sum b_{k}\xi_{k}=0$，即 $x=\sum b_{k}\xi_{k}$。
+
+所以 $\{\xi_{k}\}$ 是 $N(A)$ 的一组基，
+\[
+\boxed{\dim N(A)=n-r .}
+\]
+而"基础解系"正是这组 $\xi_{k}$，所以\emph{基础解系就是零空间的一组基}。$\square$
+
+(3) Day 12 里说"$Ax=0$ 的自由度是 $n-r$"，本章的说法是：
+\[
+\boxed{\dim N(A)=n-r,\quad\text{即方程组 }Ax=0\text{ 的解空间是 }n-r\text{ 维的子空间。}}
+\]
+"自由度"就是维数，"基础解系"就是基，"通解的 $n-r$ 个任意常数"就是这组基下的 $n-r$ 个坐标。
+
+\medskip
+\infobox{$A$ 有 $n$ 列（$n$ 个"位置"），其中 $r$ 个位置被有效信息占满（主元列），剩下 $n-r$ 个位置是"没人管的"——你可以往这些方向上随便挪动而不违反任何一条方程。
+所以"空信息的维数"就是"你可以自由走的维数"，这正好是 $n-r$。
+在 A2 的例子里，$4$ 个位置被占了 $2$ 个，剩下的 $2$ 个自由度就给出了两个基础解向量。}
+
+\subsection*{C 组解答}
+
+\textbf{C1.}
+
+(1) \textbf{是子空间。} $W_{1}$ 就是以 $A=(1,1,1)$ 为系数矩阵的齐次方程组的解集，即 $N(A)$；由 B3(1)，它是 $\mathbb R^{3}$ 的子空间。
+维数 $\dim W_{1}=3-r(A)=3-1=2$。一组基：
+\[
+\boxed{\text{基 }(1,-1,0)^{T},\ (1,0,-1)^{T},\qquad \dim W_{1}=2.}
+\]
+
+(2) \textbf{不是。} $(0,0,0)^{T}$ 不满足 $x+y+z=1$（左边为 $0$，右边为 $1$），故 $W_{2}$ 不含零向量，连非空子空间的最低要求都不满足。
+换个角度：$(1,0,0)^{T}$ 与 $(0,1,0)^{T}$ 都在 $W_{2}$ 内，但它们的和 $(1,1,0)^{T}$ 不满足 $x+y+z=1$（和为 $2$），所以对加法也不封闭。
+\[
+\boxed{W_{2}\ \text{不是子空间（缺零元、且加法不封闭）.}}
+\]
+
+(3) \textbf{是子空间。} $W_{3}$ 是 $A$ 的列向量组张成的集合（列空间）。它非空（$A0=0$），且
+\[
+A x_{1}+A x_{2}=A(x_{1}+x_{2}),\qquad k(Ax)=A(kx),
+\]
+故对加法与数乘封闭。
+
+维数等于 $A$ 的列向量组的秩，即 $\dim W_{3}=r(A)=3$。一组基可以取题目 1 中的极大无关组（作为列向量）：
+\[
+\boxed{\text{基 }\alpha_{1},\alpha_{2},\alpha_{5},\qquad \dim W_{3}=3.}
+\]
+（这里 $\alpha_{1},\alpha_{2},\alpha_{5}\in\mathbb R^{4}$，所以 $W_{3}$ 是 $\mathbb R^{4}$ 的 $3$ 维子空间。）
+
+(4) \textbf{不是。} 取 $u=(3,4,5)^{T}$，$v=(3,4,-5)^{T}$，两者都满足 $x^{2}+y^{2}=z^{2}$（$9+16=25$）。但
+\[
+u+v=(6,8,0)^{T},\qquad 6^{2}+8^{2}=100\ne0=0^{2},
+\]
+故 $u+v\notin W_{4}$，对加法不封闭。
+\[
+\boxed{W_{4}\ \text{不是子空间（加法不封闭）.}}
+\]
+
+\medskip
+\infobox{子空间的判定只有三条：含零、加法封闭、数乘封闭。经验上，
+"由\emph{齐次线性}条件给出的集合"几乎总是子空间（如 $W_{1},W_{3}$）；
+含常数项的条件（$W_{2}$ 的 $=1$）会破坏零元，含平方或乘积的条件（$W_{4}$）会破坏加法封闭。
+把 $W_{1}$ 看成"信息为空的那些配置"，$W_{2}$ 是"信息恒为 $1$ 的配置"——后者无论怎么组合都到不了零，自然不成空间。}
+
+\textbf{C2.}
+
+(1) 观察 $\beta$ 与 $\alpha$ 的关系：
+\[
+\beta_{1}=(2,4,10)^{T}=(1,1,1)^{T}+(1,3,9)^{T}=\alpha_{1}+\alpha_{3},
+\]
+\[
+\beta_{2}=(2,3,5)^{T}=(1,1,1)^{T}+(1,2,4)^{T}=\alpha_{1}+\alpha_{2},
+\]
+\[
+\beta_{3}=(2,5,13)^{T}=(1,2,4)^{T}+(1,3,9)^{T}=\alpha_{2}+\alpha_{3}.
+\]
+于是
+\[
+(\beta_{1},\beta_{2},\beta_{3})
+=(\alpha_{1},\alpha_{2},\alpha_{3})
+\begin{pmatrix}
+1&1&0\\
+0&1&1\\
+1&0&1
+\end{pmatrix},
+\]
+即
+\[
+\boxed{C=\begin{pmatrix}1&1&0\\0&1&1\\1&0&1\end{pmatrix}.}
+\]
+（$C$ 的第 $j$ 列就是 $\beta_{j}$ 在基 $A$ 下的坐标，这与定义 $(\beta)=(\alpha)C$ 一致。
+也可以统一算：$C=A^{-1}B$，其中 $A,B$ 分别以两组向量为列。）
+
+(2)
+\[
+|C|=1\cdot(1\cdot1-1\cdot0)-1\cdot(0\cdot1-1\cdot1)+0=1+1=2\ne0 .
+\]
+\[
+\boxed{|C|=2\ne0,\ \text{故 }C\text{ 可逆}.}
+\]
+一般地，$(\beta)=(\alpha)C$ 中两组都是基。若 $C$ 不可逆，则 $Cx=0$ 有非零解 $x\ne0$，于是
+\[
+(\beta)x=(\alpha)Cx=0,
+\]
+即 $\beta_{1},\dots,\beta_{n}$ 有一组不全为零的系数使组合为零，与"$\beta$ 是基（线性无关）"矛盾。所以过渡矩阵一定可逆。
+
+(3) 设 $\xi$ 在 $A,B$ 下的坐标分别为 $x,y$。由
+\[
+(\alpha)x=(\beta)y=(\alpha)Cy
+\]
+以及"$\alpha_{1},\alpha_{2},\alpha_{3}$ 线性无关 $\Rightarrow$ 坐标唯一"，得
+\[
+x=Cy,\qquad\text{从而}\qquad y=C^{-1}x .
+\]
+现在 $x=(1,2,3)^{T}$。由 $x=Cy$ 解出 $y$：
+\[
+\begin{cases}
+y_{1}+y_{2}=1,\\
+y_{2}+y_{3}=2,\\
+y_{1}+y_{3}=3,
+\end{cases}
+\]
+三式相加得 $2(y_{1}+y_{2}+y_{3})=6$，即 $y_{1}+y_{2}+y_{3}=3$，于是
+\[
+y_{1}=1,\qquad y_{2}=0,\qquad y_{3}=2 .
+\]
+\[
+\boxed{y=(1,0,2)^{T}.}
+\]
+\emph{验证}：
+\[
+(\alpha)x=1\alpha_{1}+2\alpha_{2}+3\alpha_{3}=(1,1,1)+(2,4,8)+(3,9,27)=(6,14,36),
+\]
+\[
+(\beta)y=1\beta_{1}+0\beta_{2}+2\beta_{3}=(2,4,10)+(4,10,26)=(6,14,36),
+\]
+两者相等，说明 $\xi$ 确实是同一个向量，两套坐标都对。
+
+\medskip
+\infobox{$C$ 就是"用 $A$ 的语言来描述 $B$ 的规则"：$C$ 的第 $j$ 列写的是"$\beta_{j}$ 由哪些 $\alpha$ 拼成、各用几份"。
+所以换坐标时 $x=Cy$ 的含义是"我在 $A$ 里的坐标 = 我在 $B$ 里的坐标（$y$）乘上 $B$ 的配方（$C$）"——
+你按 $B$ 的配方把 $y$ 翻译成 $A$ 的语言，就得到 $A$ 下的坐标。
+方向反过来（$A$ 到 $B$）要乘 $C^{-1}$，因为"翻译过去"和"翻译回来"互为逆。}
+
+\textbf{C3.}
+
+(1) 设 $(\beta)=(\alpha)C$、$(\delta)=(\beta)D$，即
+\[
+\beta_{j}=\sum_{i}\alpha_{i}C_{ij},\qquad \delta_{k}=\sum_{j}\beta_{j}D_{jk}.
+\]
+代入：
+\[
+\delta_{k}=\sum_{j}\left(\sum_{i}\alpha_{i}C_{ij}\right)D_{jk}
+=\sum_{i}\alpha_{i}\left(\sum_{j}C_{ij}D_{jk}\right)
+=\sum_{i}\alpha_{i}(CD)_{ik}.
+\]
+最后一步用了矩阵乘法的定义。故
+\[
+(\delta_{k})=(\alpha_{k})(CD)\quad\text{即}\quad \boxed{(\delta)=(\alpha)(CD).}
+\]
+顺序的道理：$D$ 是"$\delta$ 用 $\beta$ 表示"的配方，$C$ 是"$\beta$ 用 $\alpha$ 表示"的配方。要把 $\delta$ 一路翻到 $\alpha$，
+必须\emph{先用 $D$、再用 $C$}，而写成分块等式 $(\delta)=(\beta)D=(\alpha)CD$ 时，$C$ 自然落在 $D$ 的左边——"先做的写在右边"。$\square$
+
+(2) 由 (1) 取 $D$ 为"从 $B$ 回到 $A$"的过渡矩阵（记作 $E$），则 $(\alpha)=(\beta)E$，且
+\[
+(\alpha)=(\beta)E=(\alpha)CE .
+\]
+由 $\alpha$ 是基（线性无关）得坐标唯一，故 $CE=I$，即 $C$ 可逆且 $C^{-1}=E$。反过来同理。
+所以
+\[
+\boxed{C\ \text{可逆},\qquad C^{-1}\ \text{是从 }B\text{ 到 }A\text{ 的过渡矩阵}.}
+\]
+（也可以直接说：$C$ 不可逆会导致 $(\beta)x=0$ 有非零解，与 $\beta$ 无关矛盾，见 C2(2)。）$\square$
+
+(3) 由 $(\alpha)x=(\beta)y$ 且 $(\beta)=(\alpha)C$，
+\[
+(\alpha)x=(\alpha)Cy\ \Longrightarrow\ x=Cy .
+\]
+之所以是 $C$ 而不是 $C^{-1}$：$C$ 的作用是"把 $B$ 的语言翻成 $A$ 的语言"，而 $y$ 是 $B$ 下的坐标、$x$ 是 $A$ 下的坐标，
+方向的对应必须匹配。反方向才用 $C^{-1}$：
+\[
+\boxed{x=Cy,\qquad y=C^{-1}x .}
+\]
+$\square$
+
+(4) 对 $C=\begin{pmatrix}1&1&0\\0&1&1\\1&0&1\end{pmatrix}$ 求逆。由 $|C|=2$ 与伴随矩阵（Day 09 的方法）得
+\[
+C^{-1}=\frac{1}{2}\begin{pmatrix}
+1&-1&1\\
+1&1&-1\\
+-1&1&1
+\end{pmatrix}.
+\]
+验证 $CC^{-1}=I$：第 $1$ 行乘第 $1$ 列 $\frac12(1+1+0)=1$；第 $1$ 行乘第 $2$ 列 $\frac12(-1+1+0)=0$；其余同理。
+
+$C^{-1}$ 的第 $j$ 列就是 $\alpha_{j}$ 在基 $B$ 下的坐标，即
+\[
+\alpha_{1}=\tfrac12\beta_{1}+\tfrac12\beta_{2}-\tfrac12\beta_{3},\quad
+\alpha_{2}=-\tfrac12\beta_{1}+\tfrac12\beta_{2}+\tfrac12\beta_{3},\quad
+\alpha_{3}=\tfrac12\beta_{1}-\tfrac12\beta_{2}+\tfrac12\beta_{3}.
+\]
+以第一个式子验算：
+\[
+\tfrac12(\beta_{1}+\beta_{2}-\beta_{3})
+=\tfrac12\bigl[(2,4,10)+(2,3,5)-(2,5,13)\bigr]
+=\tfrac12(2,2,2)=(1,1,1)=\alpha_{1}. \ \checkmark
+\]
+\[
+\boxed{C^{-1}\ \text{的各列即 }\alpha_{j}\text{ 在 }B\text{ 下的坐标，系数都是 }\pm\tfrac12.}
+\]
+
+\medskip
+\infobox{过渡矩阵这一族的公式，本质上只有一句话：\emph{坐标是"在某个基下的配方比例"}。
+$(\beta)=(\alpha)C$ 说的是"$B$ 的每条向量，被 $A$ 的基按 $C$ 的比例配出来"；
+$x=Cy$ 说的是"同一个向量，用 $A$ 的比例算 = 用 $B$ 的比例再按 $B$ 的配方换算"。
+复合时"先做的写在右边"，因为矩阵乘法是从右往左作用的——这一点和第 7 题的方向记反，是本章最常见的失分点。
+信息论的说法：$C$ 是两套编码之间的换算表，$C^{-1}$ 是反查表；换算表必然可逆，因为两套编码所描述的是同一批"事实"。}
+
+\vspace{10pt}
+\begin{center}
+{\small\color{gray}—— 本日要点回顾 ——}
+
+\begin{minipage}{0.94\textwidth}
+\small
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item 本章没有新工具：把向量竖着排成矩阵，"相关/无关"就是"$Ax=0$ 有没有非零解"，"极大无关组"就是"主元列"。
+\item 秩的两个身份：向量组的秩 $=$ 矩阵的秩 $=$ 有效信息量 $=$ 列空间的维数 $= n-\dim N(A)$。
+\item 三条基本定理：信息过载（$m>n$ 必相关）、冗余传染（部分相关则整体相关）、新信息只有一条时它就是旧的（(3)）。
+\item 等价向量组要"双向表示"，判据是 $r(\text{I})=r(\text{II})=r(\text{I}\cup\text{II})$；秩相等不是等价。
+\item 子空间的判定只有三条：含零、加法封闭、数乘封闭；由齐次线性条件给出的集合通常是子空间。
+\item 过渡矩阵：$(\beta)=(\alpha)C$，$C$ 的第 $j$ 列是 $\beta_{j}$ 在 $A$ 下的坐标；坐标变换 $x=Cy$，反向 $y=C^{-1}x$。
+\item 复合：$(\delta)=(\beta)D=(\alpha)CD$——先做的写在右边，别把顺序写反。
+\end{itemize}
+\end{minipage}
+\end{center}
+
+\end{document}

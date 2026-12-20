@@ -1,0 +1,591 @@
+% !TEX program = xelatex
+% ============================================================
+%  线性代数 阶段测验  ·  Day 19
+%  范围：第三章（矩阵）$+$ 第四章（秩 · 向量组的线性关系 · 方程组解的结构）
+%        行列式作为工具；不考第五章特征值。
+%  形式：5 选择 + 5 填空 + 6 大题，满分 100，120 分钟。
+%  卷前：从 $Ax=0$ 与 $Ax=b$ 出发把一串结论串成一遍。
+%  编译：xelatex 线性代数_阶段测验_Day19.tex  （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.05cm,right=2.05cm,top=2.3cm,bottom=2.2cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+\definecolor{shadeblue}{RGB}{236,241,248}
+
+\newcommand{\rA}{r(A)}
+\newcommand{\rB}{r(A\mid b)}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\pt}[1]{{\small\color{deepred}（#1 分）}\quad}
+
+\theoremstyle{definition}
+\newtheorem*{remark}{注}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}线性代数 · 阶段测验}
+\fancyhead[R]{\small\color{deepblue}矩阵 · 秩 · 线性关系 · 方程组}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=3pt,topsep=3pt}
+\setlist[itemize]{itemsep=2pt,topsep=2pt}
+\allowdisplaybreaks
+
+\newcommand{\blank}[1]{\makebox[#1]{\hrulefill}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries 线性代数 阶段测验}\\[6pt]
+{\large 矩阵的秩 · 向量组的线性关系 · 线性方程组解的结构}\\[6pt]
+{\small 闭卷 \quad 时间 120 分钟 \quad 满分 100 分}
+\end{center}
+
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.8pt}
+\vspace{4pt}
+
+\noindent
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+题号 & 一 & 二 & 三 & 总分\\
+\hline
+分数 & \hspace{1.2cm} & \hspace{1.2cm} & \hspace{1.2cm} & \hspace{1.2cm}\\
+\hline
+\end{tabular}
+
+\vspace{6pt}
+{\small
+\textbf{注意}：(a) 闭卷考试；(b) 时间 120 分钟；(c) 满分 100 分；
+(d) 计算题要求写出必要的步骤，只写答案不给分；
+(e) 证明题必须说清"用了哪一条结论"，直接引用定理名称即可，不必重述定理内容。
+}
+
+\vspace{6pt}
+\noindent\rule{\textwidth}{0.4pt}
+
+\begin{center}
+{\large\bfseries\color{deepblue} 卷前：一条主线上的一串结论}
+\end{center}
+
+\noindent
+{\small\color{deepgreen}这次不重复定理，只把它们按"从哪个方程出发"排一次队。看的时候心里问自己：这一条是
+\emph{算}出来的，还是\emph{推}出来的？}
+
+\vspace{4pt}
+\noindent\textbf{0.1\quad 四个数，先分清}
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}p{2.3cm}p{4.6cm}p{4.4cm}p{4.1cm}@{}}
+\toprule
+数 & 它是什么 & 从哪读出来 & 最容易混淆成\\
+\midrule
+$n$ & 未知量个数（$A$ 的列数） & 题目直接给 & 与 $r$ 无关\\
+$m$ & 方程个数（$A$ 的行数） & 题目直接给 & $m$ 大不代表有解\\
+$r=\rA$ & 有效方程的条数（主元个数） & 行阶梯形的非零行数 & "解向量的个数"\\
+$n-r$ & 自由变量的个数 & $n-r$ & 基础解系所含向量个数（\emph{相等}）\\
+$r'=\rB$ & 把 $b$ 也算进去之后的条数 & 阶梯形最后一行是否为 $0=$ 非零 & 与 $r$ 是否相等\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\noindent
+{\small 一句话：\textbf{$n$ 是"有几个位置"，$r$ 是"有几条约束"，$n-r$ 是"还剩下几个自由度"}。三个数一摆，解的情况就定了。}
+
+\vspace{5pt}
+\noindent\textbf{0.2\quad 从 $Ax=0$（齐次）出发}
+
+\vspace{2pt}
+\begin{enumerate}[label=\textbf{H\arabic*.},leftmargin=2.6em]
+\item 一定有零解。所以齐次只有两种命运：\textbf{唯一零解}，或\textbf{无穷多解}——不会有"无解"。
+\item 唯一零解 $\iff r=n$ $\iff$ $A$ 的列向量组线性无关 $\iff N(A)=\{0\}$。
+\item 有非零解 $\iff r<n$ $\iff$ 列向量组线性相关 $\iff\dim N(A)=n-r\ge1$。
+\item 解集 $N(A)=\{x:Ax=0\}$（零空间，也叫解空间）是 $\mathbb R^{n}$ 的子空间，维数 $n-r$。
+\item 它的基叫\textbf{基础解系}，恰好含 $n-r$ 个线性无关的解；通解 $=c_{1}\xi_{1}+\cdots+c_{n-r}\xi_{n-r}$。
+\item 若 $A$ 是 $n$ 阶：$|A|=0\iff$ 有非零解 $\iff r<n$；$|A|\ne0\iff$ 只有零解。
+\item 解的个数与秩的关系（这条常被忽略）：取出的解向量若\textbf{多于 $n-r$ 个，必线性相关}；
+因为整个解空间只有 $n-r$ 维。
+\end{enumerate}
+
+\vspace{4pt}
+\noindent\textbf{0.3\quad 从 $Ax=b$（非齐次）出发}
+
+\vspace{2pt}
+\begin{enumerate}[label=\textbf{N\arabic*.},leftmargin=2.6em]
+\item 有解 $\iff r(A)=r(A\mid b)$ $\iff b$ 可由 $A$ 的列向量组线性表示 $\iff b\in\im A$。
+\item 无解 $\iff r(A\mid b)=r(A)+1$（阶梯形里出现"$0=$ 非零"那一行）。\textbf{这一条与 H1 是全章最容易混的一对。}
+\item 有解时：$r=n$ $\Rightarrow$ 唯一解；$r<n$ $\Rightarrow$ 无穷多解，且
+\[
+\text{通解}=\eta_{0}+\xi,\qquad \xi\in N(A),\qquad \dim N(A)=n-r,
+\]
+其中 $\eta_{0}$ 是\emph{某一个}特解，$\xi$ 取遍导出组 $Ax=0$ 的通解（所以通解里含 $n-r$ 个任意常数）。
+\item 解的代数性质：两解之差 $\eta_{1}-\eta_{2}\in N(A)$；更一般地 $\sum k_{i}\eta_{i}$ 仍是解 $\iff\sum k_{i}=1$
+（系数和为 $1$ 才落在解集里）。所以解集是"一个点 $+$ 一个 $n-r$ 维子空间"——一个\emph{仿射子空间}，不是子空间。
+\item 解的个数只可能是 $1$ 或无穷多，\textbf{绝不可能是 $2,3,4$ 这种有限多个}。
+若已知"任意 $k$ 个解都线性相关"，则 $n-r\le k-2$：
+解集是 $n-r$ 维的\emph{仿射}子空间，$k$ 个解总落在某个至多 $n-r+1$ 维的线性子空间里，所以 $k>n-r+1$ 时必相关。
+\end{enumerate}
+
+\vspace{4pt}
+\noindent\textbf{0.4\quad 秩的七种身份，与四条不等式}
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}p{15.4cm}@{}}
+\toprule
+$r(A)=$ 行阶梯形的非零行数 $=$ 主元的个数 $=$ 行向量组的秩 $=$ 列向量组的秩 $=$ 极大无关组所含个数\\
+$\phantom{r(A)}=$ 非零子式的最高阶数 $=$ $n-\dim N(A)$（最后这一条把"秩"和"解的维数"焊在一起）\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\vspace{2pt}
+\begin{itemize}[leftmargin=1.4em]
+\item $r(A+B)\le r(A)+r(B)$；\quad $r(AB)\le\min\{r(A),\,r(B)\}$；
+\item $AB=O\ \Rightarrow\ r(A)+r(B)\le n$（$A,B$ 同为 $n$ 阶）；
+\item $r\begin{pmatrix}A&C\\O&B\end{pmatrix}\ge r(A)+r(B)$；
+\item 初等变换不改变秩；左乘、右乘可逆矩阵都不改变秩。
+\item 两个"等式技巧"（本卷大题 4 要用）：$r(E-AB)=r(E-BA)$，$|E-AB|=|E-BA|$。
+\end{itemize}
+
+\vspace{4pt}
+\noindent\textbf{0.5\quad 看到什么，走哪个入口}
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}p{6.6cm}p{8.8cm}@{}}
+\toprule
+题干长这样 & 入口\\
+\midrule
+"求秩" & 行变换，数非零行\\
+"判断相关/无关" & 拼成矩阵求秩，与向量个数比\\
+"求基础解系 / 通解" & 行最简形 $+$ 自由变量\\
+"是否有解 / 何时有解" & 比 $r(A)$ 与 $r(A\mid b)$\\
+"含参数" & 先算 $|A|$ 定分界，再代回逐值判秩\\
+"给 $AB=O$、给解的性质" & 秩不等式 $+$ 分块变形（0.4 节那两条）\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\vspace{6pt}
+\noindent\rule{\textwidth}{0.5pt}
+\vspace{2pt}
+
+\noindent
+{\small\color{deepgreen}以下是试题。概念串讲里没有给任何一道题的答案，遇到卡住的地方，回到 0.2--0.4 去找\emph{它属于哪一条}。}
+
+\newpage
+
+\begin{center}
+{\large\bfseries\color{deepblue} 试\quad 题}
+\end{center}
+
+\vspace{2pt}
+\noindent\textbf{\large 一、单项选择题}\quad{\small（每小题 4 分，共 20 分）}
+
+\begin{enumerate}[leftmargin=2em]
+\item 设 $\alpha_{1},\alpha_{2},\alpha_{3},\alpha_{4}$ 是 $4$ 维列向量且线性无关，令
+\[
+\beta_{1}=\alpha_{1}+\alpha_{2},\quad \beta_{2}=\alpha_{2}+\alpha_{3},\quad
+\beta_{3}=\alpha_{3}+\alpha_{4},\quad \beta_{4}=\alpha_{4}+\alpha_{1},
+\]
+则 $r(\beta_{1},\beta_{2},\beta_{3},\beta_{4})=$（\quad）\\
+(A) $1$ \qquad (B) $2$ \qquad (C) $3$ \qquad (D) $4$
+
+\item 设 $A,B$ 均为 $n$ 阶矩阵，且 $AB=O$，则下列结论\textbf{一定}成立的是（\quad）\\
+(A) $A=O$ 或 $B=O$ \qquad (B) $r(A)+r(B)\le n$\\
+(C) $BA=O$ \qquad (D) 若 $A\ne O$，则 $B=O$
+
+\item 设 $A$ 为 $m\times n$ 矩阵，则与"$A$ 的列向量组线性无关"\textbf{不等价}的是（\quad）\\
+(A) $r(A)=n$ \qquad (B) $Ax=0$ 只有零解\\
+(C) $N(A)=\{0\}$ \qquad (D) 对任意 $m$ 维列向量 $b$，$Ax=b$ 都有解
+
+\item 设 $A,B$ 均为 $m\times n$ 矩阵，则齐次线性方程组 $Ax=0$ 与 $Bx=0$ \textbf{同解}的充要条件是（\quad）\\
+(A) $r(A)=r(B)$ \qquad (B) $r(A)=r(B)=r\begin{pmatrix}A\\B\end{pmatrix}$\\
+(C) $AB=O$ \qquad (D) $A$ 与 $B$ 的列向量组等价
+
+\item 设 $A$ 为 $n$ 阶矩阵（$n\ge2$），$A\ne O$，$A^{*}\ne O$，且 $|A|=0$，则 $r(A)=$（\quad）\\
+(A) $0$ \qquad (B) $1$ \qquad (C) $n-1$ \qquad (D) 不能确定
+\end{enumerate}
+
+\vspace{6pt}
+\noindent\textbf{\large 二、填空题}\quad{\small（每小题 4 分，共 20 分）}
+
+\begin{enumerate}[leftmargin=2em]
+\item 设 $\alpha_{1},\alpha_{2},\alpha_{3}$ 线性无关，$\beta_{1}=\alpha_{1}+\alpha_{2}$，$\beta_{2}=\alpha_{2}+\alpha_{3}$，
+$\beta_{3}=\alpha_{1}+\alpha_{3}$，则 $r(\beta_{1},\beta_{2},\beta_{3})=$ \blank{2.2cm}。
+
+\item 设 $A$ 为 $4$ 阶矩阵，$r(A)=2$，$A^{*}$ 为 $A$ 的伴随矩阵，则 $r(A^{*})=$ \blank{1.6cm}，
+$|A^{*}|=$ \blank{1.6cm}。
+
+\item 设 $A=\begin{pmatrix}1&2&1\\2&5&3\\3&7&a\end{pmatrix}$。若 $Ax=0$ 有非零解，则 $a=$ \blank{1.6cm}，
+此时 $Ax=0$ 的基础解系含 \blank{1.6cm} 个向量。
+
+\item 设 $A$ 为 $3\times4$ 矩阵，$r(A)=2$，则 $Ax=0$ 的解空间的维数是 \blank{1.4cm}；
+若 $Ax=b$ 有解，则其通解中含 \blank{1.4cm} 个任意常数。
+
+\item 设 $A$ 为 $3$ 阶矩阵，$r(A)=2$，$\eta_{1}=(1,0,2)^{T}$、$\eta_{2}=(0,1,-1)^{T}$ 都是 $Ax=b$ 的解，
+则 $Ax=b$ 的通解为 \blank{7.6cm}。
+\end{enumerate}
+
+\vspace{6pt}
+\noindent\textbf{\large 三、计算题与证明题}\quad{\small（共 60 分）}
+
+\begin{enumerate}[leftmargin=2em]
+\item \pt{8} 设 $A=\begin{pmatrix}1&2&3&4\\2&4&6&8\\0&1&1&1\\1&3&4&a\end{pmatrix}$。
+
+\vspace{2pt}
+(1) 求 $a$ 的值，使 $r(A)=2$；并说明 $a$ 取其他值时 $r(A)$ 等于多少。
+
+\vspace{2pt}
+(2) 当 $r(A)=2$ 时，求 $Ax=0$ 的基础解系与通解。
+
+\vspace{8pt}
+\item \pt{10} 设 $A$ 为 $4\times5$ 矩阵，$b\ne0$，且 $Ax=b$ 有解。已知
+$\eta_{1}=(1,2,3,4,5)^{T}$ 与 $\eta_{2}=(2,3,4,5,6)^{T}$ 都是 $Ax=b$ 的解，
+并且该方程组的\textbf{任意三个解向量都线性相关}。
+
+\vspace{2pt}
+(1) 求 $r(A)$，并说明理由；
+
+\vspace{2pt}
+(2) 写出 $Ax=b$ 的通解；
+
+\vspace{2pt}
+(3) 若把条件改为"任意四个解向量都线性相关"，还能唯一确定 $r(A)$ 吗？请给出 $r(A)$ 的取值范围。
+
+\vspace{8pt}
+\item \pt{10} 设 $A,B$ 均为 $m\times n$ 矩阵。
+
+\vspace{2pt}
+(1) 证明：$Ax=0$ 的解都是 $Bx=0$ 的解（即 $N(A)\subseteq N(B)$）的充要条件是
+$r\begin{pmatrix}A\\B\end{pmatrix}=r(A)$；
+
+\vspace{2pt}
+(2) 设 $A=\begin{pmatrix}1&0&0\\0&1&0\end{pmatrix}$，$B=\begin{pmatrix}2&0&0\\0&3&0\end{pmatrix}$，
+$C=\begin{pmatrix}1&0&0\\0&0&1\end{pmatrix}$。用 (1) 判断：$N(A)$ 与 $N(B)$ 是否互相包含？$N(A)$ 与 $N(C)$ 呢？
+
+\vspace{8pt}
+\item \pt{10} 设 $A,B$ 均为 $n$ 阶矩阵，$E$ 为 $n$ 阶单位矩阵。
+
+\vspace{2pt}
+(1) 证明 $|E-AB|=|E-BA|$；
+{\small（提示：考察分块矩阵 $\begin{pmatrix}E&A\\B&E\end{pmatrix}$，用两种不同的方式"消元"。）}
+
+\vspace{2pt}
+(2) 证明 $r(E-AB)=r(E-BA)$；
+{\small（提示：同一手，只是把"取行列式"换成"数秩"。）}
+
+\vspace{2pt}
+(3) 举例说明 $AB$ 与 $BA$ 一般并不相等，甚至不相似。
+
+\vspace{8pt}
+\item \pt{12} 设 $A,B$ 均为 $n$ 阶矩阵，且 $AB=O$。
+
+\vspace{2pt}
+(1) 证明 $\im B\subseteq\ker A$，并由此证明 $r(A)+r(B)\le n$；
+
+\vspace{2pt}
+(2) 若还已知 $r(A)+r(B)=n$，证明 $\im B=\ker A$；
+
+\vspace{2pt}
+(3) 举例说明当 $r(A)+r(B)<n$ 时只能得到\emph{真}包含（取 $n=3$）。
+
+\vspace{8pt}
+\item \pt{10} 设 $A$ 为 $3\times5$ 矩阵，$r(A)=2$，且
+$\eta_{1}=(1,1,0,1,0)^{T}$、$\eta_{2}=(0,1,1,0,1)^{T}$ 都是 $Ax=0$ 的解。
+
+\vspace{2pt}
+(1) 求 $\dim N(A)$，并判断 $\eta_{1},\eta_{2}$ 是否构成 $Ax=0$ 的基础解系；
+
+\vspace{2pt}
+(2) 构造一个满足上述全部条件的矩阵 $A$；
+
+\vspace{2pt}
+(3) 写出这类矩阵的一般形式，并再给出一个与 (2) 不同的例子。
+\end{enumerate}
+
+\vspace{6pt}
+\noindent\rule{\textwidth}{0.4pt}
+
+\noindent{\small 试卷到此结束。以下为参考答案与评分要点，供做完后自评使用。}
+
+\newpage
+
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 参考答案与评分要点}
+\end{center}
+
+\vspace{4pt}
+\noindent\textbf{\large 一、单项选择题}
+
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{(C)}。设 $C$ 为把 $(\beta_{1},\dots,\beta_{4})$ 用 $(\alpha_{1},\dots,\alpha_{4})$ 表示的系数矩阵，则
+$(\beta_{1},\dots,\beta_{4})=(\alpha_{1},\dots,\alpha_{4})C$，其中
+$C=\begin{pmatrix}1&0&0&1\\1&1&0&0\\0&1&1&0\\0&0&1&1\end{pmatrix}$（第 $j$ 列是 $\beta_{j}$ 的坐标）。
+
+$\alpha_{i}$ 线性无关，故 $r(\beta_{1},\dots,\beta_{4})=r(C)$。而 $C$ 的第 $1,3$ 行之和 $=$ 第 $2,4$ 行之和 $=(1,1,1,1)$，
+故 $|C|=0$，$r(C)\le3$；又 $C$ 左上角的 $3$ 阶子式为 $1\ne0$，故 $r(C)\ge3$。所以 $r(C)=3$。
+
+{\small 关键点：\emph{向量组的秩 $=$ 系数矩阵的秩}，不必真的把 $\beta$ 的坐标写出来。}
+
+\item \textbf{(B)}。直接从零空间看：$AB=O$ 说明 $\im B\subseteq\ker A$，故 $r(B)\le\dim\ker A=n-r(A)$，即 $r(A)+r(B)\le n$。
+(A) 的反例：$A=\begin{pmatrix}0&1\\0&0\end{pmatrix},B=\begin{pmatrix}1&0\\0&0\end{pmatrix}$，$AB=O$ 但两者都非零；
+(C) 的反例同上：$BA=\begin{pmatrix}0&1\\0&0\end{pmatrix}\ne O$；(D) 与 (A) 同类，反例同上。
+
+\item \textbf{(D)}。(A)(B)(C) 与"列无关"都等价（H2）。(D) 要求的是"对\emph{任意} $b$ 都有解"，
+这只在 $A$ 行满秩（$r=m\le n$）时成立；$m>n$ 时不可能。取 $A=\begin{pmatrix}1\\0\end{pmatrix}$（$m=2,n=1$），
+列无关但 $b=\binom{0}{1}$ 使 $Ax=b$ 无解。
+
+\item \textbf{(B)}。$Ax=0$ 与 $Bx=0$ 同解 $\iff N(A)=N(B)$，这等价于两者的\emph{行}向量组等价，
+判据就是 $r(A)=r(B)=r\begin{pmatrix}A\\B\end{pmatrix}$。
+(A) 只是必要条件，反例：$A=\begin{pmatrix}1&0\\0&0\end{pmatrix}$，$B=\begin{pmatrix}0&0\\0&1\end{pmatrix}$，秩都是 $1$，
+但 $N(A)$ 是 $x_{2}$ 轴、$N(B)$ 是 $x_{1}$ 轴，不同解。
+(C)(D) 都错：$AB=O$ 与"同解"没有关系；"列向量组等价"说的是\emph{列}空间相等，那是另一件事——
+$A=\begin{pmatrix}1&0\\0&0\end{pmatrix}$ 与 $B=\begin{pmatrix}1&0\\1&0\end{pmatrix}$ 的零空间相同（都是 $x_{1}=0$），
+但列空间一个是 $x_{1}$ 轴、一个是 $\{(t,t)^{T}\}$，并不相等。
+
+\item \textbf{(C)}。$|A|=0$ 且 $A\ne O$ 给 $1\le r(A)\le n-1$；$A^{*}\ne O$ 说明存在非零的 $n-1$ 阶子式，
+故 $r(A)\ge n-1$。合起来 $r(A)=n-1$。
+{\small 记住伴随矩阵那条链：$r(A)=n\Rightarrow r(A^{*})=n$；$r(A)=n-1\Rightarrow r(A^{*})=1$；
+$r(A)\le n-2\Rightarrow r(A^{*})=0$。}
+\end{enumerate}
+
+\vspace{4pt}
+\noindent\textbf{\large 二、填空题}
+
+\begin{enumerate}[leftmargin=2em]
+\item $3$。理由同第 1 题选 (C)：系数矩阵 $C=\begin{pmatrix}1&0&1\\1&1&0\\0&1&1\end{pmatrix}$：$\det C=1\cdot1\cdot1+1\cdot1\cdot1=2\ne0$，
+故 $r(\beta)=r(C)=3$。
+
+\item $0$；\ $0$。$r(A)=2\le4-2$，故所有 $3$ 阶子式为 $0$，从而 $A^{*}=O$，于是 $r(A^{*})=0$、$|A^{*}|=0$。
+
+\item $a=4$；\ $1$。$|A|=a-4$，故 $a=4$ 时有非零解；此时第三行 $=$ 第一行 $+$ 第二行，$r(A)=2$，
+基础解系含 $n-r=3-2=1$ 个向量（可取 $(1,-1,1)^{T}$）。
+
+\item $2$；\ $2$。$\dim N(A)=n-r=4-2=2$；通解中任意常数的个数就是 $\dim N(A)=2$。
+
+\item $x=(1,0,2)^{T}+t\,(1,-1,3)^{T}$，$t\in\mathbb R$。
+$\eta_{1}-\eta_{2}=(1,-1,3)^{T}\in N(A)$，而 $\dim N(A)=3-2=1$，故它已是非零解，构成 $N(A)$ 的基，
+通解即特解加这一维。
+\end{enumerate}
+
+\vspace{4pt}
+\noindent\textbf{\large 三、计算题与证明题}
+
+\vspace{3pt}
+\noindent\textbf{1.}\quad\pt{8}
+(1) 先看结构：第 $2$ 行 $=2\times$ 第 $1$ 行，故 $r(A)\le3$，$a$ 怎么变都不可能出现 $r=4$。
+把第 $4$ 行减去第 $1$ 行，与第 $3$ 行比较：
+\[
+A\ \longrightarrow\ \begin{pmatrix}1&2&3&4\\2&4&6&8\\0&1&1&1\\0&1&1&a-4\end{pmatrix}.
+\]
+第 $3,4$ 两行只差最后一列。于是
+\[
+r(A)=2\iff a-4=1\iff a=5 .
+\]
+当 $a\ne5$ 时，第 $1,3,4$ 行（或前两行加第 $3$ 行与第 $4$ 行）给出一个非零的 $3$ 阶子式，故 $r(A)=3$。
+
+{\small 评分：看出"第 2 行是第 1 行的 2 倍"（2 分）；定位到 $a=5$（3 分）；说明另一情形 rank 为 3（2 分）；结论（1 分）。}
+
+(2) $a=5$ 时，$A$ 的行阶梯形为 $\begin{pmatrix}1&2&3&4\\0&1&1&1\\0&0&0&0\\0&0&0&0\end{pmatrix}$，主元在第 $1,2$ 列，$x_{3},x_{4}$ 为自由变量。
+由 $x_{1}+2x_{2}+3x_{3}+4x_{4}=0$、$x_{2}+x_{3}+x_{4}=0$ 解得
+\[
+x_{2}=-x_{3}-x_{4},\qquad x_{1}=-2x_{2}-3x_{3}-4x_{4}=-x_{3}-2x_{4}.
+\]
+取 $(x_{3},x_{4})=(1,0)$ 与 $(0,1)$，得基础解系
+\[
+\xi_{1}=(-1,-1,1,0)^{T},\qquad \xi_{2}=(-2,-1,0,1)^{T},
+\qquad
+\text{通解 } x=c_{1}\xi_{1}+c_{2}\xi_{2}\ (c_{1},c_{2}\in\mathbb R).
+\]
+{\small 评分：阶梯形与自由变量（2 分）；两个解向量（3 分）；通解写法（1 分）。}
+
+\vspace{3pt}
+\noindent\textbf{2.}\quad\pt{10}
+(1) 这里 $n=5$。先证 $n-r\le1$。若 $n-r\ge2$，取 $N(A)$ 中两个线性无关的向量 $\xi_{1},\xi_{2}$，则
+\[
+\eta_{1},\quad \eta_{1}+\xi_{1},\quad \eta_{1}+\xi_{2}
+\]
+都是 $Ax=b$ 的解。若 $c_{0}\eta_{1}+c_{1}(\eta_{1}+\xi_{1})+c_{2}(\eta_{1}+\xi_{2})=0$，则
+$(c_{0}+c_{1}+c_{2})\eta_{1}+c_{1}\xi_{1}+c_{2}\xi_{2}=0$；用 $A$ 作用得 $(c_{0}+c_{1}+c_{2})b=0$，而 $b\ne0$，故 $c_{0}+c_{1}+c_{2}=0$，
+代回得 $c_{1}\xi_{1}+c_{2}\xi_{2}=0$，由无关性得 $c_{1}=c_{2}=0$，进而 $c_{0}=0$。
+这说明那三个解线性无关，与题设矛盾。故 $n-r\le1$。
+又 $\eta_{1}\ne\eta_{2}$ 且都是解，说明 $N(A)\ne\{0\}$，即 $n-r\ge1$。所以 $n-r=1$，即 $r(A)=4$。
+
+{\small 评分：反证框架（4 分）；$n-r=1$ 的两个方向（2 分）；结论（1 分）。}
+
+(2) $\eta_{2}-\eta_{1}=(1,1,1,1,1)^{T}$ 是 $N(A)$ 的非零向量，而 $\dim N(A)=1$，故它就是基。通解
+\[
+x=\eta_{1}+t\,(1,1,1,1,1)^{T}=(1+t,\,2+t,\,3+t,\,4+t,\,5+t)^{T},\qquad t\in\mathbb R .
+\]
+{\small 评分：找出方向（1 分）；通解（2 分）。}
+
+(3) 不能唯一确定。记 $d=n-r$，则解集是 $d$ 维的仿射子空间 $\eta_{1}+N(A)$。
+
+\emph{一般规律}："任意 $k$ 个解都线性相关"$\iff d\le k-2$。
+一方面，$k$ 个解都落在 $\eta_{1}+N(A)$ 里，它们张成的线性空间维数不超过 $1+d$，
+故当 $k>d+1$ 时必相关。另一方面，若 $d\ge k-1$，取 $N(A)$ 中 $k-1$ 个无关向量 $\xi_{1},\dots,\xi_{k-1}$，
+则 $\eta_{1},\ \eta_{1}+\xi_{1},\ \dots,\ \eta_{1}+\xi_{k-1}$ 这 $k$ 个解线性无关（论证同 (1)），与题设矛盾。
+
+于是"任意四个解相关"给出 $d\le2$，即 $r(A)\ge3$；又 $\eta_{1}\ne\eta_{2}$ 给出 $d\ge1$，即 $r(A)\le4$。
+故 $r(A)\in\{3,4\}$，不能唯一确定。
+{\small 评分：说清"推不出唯一值"（1 分）；范围 $\{3,4\}$ 及理由（1 分）。}
+
+\vspace{3pt}
+\noindent\textbf{3.}\quad\pt{10}
+(1) \textbf{充分性}（$\Leftarrow$）：若 $r\begin{pmatrix}A\\B\end{pmatrix}=r(A)$，则 $B$ 的每一行都是 $A$ 的行的线性组合
+（行空间没变大）。设 $Ax=0$，则 $A$ 的每一行与 $x$ 正交，从而 $B$ 的每一行也与 $x$ 正交，即 $Bx=0$。
+
+\textbf{必要性}（$\Rightarrow$）：若 $N(A)\subseteq N(B)$，则
+$N(A)\subseteq N(B)\cap N(A)=N\begin{pmatrix}A\\B\end{pmatrix}\subseteq N(A)$，
+故三者相等，特别地 $N(A)=N\begin{pmatrix}A\\B\end{pmatrix}$。取维数：
+\[
+n-r(A)=n-r\begin{pmatrix}A\\B\end{pmatrix}\ \Longrightarrow\ r\begin{pmatrix}A\\B\end{pmatrix}=r(A).\qquad\square
+\]
+{\small 评分：充分性（3 分）；必要性用"维数夹住"（4 分）。}
+
+(2) $r\begin{pmatrix}A\\B\end{pmatrix}=2=r(A)$，故 $N(A)\subseteq N(B)$；又 $r(A)=r(B)=2$，
+由对称性（同法或同理由 (1) 反向）得 $N(B)\subseteq N(A)$。所以 $N(A)=N(B)$，两者互相包含。
+而 $r\begin{pmatrix}A\\C\end{pmatrix}=3\ne2=r(A)$，故 $N(A)\not\subseteq N(C)$。（事实上 $N(A)$ 是 $x_{3}$ 轴，$N(C)$ 是 $x_{2}$ 轴。）
+
+{\small 评分：第一组判断正确并给理由（2 分）；第二组（1 分）。}
+
+\vspace{3pt}
+\noindent\textbf{4.}\quad\pt{10}
+(1) 记 $M=\begin{pmatrix}E&A\\B&E\end{pmatrix}$。两种消元：
+\[
+\begin{pmatrix}E&O\\-B&E\end{pmatrix}M=\begin{pmatrix}E&A\\O&E-BA\end{pmatrix},
+\qquad
+\begin{pmatrix}E&-A\\O&E\end{pmatrix}M=\begin{pmatrix}E-AB&O\\B&E\end{pmatrix}.
+\]
+左边两个因子都是对角块为单位阵的下（上）三角阵，行列式均为 $1$。两边取行列式：
+\[
+|M|=|E-BA|=|E-AB| .\qquad\square
+\]
+(2) 同一等式，换成"数秩"：左乘可逆矩阵不改变秩，故
+\[
+r(M)=r(E-BA)+n,\qquad r(M)=r(E-AB)+n
+\]
+（分块上/下三角阵的秩 $=$ 对角块的秩之和，因为右上（左下）块可以靠消元化掉）。
+两式相减即得 $r(E-AB)=r(E-BA)$。$\square$
+
+(3) 取 $A=\begin{pmatrix}1&0\\0&0\end{pmatrix}$，$B=\begin{pmatrix}0&1\\0&0\end{pmatrix}$，则
+\[
+AB=\begin{pmatrix}0&1\\0&0\end{pmatrix}\ne O=BA .
+\]
+且 $r(AB)=1\ne0=r(BA)$，秩不同，所以不相似。
+
+{\small 评分：(1) 两个分块乘法与行列式结论（5 分）；(2) 秩的同一手（3 分）；(3) 例子与"不相似"的理由（2 分）。}
+
+\vspace{3pt}
+\noindent\textbf{5.}\quad\pt{12}
+(1) 任取 $y\in\im B$，则 $y=Bx$ 对某 $x$ 成立，于是 $Ay=A(Bx)=(AB)x=Ox=0$，即 $y\in\ker A$。故 $\im B\subseteq\ker A$。
+
+由 H4（$\dim\ker A=n-r(A)$）与 $\dim\im B=r(B)$，包含关系给出
+\[
+r(B)=\dim\im B\le\dim\ker A=n-r(A),
+\]
+即 $r(A)+r(B)\le n$。$\square$
+
+{\small 评分：包含（3 分）；维数不等式（3 分）。}
+
+(2) 若 $r(A)+r(B)=n$，则 $r(B)=n-r(A)=\dim\ker A$。而 $\im B\subseteq\ker A$ 且两者维数相等
+（都是有限维），故 $\im B=\ker A$。$\square$
+
+{\small 评分：维数相等（3 分）；"同维数 $+$ 包含 $\Rightarrow$ 相等"这句话（1 分）。}
+
+(3) 取 $n=3$，$A=\begin{pmatrix}1&0&0\\0&0&0\\0&0&0\end{pmatrix}$，$B=\begin{pmatrix}0&0&0\\0&1&0\\0&0&0\end{pmatrix}$，则 $AB=O$，
+且 $r(A)+r(B)=2<3$。此时
+\[
+\im B=\{(0,t,0)^{T}\}\subsetneq\ker A=\{(0,t,s)^{T}\},
+\]
+只能得到真包含。{\small 评分：例子（1 分）；指出真包含（1 分）。}
+
+\vspace{3pt}
+\noindent\textbf{6.}\quad\pt{10}
+(1) $\dim N(A)=n-r(A)=5-2=3$。$\eta_{1},\eta_{2}$ 线性无关（坐标一看即知），但只有 $2$ 个，少于 $3$，
+所以\textbf{不构成}基础解系，还需补一个与它们无关的解。
+
+(2) $A$ 的每一行都要与 $\eta_{1},\eta_{2}$ 正交（即行向量属于 $\{\eta_{1},\eta_{2}\}^{\perp}$）。解
+$x_{1}+x_{2}+x_{4}=0$、$x_{2}+x_{3}+x_{5}=0$ 得该子空间的一组基
+\[
+u_{1}=(1,-1,1,0,0)^{T},\quad u_{2}=(-1,0,0,1,0)^{T},\quad u_{3}=(1,-1,0,0,1)^{T}
+\]
+（均为 $1\times5$ 行向量的转置形式）。取前两行 $u_{1}^{T},u_{2}^{T}$，第三行取 $u_{1}^{T}+u_{2}^{T}=(0,-1,1,1,0)$（若第三行取 $u_{3}^{T}$，三行线性无关会得到 $r(A)=3$），得
+\[
+A=\begin{pmatrix}1&-1&1&0&0\\-1&0&0&1&0\\0&-1&1&1&0\end{pmatrix},
+\qquad r(A)=2,\quad A\eta_{1}=A\eta_{2}=0 .
+\]
+{\small 评分：正交条件（2 分）；正确的 $A$（2 分）；验证 $r(A)=2$ 与 $A\eta_{i}=0$（1 分）。}
+
+(3) 一般形式：$A$ 的三行都取自 $\{\eta_{1},\eta_{2}\}^{\perp}$（$3$ 维），且三行的秩恰为 $2$。
+即 $A$ 的每个行向量都形如 $\lambda_{1}u_{1}+\lambda_{2}u_{2}+\lambda_{3}u_{3}$，且矩阵秩为 $2$。
+另一个例子：把第三行改成 $u_{1}-u_{2}=(2,-1,1,-1,0)^{T}$，即
+\[
+A'=\begin{pmatrix}1&-1&1&0&0\\-1&0&0&1&0\\2&-1&1&-1&0\end{pmatrix}.
+\]
+{\small 评分：一般形式（1 分）；另一个例子（1 分）。}
+
+\vspace{6pt}
+\noindent\rule{\textwidth}{0.4pt}
+
+\noindent\textbf{本次测验的知识点与难度分布}\quad{\small（自查用；难度沿用"每日一题"的标尺）}
+
+\vspace{2pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}p{1.6cm}p{10.6cm}p{2.8cm}@{}}
+\toprule
+题号 & 主要考点 & 难度\\
+\midrule
+选 1 & 向量组的秩 $=$ 系数矩阵的秩 & 100\\
+选 2 & $AB=O$ 与秩不等式；反例意识 & 105\\
+选 3 & "列无关"的四种等价说法（秩 / 零解 / 零空间 / 解的存在性） & 100\\
+选 4 & 两个齐次方程组同解的充要条件 & 110\\
+选 5 & $|A|$、$r(A)$、$A^{*}$ 三者的联动 & 110\\
+\midrule
+填 1 & 系数矩阵可逆 $\Rightarrow$ 秩不变 & 90\\
+填 2 & $r(A)\le n-2\Rightarrow A^{*}=O$ & 105\\
+填 3 & 含参齐次方程组：$|A|=0$ 与基础解系个数 & 95\\
+填 4 & 四个数的区分（维数 / 任意常数） & 90\\
+填 5 & 非齐次通解 $=$ 特解 $+$ 一维零空间 & 100\\
+\midrule
+大题 1 & 含参求秩 + 基础解系（行变换与子式两条路） & 110\\
+大题 2 & "任意 $k$ 个解相关"反推 $n-r$ & 125\\
+大题 3 & $N(A)\subseteq N(B)$ 的秩刻画 & 130\\
+大题 4 & 分块消元：$|E-AB|=|E-BA|$、$r(E-AB)=r(E-BA)$ & 140\\
+大题 5 & $AB=O$：$\im B\subseteq\ker A$ 与等号条件 & 130\\
+大题 6 & 由零空间反构造矩阵（$A$ 的行在正交补里） & 135\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\noindent
+{\small 说明：难度以"每日一题"的标尺给出（Day 01 的 B 题 $=100$）。本卷均难度约 $113$；
+最难的大题 4（$140$）比平时小测的计算题高出一档，它考的是"把分块矩阵当工具用"这一层思路，不是算量。}
+
+\end{document}

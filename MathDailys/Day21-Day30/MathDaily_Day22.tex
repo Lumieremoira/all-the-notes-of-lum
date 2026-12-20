@@ -1,0 +1,607 @@
+% !TEX program = xelatex
+% ============================================================
+%  数学每日一题  ·  Day 22
+%  主题：第五章习题课（上）—— 定积分的证明题
+%  卷首：证明题的"接口表" + 三张辅助函数母版
+%  编译：xelatex MathDaily_Day22.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.05cm,right=2.05cm,top=2.4cm,bottom=2.3cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+\definecolor{shadeblue}{RGB}{236,241,248}
+\definecolor{shadegreen}{RGB}{234,244,238}
+
+\newcommand{\D}{\mathrm{d}}
+\newcommand{\dx}{\D x}
+\newcommand{\dt}{\D t}
+\newcommand{\du}{\D u}
+
+\theoremstyle{definition}
+\newtheorem{problem}{题目}
+\newtheorem*{remark}{注}
+
+\newcommand{\difbar}[2]{%
+  \nopagebreak[4]%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \draw[deepred,line width=1.3pt] ({#1*10/200},-0.22) -- ({#1*10/200},0.22);
+    \node[above,font=\scriptsize,deepred] at ({#1*10/200},0.22) {本题 #1};
+  \end{tikzpicture}\\[3pt]
+  {\small 参照系：#2}
+  \end{center}
+}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.99\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\bluebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadeblue}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\greenbox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadegreen}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\newcount\aslines
+\newcommand{\answerspace}[1]{%
+  \par\vspace{4pt}%
+  \aslines=0
+  \loop\ifnum\aslines<#1
+    \advance\aslines by 1
+    \noindent\textcolor{gray!50}{\rule{\linewidth}{0.4pt}}\par\vspace{0.9\baselineskip}%
+  \repeat
+  \vspace{4pt}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 22}
+\fancyhead[R]{\small\color{deepblue}习题课（上）· 定积分的证明题}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=2pt,topsep=3pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 数学每日一题}\\[6pt]
+{\large Day 22 \quad$\mid$\quad 第五章习题课（上）：把"算积分"换成"证积分"}\\[4pt]
+{\small 难度基准按最近同主题题校准（Day 20 C3 $=140$、Day 21 C3 $=140$）}
+\end{center}
+
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.8pt}
+\vspace{4pt}
+
+\notebox{%
+\textbf{今天的性质又变了一次}\quad 前二十一天的主线是"算"；Day 11 第一次转成"证"（中值定理，只要三件工具）；
+今天第二次转，而且这次更狠：题目里\textbf{既有积分、又有抽象函数}，没有算法可循。
+所以今天不按那份习题课的密度来——那份讲义三十道例题是"让别人带着看"，我们自己做只能一道一道地抠。
+今天只做它的\textbf{前一半}（不等式证明 $+$ 等式证明），第三部分"计算"留到 Day 23。
+
+\textbf{你笔记里三句话，正好是今天的三根柱子}\quad
+（1）"积分中值定理可以把一个未定的表达式\textbf{因式分解}成确定的形式"——这句判断非常准，它其实就是今天 B 组的主线；
+（2）"放缩思路就是没有思路，直接照着题干的要求放"——这是 A 组的全部方法论，别去找"聪明的放缩"；
+（3）"构造辅助函数的方法有点太巧妙了"——今天我把构造收成\textbf{三张母版}，让"想不出来"变成"查一下该用哪张"。
+
+\textbf{今天要建立的一个习惯}\quad 看到证明题，先别动笔，先问一句：\emph{我要把"积分"这个对象变成什么？}
+变成\textbf{不等式}（逐点放缩）、变成\textbf{一个函数值}（中值定理）、还是变成\textbf{一个函数}（变限积分）？
+这三个方向就是全部。选定方向之后，剩下的都是技术活。
+}
+
+\vspace{2pt}
+\noindent\textbf{\large 一、证明题的接口表}
+
+\vspace{3pt}
+{\small
+\begin{center}
+\begin{tabular}{@{}p{6.4cm}p{9.3cm}@{}}
+\toprule
+题目的长相 & 第一反应（接口）\\
+\midrule
+不等式两端是积分，且给了被积函数的界（单调、有最值、$\ge0$） & \textbf{逐点放缩}：先对每点 $x$ 放缩，再积分（$\int$ 保序）\\
+不等式一端是积分，另一端含 $f$ 在\textbf{某个点}的值 & \textbf{积分中值定理}：$\int_a^bf=f(\xi)(b-a)$，把积分换成函数值\\
+不等式含"区间长度参数"$\lambda$、$a$、$b$，且 $f$ 有单调性 & \textbf{变限积分}：令 $F(x)=\int_a^xf$，把不等式变成 $F$ 的单调性问题\\
+要证"存在 $\xi$ 使某个\textbf{等式}成立" & \textbf{罗尔}（凑 $H(a)=H(b)$）或\textbf{柯西中值}（凑两个积分之比）\\
+条件里有 $f''$ 或高阶导数 & \textbf{泰勒}：在"信息最多的点"展开（$f'=0$ 的极值点、端点、中点）\\
+出现 $\left(\int fg\right)^2$ 与 $\int f^{2}\cdot\int g^{2}$ & \textbf{柯西—施瓦茨}：配一个完全平方，或用一个非负的二次三项式\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\vspace{2pt}
+这张表要背的只有第一列与第二列的对应关系。真到考场上，把题面往第一列上一靠，第二列自动跳出来——
+这就是"证明题也有套路"的意思，虽然套路比计算题浅得多。
+
+\vspace{2pt}
+\noindent\textbf{\large 二、三张辅助函数母版}
+
+\vspace{3pt}
+证明题里唯一"需要灵感"的地方是构造函数。但仔细看，绝大多数构造都落在下面三张母版里：
+
+\vspace{2pt}
+\noindent\textbf{母版 M1（变限积分）：$F(x)=\displaystyle\int_{a}^{x}f(t)\,\dt$}
+
+\vspace{2pt}
+用途：把"积分的性质"翻译成"函数的性质"。它只有两个身份：$F'=f$、$F(a)=0$。凡是题目给了 $f$ 的单调性、符号、界，
+而结论又是关于 $\int$ 的不等式，九成要造这个 $F$（A2、B1 都用它）。
+
+\vspace{2pt}
+\noindent\textbf{母版 M2（罗尔型）：$H(x)=F(x)G(b)-G(x)F(b)$，其中 $F=\displaystyle\int_{a}^{x}f$、$G=\displaystyle\int_{a}^{x}g$}
+
+\vspace{2pt}
+用途：结论里出现"两个积分\textbf{之比}"（$\dfrac{\int_a^{\xi}f}{\int_a^{\xi}g}=\dfrac{\int_a^{b}f}{\int_a^{b}g}$ 这类）时，把两个积分拧成一个函数。
+它的两个端点值都是 $0$：$H(a)=0\cdot G(b)-0\cdot F(b)=0$，$H(b)=F(b)G(b)-G(b)F(b)=0$——这正是罗尔要的形状。
+（B2 就是它。）
+
+\vspace{2pt}
+\noindent\textbf{母版 M3（非负二次型）：把待证不等式写成 $\displaystyle\int_{a}^{b}\bigl(f(t)-\alpha-\beta t\bigr)^{2}\dt\ge0$}
+
+\vspace{2pt}
+用途：柯西—施瓦茨及其所有"加强版"。$\alpha,\beta$ 是待定的两个常数，留到最后再选，选得巧就得到\textbf{最优常数}（C1）。
+比起"凭空看出一个完全平方"，这张母版的好处是：\emph{你不需要猜，只需算}。
+
+\greenbox{%
+\textbf{一句话}\quad M1 治"不等式"，M2 治"比值等式"，M3 治"平方型不等式"。
+三张都试过还不行，再回去看题目是不是"多给了一个条件没用上"——那种情况通常意味着要用泰勒或二阶导。
+}
+
+\vspace{4pt}
+\noindent\textbf{\large 三、题目}
+
+\vspace{3pt}
+\noindent\textbf{A 组 · 先把"逐点放缩"这条最短的路走熟}
+
+\vspace{2pt}
+\noindent\textbf{题目 1}\quad（A1 · 估值三连：从固定区间到带参数的区间 · 难度 125）
+
+\vspace{2pt}
+(1) 证明 $\dfrac{2}{3}<\displaystyle\int_{0}^{1}\sqrt{1-x^{2}}\,\dx<1$。
+
+\vspace{2pt}
+(2) 设 $n$ 为正整数。证明
+\[
+\frac{1}{2(n+1)}<\int_{0}^{1}\frac{x^{n}}{1+x}\,\dx<\frac{1}{n+1},
+\]
+并求 $\displaystyle\lim_{n\to\infty}n\int_{0}^{1}\frac{x^{n}}{1+x}\,\dx$。
+
+\vspace{2pt}
+(3) 证明 $\displaystyle\lim_{n\to\infty}\int_{0}^{\pi/2}\sin^{n}x\,\dx=0$。
+{\small（提示：不能对整段用一个放缩——$[0,\frac\pi2]$ 必须拆开，一段用"接近 $1$"，一段用"长度趋于 $0$"。）}
+
+\difbar{125}{三小问是同一条思路的三级台阶：(1) 一次放缩就够（$1-x^{2}\le\sqrt{1-x^{2}}\le1$）；(2) 是"保留参数 $n$"的放缩，
+左右两边都随 $n$ 变化，所以能夹出极限；(3) 是"拆区间"的放缩，这是估值里唯一需要动点脑筋的招式。
+三问都别追求最优界——估值题只要求"对"，不要求"准"。}
+
+\answerspace{18}
+
+\vspace{4pt}
+\noindent\textbf{题目 2}\quad（A2 · 单调性与"折中"不等式 · 难度 130）
+
+\vspace{2pt}
+设 $f$ 在 $[0,1]$ 上连续、$f(x)\ge0$ 且\textbf{单调递减}。证明：对任意 $\lambda\in[0,1]$，
+\[
+\int_{0}^{\lambda}f(x)\,\dx\ \ge\ \lambda\int_{0}^{1}f(x)\,\dx ,
+\]
+并说明等号成立的条件。再用 $f(x)=\dfrac{1}{1+x}$、$\lambda=\dfrac12$ 验算一次。
+
+\difbar{130}{这道题的直观是"高楼在左边"：左端的平均值不小于整体平均值，而 $\lambda\int_0^1$ 正好是"按整体平均值的 $\lambda$ 份"。
+两种证法都值得写：一种用积分中值定理（两段各取一个 $\xi$，比较两个函数值），一种用逐点放缩（在两段上分别用 $f$ 与 $f(\lambda)$ 比较）。
+做完之后你会发现：这道题就是"把一段积分截下来"的最基本版本，后面 B1 是它的升级版。}
+
+\answerspace{16}
+
+\vspace{4pt}
+\noindent\textbf{B 组 · 把积分变成函数}
+
+\vspace{2pt}
+\noindent\textbf{题目 3}\quad（B1 · 变限积分与"权"的移动 · 难度 132）
+
+\vspace{2pt}
+设 $f$ 在 $[0,1]$ 上连续且\textbf{单调不减}。证明：
+
+\vspace{2pt}
+(1) $\displaystyle\int_{0}^{1}xf(x)\,\dx\ \ge\ \frac12\int_{0}^{1}f(x)\,\dx$；
+
+\vspace{2pt}
+(2) 对任意正整数 $n$，$\displaystyle\int_{0}^{1}x^{n}f(x)\,\dx\ \ge\ \frac{1}{n+1}\int_{0}^{1}f(x)\,\dx$；
+
+\vspace{2pt}
+(3) 说明 (1) 其实就是 (2) 在 $n=1$ 时的情形，并指出两问的等号何时成立。
+
+\difbar{132}{(1) 有一个非常漂亮的拆法：把 $x-\frac12$ 的符号分界点 $\frac12$ 当作"折点"，
+两段各用一次单调性（左段 $(x-\frac12)<0$ 乘 $f\le f(\frac12)$，右段 $(x-\frac12)>0$ 乘 $f\ge f(\frac12)$），结果两项正好抵消。
+(2) 用 M1 分部一次即可（$\int_0^1x^nf=\frac{\int_0^1f}{n+1}$ 左边是 $[x^{n+1}f/(n+1)]$ 的样子）。
+注意 (2) 的常数 $\frac{1}{n+1}$ 是最优的（$f\equiv1$ 时取等），所以别再想着改进它。}
+
+\answerspace{16}
+
+\vspace{4pt}
+\noindent\textbf{题目 4}\quad（B2 · 两个积分之比：罗尔与柯西中值 · 难度 138）
+
+\vspace{2pt}
+设 $f,g$ 在 $[a,b]$ 上连续，$g(x)\ne0$，且 $\displaystyle\int_{a}^{b}g(x)\,\dx\ne0$。证明：存在 $\xi\in(a,b)$，使
+\[
+\frac{f(\xi)}{g(\xi)}=\frac{\displaystyle\int_{a}^{b}f(x)\,\dx}{\displaystyle\int_{a}^{b}g(x)\,\dx}.
+\]
+要求用\textbf{两种}方法：(1) 罗尔定理（用母版 M2）；(2) 柯西中值定理。并说明两法为什么本质上是同一件事。
+
+\difbar{138}{这是整份习题课里最"值钱"的一道——它把"存在 $\xi$"与"两个积分之比"这两件事接了起来。
+(1) 的关键是让辅助函数在两端都取 $0$；(2) 只要把 $\frac{F(b)-F(a)}{G(b)-G(a)}=\frac{F'(\xi)}{G'(\xi)}$ 写出来，答案立刻出现。
+两法对比之后你会看清：柯西中值定理就是"对 $\frac FG$ 用罗尔"，所以它们不是两个定理，是一个定理的两种写法。}
+
+\answerspace{16}
+
+\vspace{4pt}
+\noindent\textbf{C 组 · 两个方向的"加强"}
+
+\vspace{2pt}
+\noindent\textbf{题目 5}\quad（C1 · 柯西—施瓦茨与它的最优常数 · 难度 140）
+
+\vspace{2pt}
+(1) 设 $f,g$ 在 $[a,b]$ 上连续。证明
+\[
+\Bigl(\int_{a}^{b}f(x)g(x)\,\dx\Bigr)^{2}\ \le\ \int_{a}^{b}f^{2}(x)\,\dx\cdot\int_{a}^{b}g^{2}(x)\,\dx ,
+\]
+并写清等号成立的条件。
+
+\vspace{2pt}
+(2) 设 $f$ 在 $[0,1]$ 上连续，且 $\displaystyle\int_{0}^{1}f(x)\,\dx=\int_{0}^{1}xf(x)\,\dx=1$。证明 $\displaystyle\int_{0}^{1}f^{2}(x)\,\dx\ge4$，
+并指出等号在哪个 $f$ 处成立（这说明常数 $4$ 是\textbf{最优}的，不能再改小）。
+
+\difbar{140}{(1) 两种证法都要会：一是"对任意 $t$，$\int(f+tg)^2\ge0$ 是关于 $t$ 的非负二次三项式，判别式 $\le0$"；
+二是"把 $\int fg$ 移到左边配成 $\int(f-cg)^2\ge0$"。前者不用猜，后者更好看。
+(2) 的难点是"$\int xf=1$ 这个信息怎么用"：注意 $\int(f-\alpha-\beta x)^2\ge0$ 对\emph{任何} $\alpha,\beta$ 成立，
+挑一组让右边最大的 $(\alpha,\beta)$，就是母版 M3 的用法。做完回代检验 $f=6x-2$。}
+
+\answerspace{18}
+
+\vspace{4pt}
+\noindent\textbf{题目 6}\quad（C2 · 泰勒：把 $f'$ 与 $\int f$ 接起来 · 难度 145）
+
+\vspace{2pt}
+设 $f$ 在 $[0,a]$（$a>0$）上有连续导数，且 $f(0)=0$。
+
+\vspace{2pt}
+(1) 证明：至少存在一点 $\xi\in(0,a)$，使
+\[
+f'(\xi)=\frac{2}{a^{2}}\int_{0}^{a}f(x)\,\dx .
+\]
+
+\vspace{2pt}
+(2) 若把条件 $f(0)=0$ 去掉，结论应当改成什么？写出并证明新的结论。
+
+\vspace{2pt}
+(3) 以 $f(x)=x^{3}$、$a=2$ 为例求出这样的 $\xi$；再对 $f(x)=x^{2}$、$a=1$ 求一次，比较两个 $\xi$，说明定理只保证"存在"、不保证"唯一"。
+
+\difbar{145}{这题的"钥匙"是换一个函数看：令 $F(x)=\int_0^xf$，则 $F'=f$、$F''=f'$，且 $F(0)=0$、$F'(0)=f(0)=0$——
+"$f(0)=0$"这个条件在换元之后恰好等于"$F$ 在 $0$ 处的泰勒展开没有一次项"。
+在 $0$ 处把 $F$ 展开到二阶、取 $x=a$，结论就掉出来了。
+第 (2) 问是"条件一松、结论多一项"的典型，别写成"结论不变"。}
+
+\answerspace{18}
+
+\vspace{4pt}
+\noindent\textbf{\large 四、提示}
+
+\vspace{2pt}
+\noindent\textbf{A1}\quad (1) 在 $[0,1]$ 上 $1-x^{2}\le\sqrt{1-x^{2}}\le1$，积分即可（下界顺带用 $\int_0^1(1-x^2)=\frac23$）。
+(2) 在 $[0,1]$ 上 $\frac{1}{2}\le\frac{1}{1+x}\le1$，乘 $x^{n}\ge0$ 再积分。极限：两边乘 $n$ 后夹。
+(3) 任给 $\delta\in(0,\frac\pi2)$，把 $[0,\frac\pi2]$ 拆成 $[0,\frac\pi2-\delta]$ 与 $[\frac\pi2-\delta,\frac\pi2]$：
+前一段用 $\sin^{n}x\le\sin^{n}(\frac\pi2-\delta)$，后一段用"长度是 $\delta$"。
+
+\vspace{2pt}
+\noindent\textbf{A2}\quad 法一（中值）：$\int_0^{\lambda}f=\lambda f(\xi_1)$、$\int_{\lambda}^{1}f=(1-\lambda)f(\xi_2)$，而 $f(\xi_1)\ge f(\xi_2)$。
+法二（逐点）：在 $[0,\lambda]$ 上 $f\ge f(\lambda)$、在 $[\lambda,1]$ 上 $f\le f(\lambda)$，两段分别估，最后合并。
+等号：$f$ 在 $[0,1]$ 上是常数（或 $f$ 在 $(0,\lambda)$、$(\lambda,1)$ 上分别几乎处处为常数，且这两常数相等）。
+
+\vspace{2pt}
+\noindent\textbf{B1}\quad (1) 令 $I=\displaystyle\int_0^1\Bigl(x-\frac12\Bigr)f(x)\,\dx$，在 $\frac12$ 处拆成两段，
+左段以 $f\bigl(\frac12\bigr)$ 为上界、右段以它为下界（注意 $(x-\frac12)$ 的符号正好也变号，两次放缩同向），最后用
+$\displaystyle\int_0^1\bigl(x-\frac12\bigr)\dx=0$ 收尾。
+(2) 先看出 $\dfrac{1}{n+1}=\displaystyle\int_0^1x^{n}\,\dx$，于是待证式就是 $\displaystyle\int_0^1\Bigl(x^{n}-\frac{1}{n+1}\Bigr)f\ge0$；
+再令 $x_{0}=\Bigl(\dfrac{1}{n+1}\Bigr)^{1/n}$，在 $[0,x_{0}]$ 与 $[x_{0},1]$ 上分别用单调性——与 (1) 是同一个动作。
+
+\vspace{2pt}
+\noindent\textbf{B2}\quad (1) $F=\displaystyle\int_a^xf$、$G=\displaystyle\int_a^xg$，$H=FG(b)-GF(b)$；算 $H(a)$、$H(b)$，再由 $H'(\xi)=0$ 解出。
+(2) 对 $\dfrac{F}{G}$ 在 $[a,b]$ 上用柯西中值定理（注意 $G(b)-G(a)=\displaystyle\int_a^bg\ne0$）。
+
+\vspace{2pt}
+\noindent\textbf{C1}\quad (1) 法一：令 $\Phi(t)=\displaystyle\int_a^b\bigl(f+tg\bigr)^{2}\dx\ge0$，它是 $t$ 的非负二次三项式，判别式 $\le0$。
+法二：取 $c=\displaystyle\int_a^bfg\Big/\int_a^bg^{2}$ 配成 $\displaystyle\int_a^b(f-cg)^{2}\ge0$。
+(2) $\int(f-\alpha-\beta x)^2\ge0$ 展开后，把 $\int f$、$\int xf$ 用 $1$ 代进去，得到一个关于 $\alpha,\beta$ 的二次式，求它在 $(\alpha,\beta)$ 上的最大值。
+
+\vspace{2pt}
+\noindent\textbf{C2}\quad (1) 令 $F(x)=\int_0^xf(t)\dt$，则 $F(0)=0$、$F'(x)=f(x)$、$F'(0)=f(0)=0$、$F''=f'$。
+在 $0$ 处把 $F$ 展开到二阶，取 $x=a$（泰勒中值形式，余项含 $F''(\xi)=f'(\xi)$）。
+(2) 若 $f(0)\ne0$，则 $F'(0)\ne0$，展开后多出一项 $f(0)a$，结论随之变成
+$f'(\xi)=\dfrac{2}{a^{2}}\Bigl(\displaystyle\int_0^{a}f-f(0)a\Bigr)$。严格写法：对 $G(x)=F(x)-f(0)x$ 重复 (1) 的泰勒步骤（此时 $G(0)=G'(0)=0$、$G''=f'$）。
+(3) $f'=3x^{2}$，右边 $=\frac{2}{4}\int_0^2x^3\dx=\frac12\cdot4=2$，故 $3\xi^{2}=2$，$\xi=\sqrt{2/3}\approx0.816$。
+
+\vspace{4pt}
+\noindent\textbf{\large 五、完整解答}
+
+\vspace{3pt}
+\noindent\textbf{A1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 在 $[0,1]$ 上 $0\le1-x^{2}\le1$，故 $1-x^{2}\le\sqrt{1-x^{2}}\le1$。两边积分：
+\[
+\frac{2}{3}=\int_{0}^{1}(1-x^{2})\,\dx\le\int_{0}^{1}\sqrt{1-x^{2}}\,\dx\le\int_{0}^{1}1\,\dx=1 .
+\]
+{\small 其实这个积分等于 $\frac\pi4\approx0.7854$，确实夹在 $\frac23\approx0.6667$ 与 $1$ 之间。}
+
+\item 在 $[0,1]$ 上 $1\le1+x\le2$，故 $\frac12\le\frac{1}{1+x}\le1$。又 $x^{n}\ge0$，逐点相乘再积分：
+\[
+\frac{1}{2}\int_{0}^{1}x^{n}\,\dx\le\int_{0}^{1}\frac{x^{n}}{1+x}\,\dx\le\int_{0}^{1}x^{n}\,\dx
+\quad\Longrightarrow\quad
+\frac{1}{2(n+1)}\le\int_{0}^{1}\frac{x^{n}}{1+x}\,\dx\le\frac{1}{n+1}.
+\]
+下界处等号取不到（因为 $\frac{1}{1+x}>\frac12$ 在 $[0,1)$ 上处处成立），故可写成严格不等号。
+
+两边乘 $n$：$\dfrac{n}{2(n+1)}\le n\displaystyle\int_{0}^{1}\frac{x^{n}}{1+x}\,\dx\le\dfrac{n}{n+1}$，
+两端都趋于 $\dfrac12$，由夹逼得
+\[
+\lim_{n\to\infty}n\int_{0}^{1}\frac{x^{n}}{1+x}\,\dx=\frac12 .
+\]
+{\small 校验：$n=10$ 时 $nI_n\approx0.4751$，$n=200$ 时 $\approx0.49875$，确实向 $\frac12$ 逼近。}
+
+\item 任给 $\delta\in\bigl(0,\frac\pi2\bigr)$，把区间拆成两段：
+\[
+\int_{0}^{\pi/2}\sin^{n}x\,\dx=\underbrace{\int_{0}^{\pi/2-\delta}\sin^{n}x\,\dx}_{I_{1}}+\underbrace{\int_{\pi/2-\delta}^{\pi/2}\sin^{n}x\,\dx}_{I_{2}} .
+\]
+第一段：$\sin x$ 在 $[0,\frac\pi2]$ 上递增，且 $\sin\bigl(\frac\pi2-\delta\bigr)<1$，故
+\[
+0\le I_{1}\le\Bigl(\frac\pi2-\delta\Bigr)\sin^{n}\Bigl(\frac\pi2-\delta\Bigr)\ \longrightarrow\ 0\quad(n\to\infty).
+\]
+第二段：被积函数 $\le1$，区间长 $\delta$，故 $0\le I_{2}\le\delta$。
+于是 $\limsup_{n\to\infty}\displaystyle\int_{0}^{\pi/2}\sin^{n}x\,\dx\le\delta$。因 $\delta>0$ 任意，极限为 $0$。$\square$
+{\small 这个"拆两段"的想法值得记住：一段管"值小"，一段管"长度小"，两者都用上才夹得住。}
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{A2.}\quad 结论：$\displaystyle\int_{0}^{\lambda}f\ge\lambda\int_{0}^{1}f$。
+
+\textbf{法一（积分中值定理）}：因 $f$ 连续，由积分中值定理，存在 $\xi_{1}\in[0,\lambda]$、$\xi_{2}\in[\lambda,1]$，使
+\[
+\int_{0}^{\lambda}f=\lambda f(\xi_{1}),\qquad \int_{\lambda}^{1}f=(1-\lambda)f(\xi_{2}).
+\]
+由 $f$ 单调递减且 $\xi_{1}\le\lambda\le\xi_{2}$，得 $f(\xi_{1})\ge f(\xi_{2})$。于是
+\[
+\int_{0}^{\lambda}f=\lambda f(\xi_{1})\ge\lambda f(\xi_{2})=\frac{\lambda}{1-\lambda}\int_{\lambda}^{1}f .
+\]
+当 $\lambda<1$ 时，两边乘以 $(1-\lambda)$：
+\[
+(1-\lambda)\int_{0}^{\lambda}f\ \ge\ \lambda\int_{\lambda}^{1}f
+\ \Longrightarrow\
+\int_{0}^{\lambda}f\ \ge\ \lambda\Bigl(\int_{0}^{\lambda}f+\int_{\lambda}^{1}f\Bigr)=\lambda\int_{0}^{1}f .\qquad\square
+\]
+
+\textbf{法二（逐点放缩）}：在 $[0,\lambda]$ 上 $f(x)\ge f(\lambda)$，在 $[\lambda,1]$ 上 $f(x)\le f(\lambda)$，故
+\[
+\int_{0}^{\lambda}f\ \ge\ \lambda f(\lambda),\qquad \int_{\lambda}^{1}f\ \le\ (1-\lambda)f(\lambda).
+\]
+于是
+\[
+\lambda\int_{0}^{1}f=\lambda\int_{0}^{\lambda}f+\lambda\int_{\lambda}^{1}f
+\ \le\ \lambda\int_{0}^{\lambda}f+\lambda(1-\lambda)f(\lambda)
+\ \le\ \lambda\int_{0}^{\lambda}f+(1-\lambda)\int_{0}^{\lambda}f=\int_{0}^{\lambda}f ,
+\]
+其中最后一步用了 $\lambda f(\lambda)\le\displaystyle\int_{0}^{\lambda}f$。$\square$
+
+\textbf{等号成立的条件}：两处不等号同时取等，要求 $f$ 在 $[0,\lambda]$ 与 $[\lambda,1]$ 上分别几乎处处为常数，且这两个常数相等——
+即 $f$ 在 $[0,1]$ 上（几乎处处）为常数。
+
+\textbf{验算}：$f(x)=\dfrac{1}{1+x}$、$\lambda=\dfrac12$。左边 $\int_{0}^{1/2}\frac{\dx}{1+x}=\ln\frac32\approx0.4055$；
+右边 $\frac12\int_{0}^{1}\frac{\dx}{1+x}=\frac12\ln2\approx0.3466$。$0.4055>0.3466$，成立。
+
+\vspace{3pt}
+\noindent\textbf{B1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 记 $I=\displaystyle\int_{0}^{1}xf(x)\,\dx-\frac12\int_{0}^{1}f(x)\,\dx=\int_{0}^{1}\Bigl(x-\frac12\Bigr)f(x)\,\dx$。在 $\frac12$ 处拆开：
+\[
+I=\int_{0}^{1/2}\Bigl(x-\frac12\Bigr)f(x)\,\dx+\int_{1/2}^{1}\Bigl(x-\frac12\Bigr)f(x)\,\dx .
+\]
+第一段上 $x-\frac12\le0$ 而 $f(x)\le f\bigl(\frac12\bigr)$，两个不等式同向相乘后取积分，得
+\[
+\int_{0}^{1/2}\Bigl(x-\frac12\Bigr)f(x)\,\dx\ \ge\ \int_{0}^{1/2}\Bigl(x-\frac12\Bigr)f\Bigl(\frac12\Bigr)\dx
+=f\Bigl(\frac12\Bigr)\int_{0}^{1/2}\Bigl(x-\frac12\Bigr)\dx ;
+\]
+第二段上 $x-\frac12\ge0$ 而 $f(x)\ge f\bigl(\frac12\bigr)$，同样得
+\[
+\int_{1/2}^{1}\Bigl(x-\frac12\Bigr)f(x)\,\dx\ \ge\ f\Bigl(\frac12\Bigr)\int_{1/2}^{1}\Bigl(x-\frac12\Bigr)\dx .
+\]
+两式相加，注意 $\int_{0}^{1}\bigl(x-\frac12\bigr)\dx=0$：
+\[
+I\ \ge\ f\Bigl(\frac12\Bigr)\int_{0}^{1}\Bigl(x-\frac12\Bigr)\dx=0 ,
+\]
+即 $\displaystyle\int_{0}^{1}xf(x)\,\dx\ge\frac12\int_{0}^{1}f(x)\,\dx$。$\square$
+
+\item 关键是把 $\dfrac{1}{n+1}$ 看成 $\displaystyle\int_{0}^{1}x^{n}\,\dx$，于是待证式就是
+\[
+\int_{0}^{1}\Bigl(x^{n}-\frac{1}{n+1}\Bigr)f(x)\,\dx\ \ge\ 0 .
+\]
+把 $c=\dfrac{1}{n+1}$ 看成 $x^{n}$ 在 $[0,1]$ 上的"平均值"。由于 $x\mapsto x^{n}$ 在 $[0,1]$ 上递增，$c$ 正好把 $[0,1]$ 分成"$x^{n}<c$"与"$x^{n}>c$"两段：
+令 $x_{0}=c^{1/n}\in(0,1)$（即 $x_{0}^{n}=c$）。在 $[0,x_{0}]$ 上 $x^{n}-c\le0$ 且 $f(x)\le f(x_{0})$；在 $[x_{0},1]$ 上 $x^{n}-c\ge0$ 且 $f(x)\ge f(x_{0})$。仿 (1)：
+\[
+\int_{0}^{1}(x^{n}-c)f(x)\,\dx\ \ge\ f(x_{0})\int_{0}^{1}(x^{n}-c)\,\dx=0 .\qquad\square
+\]
+（这里用了 $\displaystyle\int_{0}^{1}(x^{n}-c)\,\dx=\frac{1}{n+1}-\frac{1}{n+1}=0$，这正是把 $f$ 提成常数的关键。）
+
+\item (1) 取 $n=1$ 即得 (2) 的第一式，所以 (1) 是 (2) 的特例（这就是为什么两问的证法长得一模一样）。
+等号成立的条件同样是"$f$ 在整个区间上几乎处处为常数"：
+(1) 中要求 $f$ 在 $[0,\frac12]$、$[\frac12,1]$ 上分别常值且相等；(2) 中要求 $f$ 在 $[0,x_{0}]$、$[x_{0},1]$ 上分别常值且相等。
+$f\equiv C$ 时两边都等于 $\frac{C}{n+1}$，取等。
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{B2.}\quad 记 $F(x)=\displaystyle\int_{a}^{x}f(t)\,\dt$、$G(x)=\displaystyle\int_{a}^{x}g(t)\,\dt$。则 $F(a)=G(a)=0$，$F'=f$、$G'=g$。
+
+\textbf{法一（罗尔）}：令
+\[
+H(x)=F(x)G(b)-G(x)F(b),\qquad x\in[a,b].
+\]
+则 $H$ 在 $[a,b]$ 上连续、在 $(a,b)$ 内可导，且
+\[
+H(a)=0\cdot G(b)-0\cdot F(b)=0,\qquad H(b)=F(b)G(b)-G(b)F(b)=0 .
+\]
+由罗尔定理，存在 $\xi\in(a,b)$ 使 $H'(\xi)=0$，即
+\[
+f(\xi)G(b)-g(\xi)F(b)=0\ \Longrightarrow\ \frac{f(\xi)}{g(\xi)}=\frac{F(b)}{G(b)}
+=\frac{\displaystyle\int_{a}^{b}f}{\displaystyle\int_{a}^{b}g},
+\]
+其中除以 $g(\xi)$、$G(b)$ 是合法的（题设 $g\ne0$、$\int_a^bg\ne0$）。$\square$
+
+\textbf{法二（柯西中值）}：对 $\dfrac{F}{G}$ 在 $[a,b]$ 上用柯西中值定理（$G(b)-G(a)=\int_a^bg\ne0$，$G'=g\ne0$），存在 $\xi\in(a,b)$ 使
+\[
+\frac{F(b)-F(a)}{G(b)-G(a)}=\frac{F'(\xi)}{G'(\xi)}=\frac{f(\xi)}{g(\xi)} .
+\]
+而 $F(a)=G(a)=0$，$F(b)=\displaystyle\int_{a}^{b}f$、$G(b)=\displaystyle\int_{a}^{b}g$，故结论成立。$\square$
+
+\textbf{两法为什么是一回事}：柯西中值定理的\textbf{标准证明}用的正是法一里的那个 $H$——把 $\frac FG$ 通分、乘上 $G(b)$，看它在两端是否相等；
+罗尔给出 $H'(\xi)=0$，两边除一下就是柯西中值定理。所以法二不是"另想出来的办法"，而是法一的\textbf{缩写版}：
+它把"造 $H$、验 $H(a)=H(b)$、用罗尔"这三步打包成了一句"对 $\frac FG$ 用柯西中值"。
+以后碰到"两个积分之比"，两种写法都可以，但心里要能看见那个 $H$。
+
+\vspace{3pt}
+\noindent\textbf{C1.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item \textbf{法一（非负二次三项式）}：对任意实数 $\lambda$，$\bigl(f+\lambda g\bigr)^{2}\ge0$，积分得
+\[
+p(\lambda)=\int_{a}^{b}\bigl(f+\lambda g\bigr)^{2}\,\dx=A\lambda^{2}+2B\lambda+C\ \ge\ 0\quad(\forall\lambda),
+\]
+其中 $A=\displaystyle\int_{a}^{b}g^{2}$、$B=\displaystyle\int_{a}^{b}fg$、$C=\displaystyle\int_{a}^{b}f^{2}$。
+若 $A>0$，上式对一切 $\lambda$ 非负 $\Longrightarrow$ 判别式 $\le0$，即 $B^{2}\le AC$，也就是所求。若 $A=0$，则 $g\equiv0$，两边都是 $0$，结论平凡。
+
+\textbf{法二（配平方）}：取 $\lambda=-\dfrac{B}{A}$（$A>0$）代入即得 $C-\dfrac{B^{2}}{A}\ge0$，同样得 $B^{2}\le AC$。
+
+\textbf{等号成立}：$\lambda=-B/A$ 时 $p(\lambda)=0$，而 $p(\lambda)=\int(f+\lambda g)^{2}\ge0$，故 $f+\lambda g\equiv0$，
+即 $f$ 与 $g$ \textbf{线性相关}（存在常数 $k$ 使 $f=kg$，或 $g\equiv0$）。反之若 $f=kg$ 则两边相等，等号确实成立。
+
+\item 对任意常数 $\alpha,\beta$，
+\[
+0\le\int_{0}^{1}\bigl(f-\alpha-\beta x\bigr)^{2}\,\dx
+=\int_{0}^{1}f^{2}-2\alpha\int_{0}^{1}f-2\beta\int_{0}^{1}xf+\int_{0}^{1}(\alpha+\beta x)^{2}\,\dx .
+\]
+把 $\int_0^1f=\int_0^1xf=1$ 以及 $\int_0^1(\alpha+\beta x)^2=\alpha^{2}+\alpha\beta+\dfrac{\beta^{2}}{3}$ 代进去：
+\[
+0\le\int_{0}^{1}f^{2}-2\alpha-2\beta+\alpha^{2}+\alpha\beta+\frac{\beta^{2}}{3}
+\ \Longrightarrow\
+\int_{0}^{1}f^{2}\ \ge\ 2\alpha+2\beta-\alpha^{2}-\alpha\beta-\frac{\beta^{2}}{3}=:\psi(\alpha,\beta).
+\]
+$\psi$ 关于 $(\alpha,\beta)$ 是凹二次函数，令偏导为零：
+\[
+\frac{\partial\psi}{\partial\alpha}=2-2\alpha-\beta=0,\qquad
+\frac{\partial\psi}{\partial\beta}=2-\alpha-\frac{2\beta}{3}=0
+\ \Longrightarrow\ \alpha=-2,\ \beta=6 .
+\]
+于是 $\psi(-2,6)=-4+12-4+12-12=4$，即
+\[
+\boxed{\ \int_{0}^{1}f^{2}(x)\,\dx\ \ge\ 4\ }
+\]
+\textbf{常数最优}：取 $f(x)=6x-2$，则 $\int_0^1f=6\cdot\frac12-2=1$、$\int_0^1xf=6\cdot\frac13-2\cdot\frac12=1$，而
+$\int_0^1(6x-2)^2\dx=\int_0^1(36x^2-24x+4)\dx=12-12+4=4$，恰取等号。
+所以 $4$ 不能再改小。
+{\small 顺带：这也解释了为什么"$\int_0^1xf$ 与 $\int_0^1f$ 都给定了"能把常数抬到 $4$——两个约束刚好定死一条直线 $6x-2$，而直线是"最省能量"的那条。}
+\end{enumerate}
+
+\vspace{3pt}
+\noindent\textbf{C2.}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em]
+\item 令 $F(x)=\displaystyle\int_{0}^{x}f(t)\,\dt$。则
+\[
+F(0)=0,\qquad F'(x)=f(x),\qquad F'(0)=f(0)=0,\qquad F''(x)=f'(x).
+\]
+$F$ 在 $[0,a]$ 上二阶可导且 $F''$ 连续，由带拉格朗日余项的泰勒公式（在 $x=0$ 处展开，取 $x=a$）：
+\[
+F(a)=F(0)+F'(0)\cdot a+\frac{F''(\xi)}{2!}a^{2}\qquad(\xi\in(0,a)) .
+\]
+注意右端前两项都是 $0$，而 $F(a)=\displaystyle\int_{0}^{a}f(x)\,\dx$，故
+\[
+\int_{0}^{a}f(x)\,\dx=\frac{f'(\xi)}{2}a^{2}
+\ \Longrightarrow\
+f'(\xi)=\frac{2}{a^{2}}\int_{0}^{a}f(x)\,\dx .\qquad\square
+\]
+{\small 这一步的说服力在于：泰勒公式把"积分的整体信息"压成了"某一点的一阶导数"——这正是你今天想要的那种"接口"。}
+
+\item 若去掉 $f(0)=0$，则 $F'(0)=f(0)$ 一般不为 $0$，展开式多出一项 $f(0)a$：
+\[
+F(a)=0+f(0)\cdot a+\frac{f'(\xi)}{2}a^{2}
+\ \Longrightarrow\
+\boxed{\ f'(\xi)=\frac{2}{a^{2}}\Bigl(\int_{0}^{a}f(x)\,\dx-f(0)\,a\Bigr)\ }
+\]
+即"结论不变，只是右边要减掉 $f(0)a$ 这一项"。
+
+严格起见可对 $G(x)=F(x)-f(0)x$ 用同样的办法：$G(0)=0$、$G'(0)=F'(0)-f(0)=0$、$G''(x)=f'(x)$，
+在 $0$ 处展开取 $x=a$ 得 $G(a)=\frac{f'(\xi)}{2}a^{2}$，而 $G(a)=\int_0^af-f(0)a$，同样得上面的式子。
+
+\item 取 $f(x)=x^{3}$、$a=2$：右边 $=\dfrac{2}{4}\displaystyle\int_{0}^{2}x^{3}\,\dx=\frac12\cdot\frac{16}{4}=2$；
+$f'(x)=3x^{2}$，故 $3\xi^{2}=2$，$\xi=\pm\sqrt{2/3}$。落在 $(0,2)$ 内的有 $\xi=\sqrt{2/3}\approx0.8165$。
+若取 $f(x)=x^{2}$、$a=1$：右边 $=\frac21\cdot\frac13=\frac23$，$f'=2x$，得 $\xi=\frac13$——
+这说明 $\xi$ 的具体位置随 $f$ 变，定理只保证"存在"，不保证"唯一"。
+\end{enumerate}
+
+\vspace{4pt}
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{2pt}
+
+\begin{center}
+{\color{deepblue}\bfseries 本日要点回顾}
+\end{center}
+\vspace{-4pt}
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{4pt}
+
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{证明题的入口只有一个问题}：我要把"积分"变成不等式（逐点放缩）、变成一个函数值（中值定理），还是一个函数（变限积分）？
+\item \textbf{逐点放缩}是最短的路：$f$ 有界就用界，$f$ 单调就用端点值，含参数 $n$ 就保留 $n$（A1(2)）；
+区间上"一头强一头弱"时\textbf{拆两段}（A1(3)）——这是估值题里唯一需要想一下的招式。
+\item \textbf{积分中值定理}的真正用处：把"未定的表达式因式分解成确定的形式"（你笔记里的原话）。
+A2 就是两段各取一个 $\xi$，比较两个函数值的大小。
+\item \textbf{变限积分 M1}：$F'=f$、$F(a)=0$。凡是"$f$ 单调 + 关于 $\int$ 的不等式"，先造 $F$（或先算 $F(\lambda)-F(0)$ 的符号）。
+\item \textbf{把常数看成积分的平均值}：$\frac{1}{n+1}=\int_0^1x^{n}$，这一步一做完，B1(2) 立刻变成 B1(1) 的同一个证法。
+\item \textbf{M2（罗尔型）}：结论是"两个积分之比"时，令 $H=FG(b)-GF(b)$，两端自动为 $0$。
+\item \textbf{柯西中值 $=$ 罗尔 $+\ \frac FG$}：两个定理不是两件事，是一个。会了这个，B2 的两法就只剩一种想法。
+\item \textbf{柯西—施瓦茨}：非负二次三项式（不用猜）或配平方（更好看）；等号 $\iff$ $f,g$ 线性相关。
+\item \textbf{最优常数怎么来}：把约束当"矩条件"（$\int f$、$\int xf$），在 $(\alpha,\beta)$ 上把 $\psi$ 的最大值算出来——
+C1(2) 的 $4$ 是这么算出来的，不是猜出来的。
+\item \textbf{泰勒的接口}：令 $F=\int_0^xf$，则 $F'=f$、$F''=f'$，"$f(0)=0$"变成"$F'(0)=0$"，展开后一次项消失，结论直接掉出来（C2）。
+\item \textbf{条件一松，结论多一项}：$f(0)\ne0$ 时右边要减 $f(0)a$——这类"微调"在考试里很常见，别一律当"结论不变"。
+\item \textbf{今天只做了前一半}：习题课的第三部分（计算，含 $\lim\sum\sin\frac{k\pi}{n}$、积分中值陷阱、变限积分求导）留到 Day 23。
+那份讲义对应的例题：A1$\leftarrow$例 1–3，A2$\leftarrow$例 8，B1$\leftarrow$例 7，B2$\leftarrow$例 11，C1$\leftarrow$例 9，C2$\leftarrow$例 15。
+\end{itemize}
+
+\end{document}

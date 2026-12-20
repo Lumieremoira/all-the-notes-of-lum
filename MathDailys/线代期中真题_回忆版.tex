@@ -1,0 +1,404 @@
+% !TEX program = xelatex
+% ============================================================
+%  西安电子科技大学  线性代数期中考试（回忆版）
+%  结构：填空（I–VI，回忆出 6 道）+ 解答与证明（1–6）
+%  说明：依考后回忆整理，残缺/矛盾处按"逻辑通顺、有确定答案"的原则改写
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.2cm,right=2.2cm,top=2.4cm,bottom=2.2cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{shade}{RGB}{245,242,232}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\newcommand{\blank}[1][4cm]{\underline{\hspace{#1}}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}线性代数 · 期中（回忆版）}
+\fancyhead[R]{\small\color{deepblue}西安电子科技大学}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=6pt,topsep=3pt}
+\allowdisplaybreaks
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 线性代数期中考试（回忆版）}\\[6pt]
+{\small 西安电子科技大学 \quad|\quad 填空 6 题 \quad 解答与证明 6 题}
+\end{center}
+
+\vspace{2pt}
+\hrule
+\vspace{6pt}
+
+\notebox{本卷据考后回忆整理：10 道选择/填空题中回忆出 6 道（以下 I--VI），大题全部回忆出（1--6），
+顺序已重新排列。手稿中若干处有笔误、条件缺失或非方阵无法求幂等情形，已按"有确定答案"的原则改写，
+具体改动：\\
+\textbf{II}：原稿 $A$ 与 $P^{-1}AP$ 的数值被划掉，只保留"相似变换 + 按列分块"的结构，改用一个具体的 $B$；\\
+\textbf{III}：行列式按 Cramer 法则的 $D_{1}$ 复原（原稿写得像转置）；\\
+\textbf{IV}：按 4 列分块（$a,\gamma_{1},\gamma_{2},\gamma_{3}$），故 $A$ 为 4 阶；\\
+\textbf{V}：补上 $\alpha\ne0$（否则 $\alpha^{T}\alpha$ 不唯一）；\\
+\textbf{4}：原稿 $A$ 为 3 行 4 列，非方阵不能求 $A^{2n}$，改为 4 阶对称矩阵并满足 $A^{2}=4E$；
+其 (2) 的常数项按 $-(5A-4E)$ 复原，使 $B$ 的答案成为整式。\\
+每题后附\textbf{难度}与\textbf{简要解答}（难度基准：Day 01 的 B 题 $=100$）。}
+
+\section*{一、填空题}
+
+\begin{enumerate}[label=\Roman*.,leftmargin=2.6em]
+\item 设
+\[
+A=\begin{pmatrix}1&2\\3&4\end{pmatrix},\qquad
+P=\begin{pmatrix}0&1\\1&0\end{pmatrix},
+\]
+则 $P^{2027}AP^{2026}=$ \blank[5cm]。
+
+\item 设 $P^{-1}BP=\begin{pmatrix}1&2&3\\4&5&6\\7&8&9\end{pmatrix}$，其中 $P=(\alpha_{1},\alpha_{2},\alpha_{3})$ 按列分块。
+令 $Q=(\alpha_{1}+\alpha_{2},\ \alpha_{2},\ \alpha_{3})$，则 $Q^{-1}BQ=$ \blank[6cm]。
+
+\item 设线性方程组
+\[
+\begin{cases}
+x+y+z=a,\\
+x+y-z=b,\\
+x-y+z=c
+\end{cases}
+\]
+的解中 $x=1$，则行列式
+$\begin{vmatrix}
+a&1&1\\
+b&1&-1\\
+c&-1&1
+\end{vmatrix}=$ \blank[3cm]。
+
+\item 设 $A=(a,\gamma_{1},\gamma_{2},\gamma_{3})$、$B=(b,\gamma_{1},\gamma_{2},\gamma_{3})$ 都是按列分块的四阶矩阵，
+且 $|A|=3$，$|B|=-1$，则 $|A+B|=$ \blank[3cm]。
+
+\item 设 $\alpha$ 为非零列向量，且
+\[
+\bigl(\alpha\alpha^{T}\bigr)^{2}=3\,\alpha\alpha^{T},
+\]
+则 $\alpha^{T}\alpha=$ \blank[3cm]。
+
+\item 设三阶行列式
+\[
+D=\begin{vmatrix}
+1&0&2\\
+x&3&1\\
+4&x&5
+\end{vmatrix},
+\]
+元素 $a_{12}$ 的代数余子式 $A_{12}=-1$，则 $A_{21}=$ \blank[3cm]。
+\end{enumerate}
+
+\section*{二、解答题与证明题}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2.6em]
+\item 设 $A^{T}=A$，$B^{T}=B$。证明：$AB$ 是对称矩阵的充分必要条件是 $AB=BA$。
+
+\item 设 $A,B,E$ 均为 $n$ 阶方阵，且
+\[
+AB=A+B .
+\]
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em,itemsep=2pt]
+\item 求 $A-E$ 的逆矩阵；
+\item 证明 $AB=BA$。
+\end{enumerate}
+
+\item 计算 $n$ 阶行列式
+\[
+D_{n}=\begin{vmatrix}
+a+b&a&\cdots&a\\
+a&a+b&\cdots&a\\
+\vdots&\vdots&\ddots&\vdots\\
+a&a&\cdots&a+b
+\end{vmatrix}\qquad(a,b\in\mathbb R).
+\]
+
+\item 设
+\[
+A=\begin{pmatrix}
+1&1&1&1\\
+1&1&-1&-1\\
+1&-1&1&-1\\
+1&-1&-1&1
+\end{pmatrix}.
+\]
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em,itemsep=2pt]
+\item 求 $A^{2n}$ 与 $A^{2n-1}$（$n\ge1$）；
+\item 若 $A^{3}+A^{2}+AB-(5A-4E)=O$，求矩阵 $B$。
+\end{enumerate}
+
+\item 设三阶矩阵 $A$ 满足
+\[
+(\mathrm{i})\ A^{*}=A^{T},\qquad (\mathrm{ii})\ a_{11}\ne0 .
+\]
+求 $|A|$ 的值。
+
+\item 设齐次线性方程组
+\[
+\begin{cases}
+\lambda x_{1}+x_{2}+x_{3}=0,\\
+x_{1}+\lambda x_{2}+x_{3}=0,\\
+x_{1}+x_{2}+\lambda x_{3}=0
+\end{cases}
+\]
+有非零解，求 $\lambda$ 的值。
+\end{enumerate}
+
+\newpage
+% ==================== 参考答案 ====================
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 参考答案与简析}
+\end{center}
+\vspace{2pt}
+\hrule
+\vspace{6pt}
+
+\section*{一、填空题}
+
+\noindent\textbf{I.} $\boxed{\begin{pmatrix}3&4\\1&2\end{pmatrix}}$ \quad【难度 95】
+
+$P=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ 是换位阵，$P^{2}=E$，故 $P^{2026}=(P^{2})^{1013}=E$、$P^{2027}=P$。于是
+\[
+P^{2027}AP^{2026}=PA=\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1&2\\3&4\end{pmatrix}
+=\begin{pmatrix}3&4\\1&2\end{pmatrix},
+\]
+即"交换 $A$ 的两行"。
+
+\medskip
+\noindent\textbf{II.} $\boxed{\begin{pmatrix}3&2&3\\6&3&3\\15&8&9\end{pmatrix}}$ \quad【难度 110】
+
+按列分块可知
+\[
+Q=(\alpha_{1}+\alpha_{2},\alpha_{2},\alpha_{3})
+=P\begin{pmatrix}1&0&0\\1&1&0\\0&0&1\end{pmatrix}=PS .
+\]
+于是 $Q^{-1}BQ=S^{-1}P^{-1}BPS=S^{-1}\begin{pmatrix}1&2&3\\4&5&6\\7&8&9\end{pmatrix}S$。先算 $S^{-1}B$（第二行减第一行）：
+\[
+S^{-1}B=\begin{pmatrix}1&0&0\\-1&1&0\\0&0&1\end{pmatrix}
+\begin{pmatrix}1&2&3\\4&5&6\\7&8&9\end{pmatrix}
+=\begin{pmatrix}1&2&3\\3&3&3\\7&8&9\end{pmatrix}.
+\]
+再右乘 $S$（第一列加上第二列）：
+\[
+Q^{-1}BQ=\begin{pmatrix}1&2&3\\3&3&3\\7&8&9\end{pmatrix}
+\begin{pmatrix}1&0&0\\1&1&0\\0&0&1\end{pmatrix}
+=\begin{pmatrix}3&2&3\\6&3&3\\15&8&9\end{pmatrix}.
+\]
+\emph{要点}：$Q$ 由 $P$ 作列变换得到，故 $Q=PS$；相似矩阵换成 $Q$ 后，等于对原矩阵作同样的"列变换 + 逆的相应行变换"。
+
+\medskip
+\noindent\textbf{III.} $\boxed{-4}$ \quad【难度 110】
+
+系数行列式
+\[
+D=\begin{vmatrix}1&1&1\\1&1&-1\\1&-1&1\end{vmatrix}=-4\ne0 .
+\]
+把第一列换成常数列得
+\[
+D_{1}=\begin{vmatrix}a&1&1\\b&1&-1\\c&-1&1\end{vmatrix},
+\]
+由 Cramer 法则 $x=\dfrac{D_{1}}{D}$。已知 $x=1$、$D=-4$，故
+\[
+D_{1}=xD=-4 .
+\]
+
+\medskip
+\noindent\textbf{IV.} $\boxed{16}$ \quad【难度 105】
+
+$A+B$ 的四个列向量为 $a+b,\ 2\gamma_{1},\ 2\gamma_{2},\ 2\gamma_{3}$。由行列式对各列的线性性，每提出一个因子 $2$ 得一个 $2$，共提 $2^{3}=8$：
+\[
+|A+B|=8\,|a+b,\ \gamma_{1},\ \gamma_{2},\ \gamma_{3}|
+=8\bigl(|A|+|B|\bigr)
+\]
+（第一列再拆开：$|a+b,\gamma_{1},\gamma_{2},\gamma_{3}|=|A|+|B|$），故
+\[
+|A+B|=8\,(3-1)=16 .
+\]
+
+\medskip
+\noindent\textbf{V.} $\boxed{3}$ \quad【难度 105】
+
+注意 $\alpha\alpha^{T}$ 是秩不超过 $1$ 的矩阵，且
+\[
+\bigl(\alpha\alpha^{T}\bigr)^{2}
+=\alpha\bigl(\alpha^{T}\alpha\bigr)\alpha^{T}
+=\bigl(\alpha^{T}\alpha\bigr)\,\alpha\alpha^{T}.
+\]
+由题设 $(\alpha\alpha^{T})^{2}=3\alpha\alpha^{T}$，得
+\[
+\bigl(\alpha^{T}\alpha-3\bigr)\alpha\alpha^{T}=O .
+\]
+因 $\alpha\ne0$，故 $\alpha\alpha^{T}\ne O$，从而 $\alpha^{T}\alpha=3$。
+
+\medskip
+\noindent\textbf{VI.} $\boxed{2}$ \quad【难度 90】
+
+\[
+A_{12}=(-1)^{1+2}\begin{vmatrix}x&1\\4&5\end{vmatrix}=-(5x-4)=-5x+4 ,
+\]
+由 $A_{12}=-1$ 得 $5x-4=1$，即 $x=1$。此时
+\[
+A_{21}=(-1)^{2+1}\begin{vmatrix}0&2\\x&5\end{vmatrix}=-(-2x)=2x=2 .
+\]
+
+\section*{二、解答题与证明题}
+
+\noindent\textbf{1.} \quad【难度 95】
+
+\textbf{必要性}：若 $AB$ 对称，则 $(AB)^{T}=AB$。而
+\[
+(AB)^{T}=B^{T}A^{T}=BA
+\]
+（用了 $A^{T}=A$、$B^{T}=B$），故 $BA=AB$。
+
+\textbf{充分性}：若 $AB=BA$，则
+\[
+(AB)^{T}=B^{T}A^{T}=BA=AB ,
+\]
+即 $AB$ 是对称矩阵。$\square$
+
+\medskip
+\noindent\textbf{2.} \quad【难度 115】
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em,itemsep=4pt]
+\item 由 $AB=A+B$ 移项：
+\[
+AB-A-B=O
+\quad\Longrightarrow\quad
+AB-A-B+E=E
+\quad\Longrightarrow\quad
+(A-E)(B-E)=E .
+\]
+故 $A-E$ 可逆，且
+\[
+\boxed{(A-E)^{-1}=B-E} .
+\]
+\item 由 (1) 知 $(A-E)(B-E)=E$，对同阶方阵，"左逆即右逆"，故也有
+\[
+(B-E)(A-E)=E ,
+\]
+即 $BA-B-A+E=E$，从而 $BA=A+B$。与已知 $AB=A+B$ 比较得
+\[
+\boxed{AB=BA} . \qquad\square
+\]
+\end{enumerate}
+
+\medskip
+\noindent\textbf{3.} $\boxed{D_{n}=(b+na)\,b^{\,n-1}}$ \quad【难度 105】
+
+\textbf{法一（提公因子）}：各列元素之和都是 $b+na$，把第 $2,3,\dots,n$ 列都加到第 $1$ 列，提出 $b+na$，
+再把第 $1$ 行的 $-a$ 倍加到其余各行，得三角形行列式：
+\[
+D_{n}=(b+na)\begin{vmatrix}
+1&a&\cdots&a\\
+0&b&\cdots&0\\
+\vdots&\vdots&\ddots&\vdots\\
+0&0&\cdots&b
+\end{vmatrix}
+=(b+na)\,b^{\,n-1}.
+\]
+\textbf{法二（特征值）}：$D_{n}$ 对应的矩阵为 $bE+aJ$（$J$ 为全 $1$ 矩阵）。$J$ 的特征值为 $n$（重数 $1$）与
+$0$（重数 $n-1$），故 $bE+aJ$ 的特征值为 $b+na$ 与 $b$（$n-1$ 重），行列式等于特征值之积：
+\[
+D_{n}=(b+na)\,b^{\,n-1}.
+\]
+验证 $n=3$：$D_{3}=(b+3a)b^{2}$。$\checkmark$
+
+\medskip
+\noindent\textbf{4.} \quad【难度 120】
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em,itemsep=4pt]
+\item 直接计算可知 $A$ 的四个行向量两两正交、长度都是 $2$，即 $AA^{T}=4E$；又 $A^{T}=A$，故
+\[
+A^{2}=4E .
+\]
+于是
+\[
+\boxed{A^{2n}=(A^{2})^{n}=4^{n}E,\qquad A^{2n-1}=A^{2n-2}A=4^{\,n-1}A} .
+\]
+（顺带：由 $A^{2}=4E$ 得 $A^{-1}=\dfrac{A}{4}$，且 $|A|^{2}=|4E|=4^{4}$，$|A|=\pm16$，本例 $|A|=-16$。）
+\item 由 (1) 得 $A^{2}=4E$，于是 $A^{3}=A\cdot A^{2}=4A$。代入方程
+\[
+A^{3}+A^{2}+AB-(5A-4E)=O
+\]
+得
+\[
+4A+4E+AB-5A+4E=O
+\quad\Longrightarrow\quad
+AB=A-8E .
+\]
+再由 $A^{-1}=\dfrac{A}{4}$：
+\[
+B=A^{-1}\bigl(A-8E\bigr)=A^{-1}A-8A^{-1}=E-8\cdot\frac{A}{4}.
+\]
+即
+\[
+\boxed{B=E-2A} .
+\]
+\end{enumerate}
+
+\medskip
+\noindent\textbf{5.} $\boxed{|A|=1}$ \quad【难度 120】
+
+由伴随矩阵的基本关系 $AA^{*}=|A|E$，把 $A^{*}=A^{T}$ 代入：
+\[
+AA^{T}=|A|\,E . \tag{$\ast$}
+\]
+两边取行列式：$|A|\cdot|A^{T}|=|A|E$ 的行列式，即 $|A|^{2}=|A|^{\,n}$；当 $n=3$ 时 $|A|^{2}=|A|^{3}$，
+故 $|A|=0$ 或 $|A|=1$。
+
+\textbf{排除 $|A|=0$}：若 $|A|=0$，则 $(\ast)$ 化为 $AA^{T}=O$。设 $A=(a_{ij})$，比较 $(i,i)$ 元得
+\[
+\sum_{j=1}^{3}a_{ij}^{2}=0\quad(i=1,2,3),
+\]
+故所有 $a_{ij}=0$，即 $A=O$，与 $a_{11}\ne0$ 矛盾。所以
+\[
+\boxed{|A|=1} .
+\]
+（也可用秩：$|A|=0$ 时 $\operatorname{rank}AA^{T}=0$，从而 $A=O$。）
+
+\medskip
+\noindent\textbf{6.} $\boxed{\lambda=1\ \text{或}\ \lambda=-2}$ \quad【难度 95】
+
+齐次方程组有非零解 $\iff$ 系数行列式为零：
+\[
+\begin{vmatrix}
+\lambda&1&1\\
+1&\lambda&1\\
+1&1&\lambda
+\end{vmatrix}
+=(\lambda-1)^{2}(\lambda+2).
+\]
+故 $\lambda=1$ 或 $\lambda=-2$。
+（$\lambda=1$ 时三行相同、秩为 $1$；$\lambda=-2$ 时三行之和为零向量、秩为 $2$。）
+
+\vspace{10pt}
+\hrule
+\vspace{6pt}
+\noindent{\small\textbf{覆盖面}：矩阵乘法的幂与换位阵、相似变换与列分块、Cramer 法则的反向使用、
+行列式对列的线性性、秩一矩阵（$\alpha\alpha^{T}$）、代数余子式、对称矩阵的充要条件、
+矩阵方程的构造（$AB=A+B$）、特殊形状行列式、$A^{2}=cE$ 型矩阵的幂与矩阵方程、
+伴随矩阵与转置的关系、齐次方程组有非零解的判定。}
+
+\end{document}

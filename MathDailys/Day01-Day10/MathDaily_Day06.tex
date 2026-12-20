@@ -1,0 +1,664 @@
+% !TEX program = xelatex
+% ============================================================
+%  数学每日一题  ·  Day 06
+%  知识点：无穷小的比较（高阶/同阶/k 阶、等价无穷小替换）
+%  编译：xelatex MathDaily_Day06.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.3cm,right=2.3cm,top=2.5cm,bottom=2.3cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+
+\theoremstyle{definition}
+\newtheorem{problem}{题目}
+\newtheorem*{remark}{注}
+\theoremstyle{plain}
+\newtheorem*{lemma*}{引理}
+
+\newcommand{\difbar}[2]{%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \draw[deepred,line width=1.3pt] ({#1*10/200},-0.22) -- ({#1*10/200},0.22);
+    \node[above,font=\scriptsize,deepred] at ({#1*10/200},0.22) {本题 #1};
+  \end{tikzpicture}\\[3pt]
+  {\small 参照系：#2}
+  \end{center}
+}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 06}
+\fancyhead[R]{\small\color{deepblue}无穷小的比较 · 等价无穷小替换}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=3pt,topsep=3pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+
+\begin{document}
+
+% ==================== 抬头 ====================
+\begin{center}
+  {\LARGE\bfseries\color{deepblue} 数学每日一题}\\[6pt]
+  {\large Day 06 \quad|\quad 无穷小的比较 · 等价无穷小替换}\\[4pt]
+  {\small 基准：Day 01 的 B 题 $=100$}\\[8pt]
+\end{center}
+\vspace{-6pt}
+\hrule
+\vspace{8pt}
+
+% ==================== 公式速查 ====================
+\notebox{\textbf{等价无穷小速查表}（除注明外均指 $x\to0$；"$\sim$"表示两者之比 $\to1$）
+
+\medskip
+\noindent\textbf{(1) 基本组}
+\[
+\sin x\sim x,\quad \tan x\sim x,\quad \arcsin x\sim x,\quad \arctan x\sim x,
+\]
+\[
+1-\cos x\sim\frac{x^{2}}2,\quad \ln(1+x)\sim x,\quad e^{x}-1\sim x,\quad a^{x}-1\sim x\ln a\ (a>0,a\ne1),
+\]
+\[
+(1+x)^{\alpha}-1\sim\alpha x\ (\alpha\ne0),\qquad \sqrt[n]{1+x}-1\sim\frac xn .
+\]
+
+\noindent\textbf{(2) 推广形式}：若 $u=u(x)\to0$ 且 $u\ne0$，则把上面各式中的 $x$ 换成 $u$ 仍然成立，例如
+\[
+\sin u\sim u,\qquad 1-\cos u\sim\frac{u^{2}}2,\qquad \ln(1+u)\sim u,\qquad (1+u)^{\alpha}-1\sim\alpha u .
+\]
+
+\noindent\textbf{(3) 二阶以上的常用结果}（等价无穷小不够用时要用它们）
+\[
+x-\sin x\sim\frac{x^{3}}6,\qquad \tan x-\sin x\sim\frac{x^{3}}2,\qquad
+x-\ln(1+x)\sim\frac{x^{2}}2,\qquad e^{x}-1-x\sim\frac{x^{2}}2 .
+\]
+
+\noindent\textbf{(4) 替换原则（务必记牢）}
+\begin{itemize}
+  \item \textbf{因式替换（放心）}：乘积、商、幂中的\emph{无穷小因子}可以整体用等价无穷小替换。
+  \item \textbf{加减替换（慎重）}：和、差中的各项一般\emph{不能}逐项替换；
+        但若替换后\emph{不产生相消}（即各主项阶数不同，"和差取大"），则仍可替换。
+  \item \textbf{非零极限因子先求出}：若乘积/商中的某个因式极限存在且不为 $0$，可以先把它算出来。
+  \item \textbf{阶的判定}：$\lim\frac{\beta}{\alpha^{k}}=c\ne0$（$k>0$）时称 $\beta$ 是关于 $\alpha$ 的 $k$ 阶无穷小；
+        $\beta=o(\alpha)$ 表示 $\lim\frac\beta\alpha=0$（高阶），$\beta=O(\alpha)$ 表示同阶。
+\end{itemize}}
+
+\vspace{4pt}
+% ==================== 题目 ====================
+\section*{一、题目}
+
+\begin{problem}[A 题 · 方法串联 · 难度 115]
+本题把一个方法逐步"搭"起来，每一步都只用前几步的结论。设以下极限中 $x\to0$。
+\begin{enumerate}[label=(\arabic*)]
+  \item 证明 $\displaystyle\lim_{x\to0}\frac{1-\cos x}{x^{2}}=\frac12$。
+        （要求只使用速查表 (1) 中的 $1-\cos x\sim\dfrac{x^{2}}2$ 与极限的运算法则。）
+  \item 利用 (1) 求 $\displaystyle\lim_{x\to0}\frac{1-\cos x}{x\sin x}$。
+  \item 利用 (1)（配合变量代换）求 $\displaystyle\lim_{x\to0}\frac{1-\cos 2x}{x\tan 3x}$。
+  \item 证明恒等式
+        \[
+        1-x-\frac{1}{1+x}=-\frac{x^{2}}{1+x}\qquad(x\ne-1),
+        \]
+        并由此求 $\displaystyle\lim_{x\to0}\frac{1-x-\dfrac{1}{1+x}}{x^{2}}$。
+  \item 利用 (4) 与"非零极限因子先求出"的原则，求
+        \[
+        \lim_{x\to0}\frac{\ln(1+x)-x}{1-x-\dfrac{1}{1+x}} .
+        \]
+        （先用 (4) 的恒等式把分母化成幂函数，看清分子与分母\emph{各自的阶}，再计算。
+        思考：若把分母改成 $x^{2}\Bigl(1-x-\dfrac{1}{1+x}\Bigr)$，极限会怎样变化？）
+\end{enumerate}
+\end{problem}
+
+\difbar{115}{A 题每一步单独看都很短，但 (5) 必须先做代换 $1-x-\frac1{1+x}=-\frac{x^2}{1+x}$
+才能看清分母的阶；这条"先看阶、再代换"是本题的关键，比单纯套公式多一层结构判断，故定 115。}
+
+\begin{problem}[B 题 · 熟练度训练 · 难度 125]
+计算下列极限（$x\to0$）：
+\begin{enumerate}[label=(\arabic*)]
+  \item $\displaystyle\lim_{x\to0}\frac{\sqrt{1+2x}-1}{\sin 4x}$；
+  \item $\displaystyle\lim_{x\to0}\frac{\tan x-\sin x}{x^{2}\sin x}$；
+  \item $\displaystyle\lim_{x\to0}\frac{e^{x}-1-x}{x\tan x}$；
+  \item $\displaystyle\lim_{x\to0}\frac{\sqrt{1+x}+\sqrt{1-x}-2}{x^{2}}$；
+  \item $\displaystyle\lim_{x\to0}\frac{\ln(1+x)-x}{x^{2}}$；
+  \item $\displaystyle\lim_{x\to0}\frac{(1-\cos x)^{2}}{x^{2}\sin^{2}x}$。
+\end{enumerate}
+（(2)(3)(4)(5) 是四道"主项相消"的典型题，请说明每一步为什么可以或不可以替换。）
+\end{problem}
+
+\difbar{125}{B 题 (2)(4)(5) 都属于"和差中主项相消"，必须升阶；
+(3) 需要把 $e^x-1-x$ 的二阶结果与 $\tan x\sim x$ 配合；
+(6) 要先判断阶再代换。整体要求学生\emph{熟练}运用替换原则，故定 125。}
+
+\begin{problem}[C 题 · 不常规的极限 · 难度 110]
+本题处理几个形式上"和课内不太像"的极限，核心工具是\textbf{夹逼准则}与\textbf{取整函数的放缩}。
+设 $\lfloor t\rfloor$ 表示不超过 $t$ 的最大整数（$t\in\mathbb{R}$）。
+\begin{enumerate}[label=(\arabic*)]
+  \item 求 $\displaystyle\lim_{x\to0^{+}}x\Bigl\lfloor\frac1x\Bigr\rfloor$。
+  \item 求 $\displaystyle\lim_{x\to0^{+}}x\Bigl\lfloor\frac1x\Bigr\rfloor(1+x^{2})$。
+  \item 求 $\displaystyle\lim_{x\to0^{+}}\Bigl\lfloor\frac1x\Bigr\rfloor\sin x$。
+  \item 求 $\displaystyle\lim_{x\to0^{+}}x^{2}\Bigl\lfloor\frac1x\Bigr\rfloor$。
+        （与 (1) 比较：把 $x$ 换成 $x^{2}$ 后结论如何变化？请解释原因。）
+  \item 设 $g$ 在 $x_{0}$ 的某去心邻域内有界，且 $\displaystyle\lim_{x\to x_{0}}f(x)=0$。
+        证明：$\displaystyle\lim_{x\to x_{0}}f(x)g(x)=0$，并用这一结论重新解释 (1)(3)（把
+        $\lfloor 1/x\rfloor$ 看作有界量还是看作无穷大？请说明哪种处理更合适）。
+\end{enumerate}
+\end{problem}
+
+\difbar{110}{C 题的计算只需一个放缩 $t-1<\lfloor t\rfloor\le t$；
+(4) 要求说清"为什么换一个因子结论就变"，(5) 要在"有界量"与"无穷大"两种视角间作选择，
+故定 110。}
+
+\begin{problem}[D 题 · 无穷小的阶与等价无穷小 · 难度 125]
+\begin{enumerate}[label=(\arabic*)]
+  \item 求常数 $a$，使得当 $x\to0$ 时 $(1+ax^{2})^{1/3}-1$ 与 $1-\cos x$ 是等价无穷小。
+  \item 求常数 $A$，使得
+        \[
+        \ln(1+x)-x+Ax^{2}\ \sim\ \frac{x^{3}}{3}\qquad(x\to0),
+        \]
+        并指出 $\ln(1+x)-x$ 是关于 $x$ 的几阶无穷小。
+  \item 当 $x\to0$ 时，$e^{2x}-e^{-x}$ 是关于 $x$ 的几阶无穷小？写出与它等价的 $cx^{k}$ 形式。
+  \item 判断当 $x\to0$ 时 $\tan x-\sin x$ 是关于 $x$ 的几阶无穷小，并求出与它等价的 $cx^{k}$。
+  \item 设 $f(x)\to0$、$g(x)\to0$（$x\to x_{0}$），且 $\alpha(x)\to a$、$\beta(x)\to a$。
+        求 $\displaystyle\lim_{x\to x_{0}}\frac{e^{\alpha(x)}-e^{\beta(x)}}{\alpha(x)-\beta(x)}$，
+        并说明这个结果与 $a$ 的具体取值有无关系。
+\end{enumerate}
+\end{problem}
+
+\difbar{125}{D 题把"阶的判定"与"等价无穷小的求法"成套地练：
+(1)(2) 要定系数，(3)(4) 要定阶数与系数，(5) 是课上例 12 的同型推广
+（要用 $e^u-1\sim u$ 把差式转化为乘积），故定 125。}
+
+\newpage
+% ==================== 提示 ====================
+\section*{二、提示（先自己做，再看解答）}
+
+\noindent\textbf{A 题提示}
+\begin{itemize}
+  \item (1) 把 $1-\cos x$ 换成 $\frac{x^{2}}2$，注意分母 $x^{2}$ 是幂函数不需要替换。
+  \item (2) 分母是 $x\sin x$，其中 $\sin x\sim x$ 属于\emph{乘积因子}，可以替换。
+  \item (3) 先作代换 $u=2x$、$v=3x$，再用 (1) 与 $\tan v\sim v$。
+  \item (4) 通分：$1-x-\frac1{1+x}=\frac{(1-x)(1+x)-1}{1+x}$，注意分子化简后是\emph{负}的。
+  \item (5) 把 (4) 的恒等式代入分母，得 $1-x-\frac1{1+x}=-\frac{x^{2}}{1+x}$（二阶）；
+        分子 $\ln(1+x)-x$ 由 $\ln(1+x)=x-\frac{x^{2}}2+o(x^{2})$ 也是二阶。
+        两者同阶，直接替换即可。再想：若分母多乘一个 $x^{2}$，阶就变成四阶，比值会发散。
+\end{itemize}
+
+\noindent\textbf{B 题提示}
+\begin{itemize}
+  \item (1) 分子用 $\sqrt{1+u}-1\sim\frac u2$，分母用 $\sin 4x\sim4x$。
+  \item (2) 先通分：$\tan x-\sin x=\sin x\cdot\frac{1-\cos x}{\cos x}$，把"差"变成"积"再替换。
+  \item (3) 分子要用二阶结果 $e^{x}-1-x\sim\frac{x^{2}}2$（$e^x-1\sim x$ 不够用，因为 $x$ 会与 $x$ 相消）。
+  \item (4) 把分子拆成 $(\sqrt{1+x}-1)+(\sqrt{1-x}-1)$ 后仍会发生相消，必须看二阶：
+        用 $(1+u)^{1/2}=1+\frac u2-\frac{u^{2}}8+o(u^{2})$。
+  \item (5) 同样是二阶：$\ln(1+x)=x-\frac{x^{2}}2+o(x^{2})$。
+  \item (6) 分子分母都先各自用等价无穷小化简，注意 $\sin^{2}x\sim x^{2}$。
+\end{itemize}
+
+\noindent\textbf{C 题提示}
+\begin{itemize}
+  \item 基本放缩：对 $t>0$ 有 $t-1<\lfloor t\rfloor\le t$。取 $t=\frac1x$（$x>0$）。
+  \item (1) 由放缩得 $1-x<x\lfloor\frac1x\rfloor\le1$，用夹逼准则。
+  \item (3) 把 $\lfloor\frac1x\rfloor\sin x$ 写成 $\bigl(x\lfloor\frac1x\rfloor\bigr)\cdot\frac{\sin x}{x}$。
+  \item (4) 同样的放缩给出 $x-x^{2}<x^{2}\lfloor\frac1x\rfloor\le x$，两端都趋于 $0$。
+  \item (5) 有界量乘无穷小仍是无穷小（课上定理）；再与 (1)(3) 对照，说明何时用"有界"更省事。
+\end{itemize}
+
+\noindent\textbf{D 题提示}
+\begin{itemize}
+  \item (1) 两边都用 $(1+u)^{\alpha}-1\sim\alpha u$ 与 $1-\cos x\sim\frac{x^{2}}2$，令比值 $\to1$。
+  \item (2) 用 $\ln(1+x)=x-\frac{x^{2}}2+\frac{x^{3}}3+o(x^{3})$，先让 $x^{2}$ 项消掉。
+  \item (3) 提公因式：$e^{2x}-e^{-x}=e^{-x}\bigl(e^{3x}-1\bigr)$，再用 $e^{u}-1\sim u$。
+  \item (4) 通分后展开到三阶；或直接用 $\tan x-\sin x=\sin x\bigl(\frac1{\cos x}-1\bigr)$。
+  \item (5) 提公因式 $e^{\beta(x)}$，再用 $e^{u}-1\sim u$（$u=\alpha-\beta\to0$）。
+\end{itemize}
+
+\newpage
+% ==================== 解答 ====================
+\section*{三、完整解答}
+
+\subsection*{A 题解答（方法串联）}
+
+\noindent\textbf{(1)}\; 由速查表 $1-\cos x\sim\dfrac{x^{2}}2$，即
+\[
+\lim_{x\to0}\frac{1-\cos x}{\dfrac{x^{2}}2}=1 .
+\]
+把它写成极限的乘积（分母 $x^{2}$ 是幂函数，不需要替换）：
+\[
+\frac{1-\cos x}{x^{2}}=\frac{1-\cos x}{\dfrac{x^{2}}2}\cdot\frac12
+\ \xrightarrow[x\to0]{}\ 1\cdot\frac12=\frac12 .
+\]
+故
+\[
+\boxed{\ \lim_{x\to0}\frac{1-\cos x}{x^{2}}=\frac12\ }
+\]
+$\square$
+
+\medskip
+\noindent\textbf{(2)}\; 分母 $x\sin x$ 中 $\sin x$ 是\emph{乘积因子}，可用 $\sin x\sim x$ 替换：
+\[
+\frac{1-\cos x}{x\sin x}=\frac{1-\cos x}{x\sin x}\cdot\frac{\sin x}{x}\cdot\frac{x}{\sin x}
+=\frac{1-\cos x}{x^{2}}\cdot\frac{x}{\sin x}
+\]
+（这一步只是把 $\sin x$ 换成 $x$：因为 $\frac{x}{\sin x}\to1$）。由 (1) 与 $\frac{x}{\sin x}\to1$，
+\[
+\boxed{\ \lim_{x\to0}\frac{1-\cos x}{x\sin x}=\frac12\cdot1=\frac12\ }
+\]
+$\square$
+
+\medskip
+\noindent\textbf{(3)}\; 作代换 $u=2x$、$v=3x$（$x\to0$ 时 $u,v\to0$）：
+\[
+\frac{1-\cos 2x}{x\tan 3x}
+=\frac{1-\cos u}{x}\cdot\frac{1}{\tan v}
+=\frac{1-\cos u}{u^{2}}\cdot\frac{u^{2}}{x}\cdot\frac{v}{\tan v}\cdot\frac{1}{v} .
+\]
+代入 $u=2x$、$v=3x$：
+\[
+\frac{u^{2}}{x}=4x,\qquad \frac{1}{v}=\frac{1}{3x},
+\]
+故
+\[
+\frac{1-\cos 2x}{x\tan 3x}
+=\underbrace{\frac{1-\cos u}{u^{2}}}_{\to\frac12}\cdot\underbrace{\frac{v}{\tan v}}_{\to1}\cdot\frac{4x}{3x}
+=\underbrace{\frac{1-\cos u}{u^{2}}}_{\to\frac12}\cdot\underbrace{\frac{v}{\tan v}}_{\to1}\cdot\frac43
+\ \xrightarrow[x\to0]{}\ \frac12\cdot1\cdot\frac43=\frac23 .
+\]
+\[
+\boxed{\ \lim_{x\to0}\frac{1-\cos 2x}{x\tan 3x}=\frac23\ }
+\]
+（也可直接用推广形式：$1-\cos2x\sim\frac{(2x)^{2}}2=2x^{2}$、$\tan3x\sim3x$，
+故比值 $\sim\frac{2x^{2}}{x\cdot3x}=\frac23$——两种做法等价，(1) 的结论在这里仍被用到。）$\square$
+
+\medskip
+\noindent\textbf{(4)}\; 通分（$x\ne-1$）：
+\[
+1-x-\frac{1}{1+x}=\frac{(1-x)(1+x)-1}{1+x}=\frac{1-x^{2}-1}{1+x}=-\frac{x^{2}}{1+x} .
+\]
+（注意分子化简后是 $1-x^{2}-1=-x^{2}$，\emph{带负号}。）于是
+\[
+\frac{1-x-\dfrac{1}{1+x}}{x^{2}}=\frac{-\dfrac{x^{2}}{1+x}}{x^{2}}=-\frac{1}{1+x}\ \xrightarrow[x\to0]{}\ -1 .
+\]
+\[
+\boxed{\ \lim_{x\to0}\frac{1-x-\dfrac{1}{1+x}}{x^{2}}=-1\ }
+\]
+$\square$
+
+\medskip
+\noindent\textbf{(5)}\; 先用 (4) 把分母中"看不清阶"的因子化成幂函数：
+\[
+1-x-\frac{1}{1+x}=-\frac{x^{2}}{1+x}\qquad(\text{二阶}) .
+\]
+分子的阶：由速查表 (3)，
+\[
+\ln(1+x)-x\sim-\frac{x^{2}}2\qquad(\text{也是二阶}) .
+\]
+分子分母同为二阶，故可以替换、极限为有限值。计算：
+\[
+\frac{\ln(1+x)-x}{1-x-\dfrac{1}{1+x}}
+=\frac{\ln(1+x)-x}{-\dfrac{x^{2}}{1+x}}
+=\underbrace{\frac{\ln(1+x)-x}{x^{2}}}_{\to-\frac12}\cdot\bigl(-(1+x)\bigr)
+\ \xrightarrow[x\to0]{}\ \Bigl(-\frac12\Bigr)\cdot(-1)=\frac12 .
+\]
+\[
+\boxed{\ \lim_{x\to0}\frac{\ln(1+x)-x}{1-x-\dfrac{1}{1+x}}=\frac12\ }
+\]
+
+\emph{思考题的回答.}\; 若把分母改成 $x^{2}\Bigl(1-x-\dfrac{1}{1+x}\Bigr)$，则
+\[
+x^{2}\Bigl(1-x-\frac{1}{1+x}\Bigr)=x^{2}\cdot\Bigl(-\frac{x^{2}}{1+x}\Bigr)=-\frac{x^{4}}{1+x}
+\]
+是\emph{四阶}，而分子只有二阶，于是比值像 $\dfrac{1}{x^{2}}$ 一样发散：
+\[
+\lim_{x\to0}\frac{\ln(1+x)-x}{x^{2}\Bigl(1-x-\dfrac{1}{1+x}\Bigr)}=\infty .
+\]
+这说明\textbf{"阶的匹配"是使用等价无穷小的前提}——分子分母必须同阶，比值才有非零有限极限。$\square$
+
+\begin{remark}
+A 题串起来的方法链：
+\[
+\textbf{等价无穷小（幂函数化）}\ \longrightarrow\ \textbf{代数恒等式化简}\ \longrightarrow\
+\textbf{看清阶}\ \longrightarrow\ \textbf{再替换}.
+\]
+判断"能不能替换"的标准始终是同一条：\emph{替换后会不会丢掉待求的主项}。
+\end{remark}
+
+\subsection*{B 题解答（熟练度训练）}
+
+\noindent\textbf{(1)}\; 分子用推广形式 $\sqrt{1+u}-1\sim\dfrac u2$（取 $u=2x$），分母用 $\sin4x\sim4x$：
+\[
+\frac{\sqrt{1+2x}-1}{\sin4x}\sim\frac{\frac{2x}2}{4x}=\frac{x}{4x}=\frac14 .
+\]
+\[
+\boxed{\ \frac14\ }
+\]
+（分子分母都是\emph{乘积/商}形式中的因式，替换合法。）$\square$
+
+\medskip
+\noindent\textbf{(2)}\; 直接对分子两项替换会得到 $\tan x-\sin x\sim x-x=0$，
+这是**无效**的（主项相消）。正确做法是先通分，把"差"变成"积"：
+\[
+\tan x-\sin x=\frac{\sin x}{\cos x}-\sin x=\sin x\cdot\frac{1-\cos x}{\cos x} .
+\]
+现在它是乘积，可放心替换：$\sin x\sim x$、$1-\cos x\sim\dfrac{x^{2}}2$、$\dfrac{1}{\cos x}\to1$，
+\[
+\tan x-\sin x\sim x\cdot\frac{x^{2}}2=\frac{x^{3}}2 .
+\]
+于是
+\[
+\frac{\tan x-\sin x}{x^{2}\sin x}\sim\frac{\frac{x^{3}}2}{x^{2}\cdot x}=\frac12 .
+\]
+\[
+\boxed{\ \frac12\ }
+\]
+$\square$
+
+\medskip
+\noindent\textbf{(3)}\; 分子中 $e^{x}-1\sim x$ 与后面的 $-x$ \emph{相消}，必须用\textbf{二阶}结果
+\[
+e^{x}-1-x\sim\frac{x^{2}}2 .
+\]
+分母 $x\tan x\sim x\cdot x=x^{2}$。故
+\[
+\frac{e^{x}-1-x}{x\tan x}\sim\frac{\frac{x^{2}}2}{x^{2}}=\frac12 .
+\]
+\[
+\boxed{\ \frac12\ }
+\]
+$\square$
+
+\medskip
+\noindent\textbf{(4)}\; 拆成两项后各自替换会发生相消：
+\[
+\sqrt{1+x}-1\sim\frac x2,\qquad \sqrt{1-x}-1\sim-\frac x2
+\ \Longrightarrow\ \text{两项之和}\sim 0\ \text{（无效）}.
+\]
+故须看\textbf{二阶}。用二项式展开（$|x|<1$）：
+\[
+(1+x)^{1/2}=1+\frac x2+\frac{\frac12\left(\frac12-1\right)}{2}x^{2}+o(x^{2})
+=1+\frac x2-\frac{x^{2}}8+o(x^{2}),
+\]
+\[
+(1-x)^{1/2}=1-\frac x2-\frac{x^{2}}8+o(x^{2}).
+\]
+相加：
+\[
+\sqrt{1+x}+\sqrt{1-x}=2-\frac{x^{2}}4+o(x^{2}),
+\]
+故
+\[
+\frac{\sqrt{1+x}+\sqrt{1-x}-2}{x^{2}}\longrightarrow-\frac14 .
+\]
+\[
+\boxed{\ -\frac14\ }
+\]
+$\square$
+
+\medskip
+\noindent\textbf{(5)}\; 分子是 $x$ 与 $\ln(1+x)$ 的差，一阶项相消；由
+\[
+\ln(1+x)=x-\frac{x^{2}}2+o(x^{2})
+\]
+得 $\ln(1+x)-x\sim-\dfrac{x^{2}}2$。故
+\[
+\frac{\ln(1+x)-x}{x^{2}}\longrightarrow-\frac12 .
+\]
+\[
+\boxed{\ -\frac12\ }
+\]
+$\square$
+
+\medskip
+\noindent\textbf{(6)}\; 分子 $(1-\cos x)^{2}$ 与分母中 $\sin^{2}x$ 都是二阶量的平方（即四阶）。
+用等价无穷小：$1-\cos x\sim\dfrac{x^{2}}2$，故
+\[
+(1-\cos x)^{2}\sim\frac{x^{4}}4,\qquad \sin^{2}x\sim x^{2},
+\]
+于是
+\[
+\frac{(1-\cos x)^{2}}{x^{2}\sin^{2}x}\sim\frac{\frac{x^{4}}4}{x^{2}\cdot x^{2}}=\frac14 .
+\]
+\[
+\boxed{\ \frac14\ }
+\]
+$\square$
+
+\begin{remark}
+B 题的四道"陷阱题"总结成一句话：
+\[
+\textbf{等价无穷小只保留主项；主项一旦相消，就必须升阶。}
+\]
+具体地，(2) 靠\emph{通分把差变积}绕开陷阱，(3)(4)(5) 必须写出二阶展开。
+\end{remark}
+
+\subsection*{C 题解答（不常规的极限）}
+
+\noindent\textbf{预备放缩.}\; 对任意实数 $t$ 有
+\[
+t-1<\lfloor t\rfloor\le t ,
+\]
+因为 $\lfloor t\rfloor$ 是不超过 $t$ 的最大整数。以下都取 $t=\dfrac1x$（$x>0$）。
+
+\medskip
+\noindent\textbf{(1)}\; 由放缩（两边同乘 $x>0$）：
+\[
+x\Bigl(\frac1x-1\Bigr)<x\Bigl\lfloor\frac1x\Bigr\rfloor\le x\cdot\frac1x ,
+\]
+即
+\[
+1-x<x\Bigl\lfloor\frac1x\Bigr\rfloor\le1 .
+\]
+两端当 $x\to0^{+}$ 时都趋于 $1$，由\textbf{夹逼准则}
+\[
+\boxed{\ \lim_{x\to0^{+}}x\Bigl\lfloor\frac1x\Bigr\rfloor=1\ }
+\]
+$\square$
+
+\medskip
+\noindent\textbf{(2)}\; 记 $u=x\lfloor1/x\rfloor$，则所求为 $u(1+x^{2})$。由 (1) 知 $u\to1$，
+而 $1+x^{2}\to1$，由极限的乘法法则
+\[
+\lim_{x\to0^{+}}x\Bigl\lfloor\frac1x\Bigr\rfloor(1+x^{2})=1\cdot1=1 .
+\]
+\[
+\boxed{\ 1\ }
+\]
+（这一步说明：在 (1) 的结论上再乘一个\emph{极限存在且非零}的因子，结果不变——
+这就是"非零极限因子可以先求出"的用法。）$\square$
+
+\medskip
+\noindent\textbf{(3)}\; 把表达式配成 (1) 的形式：
+\[
+\Bigl\lfloor\frac1x\Bigr\rfloor\sin x=\Bigl(x\Bigl\lfloor\frac1x\Bigr\rfloor\Bigr)\cdot\frac{\sin x}{x} .
+\]
+由 (1) 第一个因式 $\to1$；由重要极限 $\dfrac{\sin x}{x}\to1$。故
+\[
+\boxed{\ \lim_{x\to0^{+}}\Bigl\lfloor\frac1x\Bigr\rfloor\sin x=1\cdot1=1\ }
+\]
+$\square$
+
+\medskip
+\noindent\textbf{(4)}\; 同样用放缩（两边同乘 $x^{2}>0$）：
+\[
+x^{2}\Bigl(\frac1x-1\Bigr)<x^{2}\Bigl\lfloor\frac1x\Bigr\rfloor\le x^{2}\cdot\frac1x ,
+\]
+即
+\[
+x-x^{2}<x^{2}\Bigl\lfloor\frac1x\Bigr\rfloor\le x .
+\]
+两端当 $x\to0^{+}$ 时都趋于 $0$，由夹逼准则
+\[
+\boxed{\ \lim_{x\to0^{+}}x^{2}\Bigl\lfloor\frac1x\Bigr\rfloor=0\ }
+\]
+
+\emph{与 (1) 比较.}\; (1) 中 $x\lfloor1/x\rfloor\to1$（因为放缩的两端是 $1-x$ 与 $1$，
+差别趋于 $0$）；而 (4) 中 $x^{2}\lfloor1/x\rfloor\to0$（放缩两端是 $x-x^{2}$ 与 $x$，都趋于 $0$）。
+原因在于：$\lfloor1/x\rfloor$ 的量级是 $\dfrac1x$，故
+\[
+x\Bigl\lfloor\frac1x\Bigr\rfloor\approx1,\qquad
+x^{2}\Bigl\lfloor\frac1x\Bigr\rfloor\approx x\longrightarrow0 .
+\]
+\textbf{即把外面的 $x$ 换成 $x^{2}$ 相当于多乘了一个 $x$，结果从"趋于 $1$"变成"趋于 $0$"。}$\square$
+
+\medskip
+\noindent\textbf{(5)}\; \textbf{证明.}\; 设 $g$ 在 $x_{0}$ 的某去心邻域内满足 $|g(x)|\le M$（$M>0$），
+且 $f(x)\to0$。取 $\varepsilon>0$，由 $f(x)\to0$ 存在 $\delta>0$，使
+$0<|x-x_{0}|<\delta$ 时 $|f(x)|<\dfrac{\varepsilon}{M}$。于是对该范围内的 $x$，
+\[
+|f(x)g(x)|=|f(x)|\cdot|g(x)|<\frac{\varepsilon}{M}\cdot M=\varepsilon .
+\]
+故 $\lim\limits_{x\to x_{0}}f(x)g(x)=0$。$\square$
+（这正是课上"有界量与无穷小之积仍是无穷小"的 $\varepsilon$-$\delta$ 写法。）
+
+\medskip
+\noindent\textbf{用 (5) 重新解释 (1)(3).}\;
+\begin{itemize}
+  \item 对 (3)：$\lfloor1/x\rfloor$ 在 $x$ 靠近 $0$ 时\emph{不是}有界的（它会趋于 $+\infty$），
+        所以\textbf{不能}把它当作"有界量"直接对 $\sin x$ 用结论 (5)；
+        正确做法是先把 $\sin x$ 换成 $x$（因式替换），把问题化成 (1)。
+  \item 对 (1)：若把 $x\lfloor1/x\rfloor$ 拆成 $x\cdot\lfloor1/x\rfloor$，
+        则 $\lfloor1/x\rfloor$ 无界，\emph{不能}用 (5)；
+        但注意到
+        \[
+        0\le x\Bigl\lfloor\frac1x\Bigr\rfloor\le1 ,
+        \]
+        即 $x\lfloor1/x\rfloor$ 本身是\emph{有界的}。因此更合适的看法是：
+        把 $x\lfloor1/x\rfloor$ 当作\emph{一个整体}去研究（用放缩 + 夹逼），
+        而不是把它拆成"无穷小 $\times$ 有界量"。
+\end{itemize}
+\textbf{结论}：当表达式里出现 $\lfloor1/x\rfloor$ 这类\emph{无界}因子时，
+"有界量 $\times$ 无穷小"这一条不适用；应当先用代数手段把它与别的因子\emph{配成有界整体}
+（如 $x\lfloor1/x\rfloor$），再用夹逼准则。$\square$
+
+\begin{remark}
+C 题的方法要点：
+\[
+\textbf{看到取整函数，先写放缩 } t-1<\lfloor t\rfloor\le t\textbf{，再用夹逼准则。}
+\]
+判断"能否用有界量乘无穷小"时，必须先看那个因子究竟\emph{有界}还是\emph{无界}。
+\end{remark}
+
+\subsection*{D 题解答（无穷小的阶与等价无穷小）}
+
+\noindent\textbf{(1)}\; 由推广形式的等价无穷小
+\[
+(1+u)^{1/3}-1\sim\frac u3,\qquad 1-\cos x\sim\frac{x^{2}}2 ,
+\]
+取 $u=ax^{2}$ 得 $(1+ax^{2})^{1/3}-1\sim\dfrac{ax^{2}}3$。要求两者等价，即
+\[
+\lim_{x\to0}\frac{(1+ax^{2})^{1/3}-1}{1-\cos x}
+=\frac{\dfrac{ax^{2}}3}{\dfrac{x^{2}}2}=\frac{2a}3=1 .
+\]
+故
+\[
+\boxed{\ a=\frac32\ }
+\]
+\emph{验证}：$a=\frac32$ 时 $(1+\frac32x^{2})^{1/3}-1\sim\frac12x^{2}\sim1-\cos x$。$\checkmark$ $\square$
+
+\medskip
+\noindent\textbf{(2)}\; 用 $\ln(1+x)$ 的三阶展开：
+\[
+\ln(1+x)=x-\frac{x^{2}}2+\frac{x^{3}}3+o(x^{3}),
+\]
+故
+\[
+\ln(1+x)-x+Ax^{2}=\Bigl(A-\frac12\Bigr)x^{2}+\frac{x^{3}}3+o(x^{3}).
+\]
+欲使它 $\sim\dfrac{x^{3}}3$，须先消去 $x^{2}$ 项：
+\[
+A-\frac12=0\ \Longrightarrow\ \boxed{\ A=\frac12\ }
+\]
+此时
+\[
+\ln(1+x)-x+\frac{x^{2}}2=\frac{x^{3}}3+o(x^{3})\sim\frac{x^{3}}3 .
+\]
+由 (1) 的判据，$\ln(1+x)-x$ 与 $x^{2}$ 同阶（$\ln(1+x)-x\sim-\frac{x^{2}}2$），
+故它是关于 $x$ 的 $\boxed{2}$ 阶无穷小。$\square$
+
+\medskip
+\noindent\textbf{(3)}\; 提公因式：
+\[
+e^{2x}-e^{-x}=e^{-x}\bigl(e^{3x}-1\bigr).
+\]
+由 $e^{u}-1\sim u$（取 $u=3x$）得 $e^{3x}-1\sim3x$；又 $e^{-x}\to1$，故
+\[
+e^{2x}-e^{-x}\sim 3x .
+\]
+所以 $e^{2x}-e^{-x}$ 是关于 $x$ 的 $\boxed{1}$ 阶无穷小，且
+\[
+\boxed{\ e^{2x}-e^{-x}\sim3x\ }
+\]
+（这与 $\dfrac{e^{2x}-e^{-x}}{x}\to3$ 一致。）$\square$
+
+\medskip
+\noindent\textbf{(4)}\; 通分，把"差"化成"积"：
+\[
+\tan x-\sin x=\frac{\sin x}{\cos x}-\sin x=\sin x\cdot\frac{1-\cos x}{\cos x} .
+\]
+由 $\sin x\sim x$、$1-\cos x\sim\dfrac{x^{2}}2$、$\dfrac1{\cos x}\to1$，
+\[
+\tan x-\sin x\sim x\cdot\frac{x^{2}}2=\frac{x^{3}}2 .
+\]
+故它是关于 $x$ 的 $\boxed{3}$ 阶无穷小，且
+\[
+\boxed{\ \tan x-\sin x\sim\frac{x^{3}}2\ }
+\]
+（对照：$x-\sin x\sim\frac{x^{3}}6$ 也是一阶项相消后的三阶结果。）$\square$
+
+\medskip
+\noindent\textbf{(5)}\; 提公因式 $e^{\beta(x)}$：
+\[
+\frac{e^{\alpha(x)}-e^{\beta(x)}}{\alpha(x)-\beta(x)}
+=\frac{e^{\beta(x)}\bigl(e^{\alpha(x)-\beta(x)}-1\bigr)}{\alpha(x)-\beta(x)}
+=e^{\beta(x)}\cdot\frac{e^{u}-1}{u},\qquad u=\alpha(x)-\beta(x).
+\]
+当 $x\to x_{0}$ 时 $u=\alpha-\beta\to a-a=0$，由 $e^{u}-1\sim u$ 得 $\dfrac{e^{u}-1}{u}\to1$；
+又 $\beta(x)\to a$ 故 $e^{\beta(x)}\to e^{a}$。于是
+\[
+\boxed{\ \lim_{x\to x_{0}}\frac{e^{\alpha(x)}-e^{\beta(x)}}{\alpha(x)-\beta(x)}=e^{a}\ }
+\]
+\textbf{与 $a$ 的关系}：结果\emph{依赖} $a$，且恰为 $e^{a}$。
+（若 $a=0$，答案就是 $1$——这正是课上例 12 的情形。）$\square$
+
+\begin{remark}
+D 题的方法要点：
+\[
+\textbf{求阶 = 先定主项阶数，再定系数；工具就是 }\ln(1+x),\ e^{x}-1\textbf{ 的展开与 "提公因式" 技巧。}
+\]
+提公因式（如 $e^{2x}-e^{-x}=e^{-x}(e^{3x}-1)$、$e^{\alpha}-e^{\beta}=e^{\beta}(e^{\alpha-\beta}-1)$）
+是把"差的极限"转成"乘积形式"的通用手段。
+\end{remark}
+
+\vspace{10pt}
+\hrule
+\vspace{6pt}
+\noindent{\small\textbf{难度标尺记录}：本日 A 题 $=115$、B 题 $=125$、C 题 $=110$、D 题 $=125$。
+基准：Day 01 的 B 题 $=100$。}
+
+\end{document}

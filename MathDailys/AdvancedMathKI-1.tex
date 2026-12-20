@@ -1,0 +1,359 @@
+% !TEX program = xelatex
+% ============================================================
+%  西安电子科技大学  高等数学（上）期中考试（回忆版）
+%  结构：选择题 5、填空题 5、解答题 5、证明题 2
+%  说明：依考后回忆整理，个别条件/数值作了合理补全
+%  编译：xelatex 高数期中真题_回忆版.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.2cm,right=2.2cm,top=2.4cm,bottom=2.2cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{shade}{RGB}{245,242,232}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\newcommand{\blank}[1][3.2cm]{\underline{\hspace{#1}}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}高等数学（上）期中 · 回忆版}
+\fancyhead[R]{\small\color{deepblue}西安电子科技大学}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=5pt,topsep=3pt}
+\allowdisplaybreaks
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 高等数学（上）期中考试（回忆版）}\\[6pt]
+{\small 西安电子科技大学 \quad|\quad 闭卷 \quad 120 分钟 \quad 满分 100 分}
+\end{center}
+
+\vspace{2pt}
+\hrule
+\vspace{6pt}
+
+\notebox{本卷依据考后回忆整理，题目顺序与分值按回忆复原；个别地方原卷有省略或字迹不清，
+已按"保证题目本身逻辑通顺"的原则补全条件（如填空 1 的"极限存在"、证明 2 的区间）。
+题意与手写内容一致，数值与原卷可能略有出入。每题后附\textbf{难度}与\textbf{简要解答}
+（难度基准：Day 01 的 B 题 $=100$）。}
+
+\section*{一、选择题}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2.4em]
+\item 函数 $f(x)=x^{3}\ln\bigl(x+\sqrt{1+x^{2}}\bigr)$ 在 $\mathbb R$ 上是（\quad）。
+
+(A) 偶函数 \quad (B) 奇函数 \quad (C) 周期函数 \quad (D) 有界函数
+
+\item 设
+\[
+f(x)=\begin{cases}
+x\cos\dfrac1x, & x>0,\\[4pt]
+x, & x\le0,
+\end{cases}
+\]
+则 $f(x)$ 在 $x=0$ 处（\quad）。
+
+(A) 可导 \quad (B) 连续但不可导 \quad (C) 不连续 \quad (D) 无法判定
+
+\item 当 $x\to+\infty$ 时，$f(x)=x^{2}\cos\dfrac{\pi x}{2}$ 是（\quad）。
+
+(A) 有界但非无穷小 \quad (B) 无界但非无穷大 \quad (C) 无穷大 \quad (D) 无穷小
+
+\item 当 $x\to0$ 时，$e^{\sin x}-e^{\tan x}\sim x^{n}$，则 $n=$（\quad）。
+
+(A) $1$ \quad (B) $2$ \quad (C) $3$ \quad (D) $4$
+
+\item 设 $f(x)$ 可导，$D(x)$ 为狄利克雷函数（$x$ 为有理数时取 $1$，否则取 $0$），
+则关于 $D\bigl(f(x)\bigr)$ 的结论是（\quad）。
+
+(A) 一定可导 \quad (B) 一定不可导 \quad (C) 一定连续 \quad (D) 无法判定
+\end{enumerate}
+
+\section*{二、填空题}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2.4em]
+\item 设 $a,b\in\mathbb R$，$ab>0$，且极限
+\[
+\lim_{x\to0}\frac{\ln(1+bx)\tan 2x}{\bigl(1-\cos(ax)\bigr)\cos x}
+\]
+存在且不为零，则 $b=$ \blank[1.5cm]，该极限为 \blank[2.5cm]。
+
+\item 若 $\displaystyle\lim_{x\to+\infty}\Bigl(\sqrt{x^{2}+ax+b}-x\Bigr)=2$，则 $a=$ \blank[1.5cm]。
+
+\item 设曲线 $y=f(x)$ 与 $y=\sin x$ 在原点处相切，则
+$\displaystyle\lim_{x\to+\infty}x\,f\Bigl(\frac1x\Bigr)=$ \blank[2cm]。
+
+\item 设 $x=f^{-1}(y)$ 是 $y=f(x)=2x+\ln x$ 的反函数，则
+$\left.\dfrac{dx}{dy}\right|_{y=2}=$ \blank[2cm]。
+
+\item 设 $f(x)=(x-3)^{n}\sin\dfrac{\pi x}{6}$，则 $f^{(n)}(3)=$ \blank[2cm]。
+\end{enumerate}
+
+\section*{三、解答题}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2.4em]
+\item 求极限
+\[
+\lim_{n\to\infty}\frac{1}{n^{2}}\Bigl(\sqrt{1\cdot2}+\sqrt{2\cdot3}+\cdots+\sqrt{n(n+1)}\Bigr).
+\]
+
+\item 设 $f(x)=\Bigl(\dfrac{x-1}{x+1}\Bigr)^{x}$，求 $\displaystyle\lim_{x\to+\infty}f(x+1)$。
+
+\item 设 $f$ 可导，$y=\dfrac{f(e^{x})}{e^{f(x)}}$，求 $dy$。
+
+\item 设 $y=y(x)$ 由方程 $e^{y}+xy^{2}=e^{2}$ 确定，求 $y''(0)$。
+
+\item 设曲线由参数方程
+\[
+\begin{cases}
+x=t+\tan t,\\
+y=2(\sin t+1)
+\end{cases}
+\]
+给出，求 $t=0$ 对应点处的切线方程与法线方程。
+
+\item 求 $f(x)=\dfrac{\ln|x|}{x^{2}-3x+2}$ 的全部间断点，并指出其类型。
+\end{enumerate}
+
+\section*{四、证明题}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2.4em]
+\item 设 $0<x_{1}<4$，$x_{n+1}=\sqrt{x_{n}(4-x_{n})}$（$n=1,2,\dots$）。
+证明数列 $\{x_{n}\}$ 收敛，并求 $\displaystyle\lim_{n\to\infty}x_{n}$。
+
+\item 设 $f(x)$ 在 $[0,2]$ 上连续，且 $f(0)=f(2)$。证明：存在 $x_{1},x_{2}\in[0,2]$，
+使得
+\[
+|x_{1}-x_{2}|=1,\qquad f(x_{1})=f(x_{2}).
+\]
+\end{enumerate}
+
+\newpage
+% ==================== 参考答案 ====================
+\begin{center}
+{\LARGE\bfseries\color{deepblue} 参考答案与简析}
+\end{center}
+\vspace{2pt}
+\hrule
+\vspace{6pt}
+
+\section*{一、选择题}
+
+\noindent\textbf{1.} $\boxed{\text{(A)}}$ \quad【难度 90】
+
+$\ln\bigl(x+\sqrt{1+x^{2}}\bigr)$ 是奇函数（因 $\bigl(-x+\sqrt{1+x^{2}}\bigr)\bigl(x+\sqrt{1+x^{2}}\bigr)=1$，
+故 $g(-x)=-g(x)$），$x^{3}$ 也是奇函数，\textbf{奇 $\times$ 奇 $=$ 偶}，故 $f$ 为偶函数。
+
+\medskip
+\noindent\textbf{2.} $\boxed{\text{(B)}}$ \quad【难度 95】
+
+$x\to0^{+}$ 时 $x\cos\frac1x\to0$，$x\to0^{-}$ 时 $x\to0$，且 $f(0)=0$，故连续。
+但右导数
+\[
+\lim_{x\to0^{+}}\frac{x\cos\frac1x-0}{x}=\lim_{x\to0^{+}}\cos\frac1x
+\]
+不存在，而左导数为 $1$，故在 $x=0$ 处不可导。
+
+\medskip
+\noindent\textbf{3.} $\boxed{\text{(B)}}$ \quad【难度 90】
+
+取 $x=4k$，$f=16k^{2}\to+\infty$（无界）；取 $x=4k+2$，$\cos\frac{\pi x}{2}=\cos(2k\pi+\pi)=-1$，$f=-(4k+2)^{2}\to-\infty$；
+取 $x=2k+1$，$f\equiv0$。故\textbf{无界但不是无穷大}。
+
+\medskip
+\noindent\textbf{4.} $\boxed{\text{(C)}}$ \quad【难度 100】
+
+\[
+e^{\sin x}-e^{\tan x}=e^{\tan x}\bigl(e^{\sin x-\tan x}-1\bigr)\sim \sin x-\tan x
+\]
+（用 $e^{u}-1\sim u$，$u=\sin x-\tan x\to0$）。而
+$\sin x-\tan x\sim x-x=0$ 需升阶，由 $\tan x-\sin x\sim\dfrac{x^{3}}{2}$
+得 $e^{\sin x}-e^{\tan x}\sim-\dfrac{x^{3}}{2}$，故 $n=3$。
+
+\medskip
+\noindent\textbf{5.} $\boxed{\text{(D)}}$ \quad【难度 110】
+
+若 $f$ 为常数，则 $D(f(x))$ 为常数，可导且连续；若 $f(x)=x$，则 $D(f(x))=D(x)$ 处处不连续、处处不可导。
+题设只给"$f$ 可导"，无法判定。
+
+\section*{二、填空题}
+
+\noindent\textbf{1.}$\boxed{\dfrac{4b}{a^{2}}}$ \quad【难度 115】
+
+分子的极限为
+\[
+\ln(1+bx)\tan2x \sim 2bx^2
+\]
+分母 $(1-\cos ax)\cos x\sim\dfrac{a^{2}x^{2}}{2}$，故极限 $=\dfrac{2b}{a^{2}/2}=\dfrac{4b}{a^{2}}$。
+
+\medskip
+\noindent\textbf{2.} $\boxed{a=4}$ \quad【难度 95】
+
+有理化：
+\[
+\sqrt{x^{2}+ax+b}-x=\frac{ax+b}{\sqrt{x^{2}+ax+b}+x}\longrightarrow\frac{a}{2},
+\]
+故 $\dfrac a2=2$，$a=4$。
+
+\medskip
+\noindent\textbf{3.} $\boxed{1}$ \quad【难度 100】
+
+"相切于原点"给出 $f(0)=0$、$f'(0)=\cos0=1$。令 $t=\dfrac1x\to0^{+}$：
+\[
+x\,f\Bigl(\frac1x\Bigr)=\frac{f(t)}{t}\longrightarrow f'(0)=1 .
+\]
+
+\medskip
+\noindent\textbf{4.} $\boxed{\dfrac13}$ \quad【难度 90】
+
+由 $y=2x+\ln x$，当 $y=2$ 时 $x=1$（$2=2+0$）。$f'(x)=2+\dfrac1x$，$f'(1)=3$，故
+\[
+\left.\frac{dx}{dy}\right|_{y=2}=\frac{1}{f'(1)}=\frac13 .
+\]
+
+\medskip
+\noindent\textbf{5.} $\boxed{n!}$ \quad【难度 105】
+
+记 $g(x)=(x-3)^{n}$，用莱布尼茨公式。在 $x=3$ 处，$g$ 的低于 $n$ 阶的导数全为 $0$，只有含 $g^{(n)}=n!$ 的那一项存活：
+\[
+f^{(n)}(3)=\binom{n}{0}\cdot g^{(n)}(3)\cdot\sin\frac{\pi\cdot3}{6}=n!\cdot1=n! .
+\]
+
+
+
+\section*{三、解答题}
+
+\noindent\textbf{1.} $\boxed{\dfrac12}$ \quad【难度 105】
+
+由 $k<\sqrt{k(k+1)}<k+1$ 对 $k$ 求和：
+\[
+\frac{1}{n^{2}}\cdot\frac{n(n+1)}{2}<\frac{1}{n^{2}}\sum_{k=1}^{n}\sqrt{k(k+1)}
+<\frac{1}{n^{2}}\cdot\frac{(n+1)(n+2)}{2}.
+\]
+两端都趋于 $\dfrac12$，由夹逼准则，极限为 $\dfrac12$。
+
+\medskip
+\noindent\textbf{2.} $\boxed{e^{-2}}$ \quad【难度 95】
+
+\[
+f(x+1)=\Bigl(\frac{x}{x+2}\Bigr)^{x+1}=\Bigl(1-\frac{2}{x+2}\Bigr)^{x+1}
+=\left[\Bigl(1-\frac{2}{x+2}\Bigr)^{-\frac{x+2}{2}}\right]^{-\frac{2(x+1)}{x+2}}
+\longrightarrow e^{-2}.
+\]
+
+\medskip
+\noindent\textbf{3.} $\boxed{dy=e^{-f(x)}\Bigl[e^{x}f'(e^{x})-f(e^{x})f'(x)\Bigr]dx}$ \quad【难度 110】
+
+用商法则与链式法则：
+\[
+y'=\frac{f'(e^{x})e^{x}\,e^{f(x)}-f(e^{x})\,e^{f(x)}f'(x)}{e^{2f(x)}}
+=e^{-f(x)}\Bigl[e^{x}f'(e^{x})-f(e^{x})f'(x)\Bigr],
+\]
+故 $dy=y'\,dx$ 如上。
+
+\medskip
+\noindent\textbf{4.} $\boxed{16e^{-4}}$ \quad【难度 110】
+
+由 $e^{y}+xy^{2}=e^{2}$，令 $x=0$ 得 $y=2$。两边对 $x$ 求导：
+\[
+e^{y}y'+y^{2}+2xyy'=0
+\quad\Longrightarrow\quad
+y'=-\frac{y^{2}}{e^{y}+2xy},
+\]
+在 $(0,2)$ 处 $y'=-\dfrac{4}{e^{2}}=-4e^{-2}$。再对 $x$ 求导：
+\[
+e^{y}(y')^{2}+e^{y}y''+2yy'+2yy'+2x(y')^{2}+2xyy''=0 ,
+\]
+代入 $x=0$、$y=2$、$y'=-4e^{-2}$：
+\[
+e^{2}\cdot16e^{-4}+e^{2}y''-16e^{-2}-16e^{-2}=0
+\quad\Longrightarrow\quad
+y''=16e^{-4} .
+\]
+
+\medskip
+\noindent\textbf{5.} 切线 $\boxed{y=x+2}$，法线 $\boxed{y=-x+2}$ \quad【难度 100】
+
+$t=0$ 对应点 $(0,2)$。$\dfrac{dx}{dt}=1+\sec^{2}t$，$\dfrac{dy}{dt}=2\cos t$，在 $t=0$ 处分别为 $2$ 与 $2$，故
+\[
+\left.\frac{dy}{dx}\right|_{t=0}=\frac{2}{2}=1 .
+\]
+切线：$y-2=x$，即 $y=x+2$；法线斜率为 $-1$：$y-2=-x$，即 $y=-x+2$。
+
+\medskip
+\noindent\textbf{6.} $\boxed{x=0,2}$ 为无穷间断点（第二类），$\boxed{x=1}$ 为可去间断点（第一类）\quad【难度 105】
+\quad
+分母 $(x-1)(x-2)$，加上 $\ln|x|$ 的定义域，间断点为 $x=0,1,2$。
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+	\item $x=0$：$\ln|x|\to-\infty$，分母 $\to2$，故 $f\to-\infty$，是无穷间断点；
+	\item $x=2$：$\ln2\ne0$，分母 $\to0$，$f\to\infty$，是无穷间断点；
+	\item $x=1$：$\ln x\sim x-1$，而 $x^{2}-3x+2\sim-(x-1)$，故 $\lim\limits_{x\to1}f(x)=-1$ 为有限值，是可去间断点。
+\end{itemize}
+
+\section*{四、证明题}
+
+\noindent\textbf{1.} $\boxed{\lim\limits_{n\to\infty}x_{n}=2}$ \quad【难度 115】
+
+\textbf{有界}：若 $x_{n}\in(0,4)$，则 $x_{n}(4-x_{n})>0$，且
+$x_{n}(4-x_{n})=4-\bigl(x_{n}-2\bigr)^{2}\le4$，故 $x_{n+1}\in(0,2]$。
+于是 $n\ge2$ 时恒有 $0<x_{n}\le2$。
+
+\textbf{单调}：对 $n\ge2$（此时 $x_{n}\le2$），
+\[
+x_{n+1}^{2}-x_{n}^{2}=x_{n}(4-x_{n})-x_{n}^{2}=2x_{n}(2-x_{n})\ge0,
+\]
+故 $x_{n+1}\ge x_{n}$，即 $\{x_{n}\}_{n\ge2}$ 单调递增且有上界 $2$。
+
+\textbf{求极限}：由单调有界准则，$\lim x_{n}=a$ 存在，$a\in(0,2]$。对递推式取极限：
+\[
+a^{2}=a(4-a)\ \Longrightarrow\ 2a^{2}=4a\ \Longrightarrow\ a=2\ (\text{舍去 }a=0).
+\]
+
+\medskip
+\noindent\textbf{2.} 【难度 110】
+
+令
+\[
+g(x)=f(x+1)-f(x),\qquad x\in[0,1].
+\]
+$g$ 在 $[0,1]$ 上连续，且
+\[
+g(0)=f(1)-f(0),\qquad g(1)=f(2)-f(1)=f(0)-f(1)=-g(0).
+\]
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item 若 $g(0)=0$，取 $x_{1}=0$、$x_{2}=1$，则 $|x_{1}-x_{2}|=1$ 且 $f(0)=f(1)$，结论成立；
+\item 若 $g(0)\ne0$，则 $g(0)$ 与 $g(1)$ 异号，由零点定理，存在 $c\in(0,1)$ 使 $g(c)=0$，
+即 $f(c+1)=f(c)$。取 $x_{1}=c$、$x_{2}=c+1$，则 $|x_{1}-x_{2}|=1$ 且 $f(x_{1})=f(x_{2})$。
+\end{itemize}
+证毕。$\square$
+
+\vspace{10pt}
+\hrule
+\vspace{6pt}
+\noindent{\small\textbf{本卷覆盖面}：奇偶性、分段函数的连续与可导、无穷大与无界的区别、等价无穷小定阶、
+\newline 复合函数的连续/可导性、含参极限、有理化、导数定义、反函数求导、莱布尼茨公式、间断点分类、
+\newline 夹逼准则、$1^{\infty}$ 型、抽象函数求导、隐函数二阶导、参数方程切线、单调有界准则、零点定理。}
+
+\end{document}
