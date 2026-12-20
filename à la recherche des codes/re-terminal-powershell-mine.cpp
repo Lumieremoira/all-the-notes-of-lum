@@ -28,6 +28,8 @@ void OutputCompleteMap(std::vector<std::vector<int>> using_map){
                 std::cout << "X ";break;
                 case 1001:
                 std::cout << "F ";break;
+                case 1002:
+                std::cout << "\033[46mF\033[0m ";break;
                 case 0:
                 std::cout << "\033[2m-\033[0m ";break;
                 case -1:
@@ -55,7 +57,7 @@ void CalculateMineArea(std::vector<std::vector<int>> &using_map){
             for(int dx=-1;dx<=1;dx++){
                 for(int dy=-1;dy<=1;dy++){
                     if(dx==0&&dy==0) continue;
-                    if((i+dx)<0||(i+dx)>=using_map.size()||(j+dy)<0||(j+dy)>=using_map[0].size()) continue;
+                    if((i+dx)<0||(i+dx)>=(int)using_map.size()||(j+dy)<0||(j+dy)>=(int)using_map[0].size()) continue;
                     if(using_map[i+dx][j+dy]==-1) MineCounter += 1;
                 }
             }
@@ -66,7 +68,7 @@ void CalculateMineArea(std::vector<std::vector<int>> &using_map){
 
 //6.2-Sol teaches me this flood fill method.
 void reveal(int x,int y){
-    if(x<0||x>=Minefield.size()||y<0||y>=Minefield[0].size()) return;
+    if(x<0||x>=(int)Minefield.size()||y<0||y>=(int)Minefield[0].size()) return;
     if(Revealed_Minefield[x][y]!=1000) return;
     Revealed_Minefield[x][y] = Minefield[x][y];
     if(Minefield[x][y]!=0)return;
@@ -89,18 +91,60 @@ void revealAllMines(){ //Two fuction calls this.
     }
 }
 
+//This function examines every pos in Revealed_Minefield and figure out the possible pos of a mine
+void examineForAHint(){
+    for(size_t i=0;i<Revealed_Minefield.size();i++){
+        for(size_t j=0;j<Revealed_Minefield[0].size();j++){
+            std::vector<std::vector<int>> hint_Position;
+            int unrevealed = 0;
+            int flagged = 0;
+            if(Revealed_Minefield[i][j]==0||Revealed_Minefield[i][j]==1000||
+                Revealed_Minefield[i][j]==1001||Revealed_Minefield[i][j]==1002) continue;
+            for(int dx=-1;dx<=1;dx++){
+                for(int dy=-1;dy<=1;dy++){
+                    if(dx==0&&dy==0) continue;
+                    if(((int)i+dx)<0||((int)i+dx)>=(int)Revealed_Minefield.size()||((int)j+dy)<0||((int)j+dy)>=(int)Revealed_Minefield[0].size()) continue;
+                    if(Revealed_Minefield[i+dx][j+dy]==1000){
+                        unrevealed++;
+                        hint_Position.push_back({(int)i+dx,(int)j+dy});
+                    }
+                    if(Revealed_Minefield[i+dx][j+dy]==1001||Revealed_Minefield[i+dx][j+dy]==1002) flagged++;
+                }
+            }
+            if(Revealed_Minefield[i][j]==unrevealed+flagged){
+                for(size_t k=0;k<hint_Position.size();k++){
+                    Revealed_Minefield[hint_Position[k][0]][hint_Position[k][1]] = 1002;
+                    steps++;
+                }
+            }
+        }
+    }
+}
+
+bool doHint = false;
 int MineSweeperMain(){ //The main fuction of game which keeps the game's running.
+    //Transfer 1002->1001(Hinted-Flagged -> Flagged)
+    if(doHint==true){
+        for(int i=0;i<(int)Minefield.size();i++){
+            for(int j=0;j<(int)Minefield.size();j++){
+                if(Revealed_Minefield[i][j]==1002){
+                    Revealed_Minefield[i][j] = 1001; 
+                    mines_in_flag++;
+                }
+            }
+        }
+    }
     int run_x,run_y,mode;
     bool Win = true;
     std::cout << "Command:";
     std::cin >> run_x >> run_y >> mode;
-    while(run_x<0||run_x>=Minefield.size()||run_y<0||run_y>=Minefield[0].size()||
-    (mode!=0&&mode!=1)){
+    while(run_x<0||run_x>=(int)Minefield.size()||run_y<0||run_y>=(int)Minefield[0].size()||
+    mode<0||mode>2){
         std::cout << "Invalid input.Try again.\n" << "Command:";
         std::cin >> run_x >> run_y >> mode;
     }
-    steps ++;
     if(mode==0){
+        doHint = false;
         if(Minefield[run_x][run_y]==-1){ //The game fails.
             std::cout << "You pressed the mine.Game over in " << steps << " steps" << std::endl;
             //Draw every hidden mine like Microsoft minesweeper did.
@@ -111,9 +155,10 @@ int MineSweeperMain(){ //The main fuction of game which keeps the game's running
         else{
             reveal(run_x,run_y);
         } 
+        steps++;
     }
-    //Render the condition of flag of unflag.
-    if(mode==1){
+    else if(mode==1){ //Render the condition of flag of unflag.
+        doHint = false;
         if(Revealed_Minefield[run_x][run_y]==1000){
             Revealed_Minefield[run_x][run_y] = 1001;
             if(Minefield[run_x][run_y]==-1)mines_in_flag++;
@@ -122,6 +167,11 @@ int MineSweeperMain(){ //The main fuction of game which keeps the game's running
             Revealed_Minefield[run_x][run_y] = 1000;
             if(Minefield[run_x][run_y]==-1)mines_in_flag--;
         }
+        steps++;
+    }
+    else if(mode==2){ //Get a hint but also counts a move.
+        examineForAHint();
+        doHint = true;
     }
     if(mines_in_flag==numbersOfMine){
         for(size_t i=0;i<Minefield.size();i++){
@@ -181,12 +231,14 @@ int main(void){
     int initiate_X,initiate_Y;
     std::cout << "Input the coordinate you want to reveal" << std::endl;
     std::cout << "(X,Y,K) K=0 when reveal;K=1 when flag or unflag.The first attempt is fixed to reveal." << std::endl;
+    std::cout << "Try to get a hint(input a letter 'A' from the second round)" << std::endl;
     std::cout << "Command:";
     std::cin >> initiate_X >> initiate_Y;
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     if(initiate_X<-1||initiate_X>=N||initiate_Y<-1||initiate_Y>=M){
         std::cout << "Wrong input.Please try again.";
         std::cin >> initiate_X >> initiate_Y;
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     }
 
     bool CheatMode = false;
