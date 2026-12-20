@@ -11,3 +11,11 @@ Here's the simple description about what you can see in all-the-notes.
    Research topics primarily originate in the classroom, though they may also be influenced by carbon-based small model.
    
    Day1-Day23 Created by Deepseek-V4.1-Flash-1017,From Day24 Created by GPT 6.3-Astra.
+
+2. à la recherche des codes
+   ----
+   Néanmoins les codes ne sont pas encore perdus.
+
+   Storges some fun researchs in any kind of languages,but they are usually pretty simple.
+
+   I hope there will be some tremendous programs in this folder in the future.
