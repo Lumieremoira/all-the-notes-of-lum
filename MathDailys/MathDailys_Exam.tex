@@ -1,0 +1,600 @@
+% !TEX program = xelatex
+% ============================================================
+%  综合测验（Day 01–05 知识点汇总）
+%  选择题 8 道 + 填空题 6 道 + 解答题 5 道，满分 100
+%  题干中不含知识点/难度提示，仅在解析中标注。
+%  编译：xelatex MathDailys_Exam.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{multicol}
+
+\geometry{left=2.2cm,right=2.2cm,top=2.4cm,bottom=2.2cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{246,243,236}
+
+\newcommand{\pts}[1]{\hfill{\small\textbf{（#1 分）}}}
+\newcommand{\tagday}[2]{{\small\color{deepgreen}［来源：#1｜相对难度 #2］}}
+
+\newcommand{\sol}[2]{%
+  \par\medskip
+  \noindent\textbf{答案：}#1\par
+  \noindent\textbf{解析：}#2\par
+  \medskip\hrule\medskip
+}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.96\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}综合测验 · Day 01--05}
+\fancyhead[R]{\small\color{deepblue}满分 100 分}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=4pt,topsep=4pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+
+\newcommand{\m}[1]{\begin{pmatrix}#1\end{pmatrix}}
+
+\begin{document}
+
+% ==================== 封面 ====================
+\begin{center}
+  {\LARGE\bfseries\color{deepblue} 综合测验}\\[6pt]
+  {\small 满分 100 分 \quad|\quad 选择题 8 道（32 分）\quad 填空题 6 道（24 分）\quad 解答题 5 道（44 分）}\\[8pt]
+\end{center}
+\vspace{-4pt}
+\hrule
+\vspace{6pt}
+
+\notebox{\textbf{考试说明.}\;
+本卷共 19 题，满分 100 分。选择题与填空题只需写出答案；解答题需写出必要的推理与计算过程。
+解答题每题的设问不超过 4 小问。\\[4pt]
+\textbf{参考公式（可用于解答题第 18 题）}：设 $A,B$ 为可逆方阵，则
+\[
+\m{A&O\\O&B}^{-1}=\m{A^{-1}&O\\O&B^{-1}},\qquad
+\m{aI&O\\O&bI}^{-1}=\m{\tfrac1aI&O\\O&\tfrac1bI}\quad(a,b\ne0).
+\]}
+
+\vspace{6pt}
+% ==================== 一、选择题 ====================
+\section*{一、选择题（每小题 4 分，共 32 分）}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2.4em]
+
+\item 设 $\varphi(x,y)=\dfrac{(x+y-1)(x+y-2)}{2}+y$（$x,y\in\mathbb{Z}_{>0}$）。
+则 $\varphi(4,4),\ \varphi(2,3),\ \varphi(8,6)$ 依次为\pts{4}
+\begin{multicols}{4}
+\begin{enumerate}[label=(\Alph*)]
+  \item $25,\ 9,\ 84$
+  \item $25,\ 8,\ 84$
+  \item $21,\ 9,\ 97$
+  \item $16,\ 9,\ 84$
+\end{enumerate}
+\end{multicols}
+
+\item 设 $a$ 为常数。若 $\displaystyle\lim_{x\to\infty}\frac{(a-1)x^{2}+3x+1}{x+2}=3$，则 $a=$\pts{4}
+\begin{multicols}{4}
+\begin{enumerate}[label=(\Alph*)]
+  \item $0$
+  \item $1$
+  \item $2$
+  \item $3$
+\end{enumerate}
+\end{multicols}
+
+\item 设 $A=\m{1&2&-1\\3&7&2\\2&1&5}$。把第 $1$ 行的 $-3$ 倍加到第 $2$ 行，
+所得矩阵的第 $2$ 行为\pts{4}
+\begin{multicols}{4}
+\begin{enumerate}[label=(\Alph*)]
+  \item $(0,1,5)$
+  \item $(0,1,-5)$
+  \item $(0,13,-1)$
+  \item $(0,-1,5)$
+\end{enumerate}
+\end{multicols}
+
+\item 设 $\displaystyle\lim_{x\to0}\frac{1-\cos x+a\sin x}{x^{2}}=\frac12$，则常数 $a=$\pts{4}
+\begin{multicols}{4}
+\begin{enumerate}[label=(\Alph*)]
+  \item $-1$
+  \item $-\dfrac12$
+  \item $0$
+  \item $\dfrac12$
+\end{enumerate}
+\end{multicols}
+
+\item 设 $A=\m{1&1\\0&0}$，则 $A^{4}-2A^{3}$ 等于\pts{4}
+\begin{multicols}{4}
+\begin{enumerate}[label=(\Alph*)]
+  \item $O$
+  \item $A$
+  \item $-A$
+  \item $2A$
+\end{enumerate}
+\end{multicols}
+
+\item 设 $A,B$ 为同阶方阵，$I$ 为单位矩阵。下列等式中\textbf{恒成立}的是\pts{4}
+\begin{enumerate}[label=(\Alph*)]
+  \item $(A+B)^{2}=A^{2}+2AB+B^{2}$
+  \item $AB=BA$
+  \item $(AB)^{T}=A^{T}B^{T}$
+  \item $(A+I)^{2}=A^{2}+2A+I$
+\end{enumerate}
+
+\item 设 $f(x)=\sin\dfrac1x$（$x\ne0$）。关于 $x\to0$ 时 $f$ 的性态，正确的是\pts{4}
+\begin{multicols}{2}
+\begin{enumerate}[label=(\Alph*)]
+  \item 无界
+  \item 有界，但 $\lim\limits_{x\to0}f(x)$ 不存在
+  \item 有界，且 $\lim\limits_{x\to0}f(x)=0$
+  \item $f$ 在 $x=0$ 处可去间断
+\end{enumerate}
+\end{multicols}
+
+\item 设函数 $g$ 满足 $\displaystyle\lim_{x\to0}g(x)=1$，且存在 $\delta>0$，当 $0<|x|<\delta$ 时 $g(x)\ne1$。又设
+\[
+f(u)=\begin{cases}u,&u\ne1,\\ 99,&u=1.\end{cases}
+\]
+则 $\displaystyle\lim_{x\to0}f\bigl(g(x)\bigr)=$\pts{4}
+\begin{multicols}{4}
+\begin{enumerate}[label=(\Alph*)]
+  \item $0$
+  \item $1$
+  \item $99$
+  \item 不存在
+\end{enumerate}
+\end{multicols}
+
+\end{enumerate}
+
+\newpage
+% ==================== 二、填空题 ====================
+\section*{二、填空题（每小题 4 分，共 24 分）}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2.4em,start=9]
+
+\item 沿用 $\varphi(x,y)=\dfrac{(x+y-1)(x+y-2)}{2}+y$，则 $\varphi^{-1}(50)=\underline{\qquad}$。\pts{4}
+
+\item 设 $\tan\alpha=2$，$\tan\beta=3$，则 $\tan(\alpha+\beta)=\underline{\qquad}$。\pts{4}
+
+\item 设 $A=\m{1&2&3\\2&5&3\\1&1&1}$。用初等行变换把 $A$ 化为行阶梯形矩阵，
+所得矩阵的\textbf{第三行}为 $\underline{\qquad}$。\pts{4}
+
+\item $\displaystyle\lim_{x\to0}\frac{\sqrt{1+x}-1}{\sin 2x}=\underline{\qquad}$。\pts{4}
+
+\item $\displaystyle\lim_{n\to\infty}\frac1n\sum_{k=1}^{n}\frac{1}{\sqrt{n^{2}+k}}=\underline{\qquad}$。\pts{4}
+
+\item 设 $A=\m{1&-1\\0&1}$，$I$ 为二阶单位矩阵。则 $A^{10}=\underline{\qquad}$。\pts{4}
+
+\end{enumerate}
+
+% ==================== 三、解答题 ====================
+\section*{三、解答题（共 44 分）}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2.4em,start=15]
+
+\item （8 分）计算下列极限：
+\begin{enumerate}[label=(\arabic*)]
+  \item $\displaystyle\lim_{x\to3}\frac{x^{2}-2x-3}{x^{2}-4x+3}$；
+  \item $\displaystyle\lim_{x\to0}\frac{\sqrt{4+\sin x}-2}{x}$；
+  \item 设 $f(x)=\begin{cases}x^{2},& x\in\mathbb{Q},\\ x,& x\notin\mathbb{Q},\end{cases}$
+        求 $\displaystyle\lim_{x\to0}f(x)$。
+\end{enumerate}
+\pts{8}
+
+\item （8 分）设 $\displaystyle S_n=\sum_{k=1}^{n}\frac{k}{n^{2}+k}$（$n\ge1$）。
+\begin{enumerate}[label=(\arabic*)]
+  \item 证明：对一切 $n\ge1$，
+        \[
+        \frac{n(n+1)}{2(n^{2}+n)}\le S_n\le\frac{n(n+1)}{2(n^{2}+1)};
+        \]
+  \item 求 $\displaystyle\lim_{n\to\infty}S_n$。
+\end{enumerate}
+\pts{8}
+
+\item （10 分）设 $A=\m{2&1\\1&2}$，$I$ 为二阶单位矩阵，$O$ 为零矩阵。
+\begin{enumerate}[label=(\arabic*)]
+  \item 计算 $A^{2}$，并求使 $A^{2}+pA+qI=O$ 成立的常数 $p,q$；
+  \item 由此求 $A^{-1}$（写成 $A$ 与 $I$ 的组合），并验证你的结果；
+  \item 求 $A^{5}$。
+\end{enumerate}
+\pts{10}
+
+\item （8 分）设
+\[
+B=\m{1&1&0&0\\1&2&0&0\\0&0&2&0\\0&0&0&2},
+\qquad b=\m{1\\1\\2\\2}.
+\]
+\begin{enumerate}[label=(\arabic*)]
+  \item 把 $B$ 按 $2\times2$ 分块写成 $\m{A&O\\O&C}$ 的形式，写出 $A$ 与 $C$，
+        并求 $A^{-1}$ 与 $C^{-1}$；
+  \item 利用分块矩阵求逆公式写出 $B^{-1}$，并验证 $B\cdot B^{-1}=I_{4}$；
+  \item 解线性方程组 $Bx=b$。
+\end{enumerate}
+\pts{8}
+
+\item （10 分）设 $A=\m{1&-1\\0&1}$，$I$ 为二阶单位矩阵，$O$ 为零矩阵。
+\begin{enumerate}[label=(\arabic*)]
+  \item 计算 $A^{2}$，并求使 $A^{2}+pA+qI=O$ 成立的常数 $p,q$；
+  \item 求 $A^{-1}$（写成 $A$ 与 $I$ 的组合），并验证 $A\cdot A^{-1}=I$；
+  \item 用 (1) 的关系式把 $A^{n}$ 降为 $A$ 与 $I$ 的组合（$n\ge1$），并求 $A^{10}$；
+  \item 判断 $A$ 是否满足 $A^{n}=A$ 对一切 $n\ge1$ 成立；若不是，说明 $A^{n}$ 随 $n$ 的变化趋势。
+\end{enumerate}
+\pts{10}
+
+\end{enumerate}
+
+\newpage
+% ==================== 四、参考答案与解析 ====================
+\section*{四、参考答案与解析}
+
+\subsection*{一、选择题}
+
+\sol{(A)}{直接代入 $\varphi(x,y)=\frac{(x+y-1)(x+y-2)}2+y$：
+\[
+\varphi(4,4)=\frac{7\cdot6}{2}+4=21+4=25,\qquad
+\varphi(2,3)=\frac{4\cdot3}{2}+3=6+3=9,
+\]
+\[
+\varphi(8,6)=\frac{13\cdot12}{2}+6=78+6=84 .
+\]
+故选 (A)。\tagday{Day 01}{45}}
+
+\sol{(B)}{分母的最高次幂为 $1$。若 $a\ne1$，则分子含 $x^{2}$ 项且无法被约掉，
+整体像 $x$ 一样发散，极限不可能是有限数，故必须有 $a=1$。此时
+\[
+\frac{(a-1)x^{2}+3x+1}{x+2}=\frac{3x+1}{x+2}=\frac{3+\frac1x}{1+\frac2x}\longrightarrow3 ,
+\]
+恰为 $3$，符合要求。故选 (B)。\tagday{Day 02}{55}}
+
+\sol{(A)}{"把第 $1$ 行的 $-3$ 倍加到第 $2$ 行"即 $R_2\leftarrow R_2-3R_1$。逐项计算：
+\[
+(3,7,2)-3(1,2,-1)=(3-3,\ 7-6,\ 2+3)=(0,\ 1,\ 5).
+\]
+第 $1$、$3$ 行不变，只有第 $2$ 行改变。故选 (A)。\tagday{Day 05}{60}}
+
+\sol{(C)}{由 $1-\cos x\sim\dfrac{x^{2}}2$ 得 $\dfrac{1-\cos x}{x^{2}}\to\dfrac12$；
+而 $a\sin x\sim ax$，故
+\[
+\frac{a\sin x}{x^{2}}=\frac{ax+o(x)}{x^{2}}=\frac ax+o\Bigl(\frac1x\Bigr).
+\]
+若 $a\ne0$，这一项趋于无穷，整个表达式不可能有有限的极限 $\frac12$；故必须 $a=0$。
+此时 $\dfrac{1-\cos x}{x^{2}}\to\dfrac12$，恰为 $\frac12$，符合要求。故选 (C)。
+（要点：分子的两项中 $1-\cos x$ 是\emph{二阶}无穷小、$a\sin x$ 是\emph{一阶}无穷小，
+一阶项必须整个消掉。）\tagday{Day 04}{68}}
+
+\sol{(C)}{$A$ 满足 $A^{2}=A$（幂等矩阵），故对一切 $k\ge1$ 有 $A^{k}=A$。于是
+\[
+A^{4}=A,\qquad A^{3}=A,\qquad A^{4}-2A^{3}=A-2A=-A .
+\]
+故选 (C)。\tagday{Day 03}{70}}
+
+\sol{(D)}{逐项检查：
+(A) 错——$(A+B)^{2}=A^{2}+AB+BA+B^{2}$，只有当 $AB=BA$ 时才能合并为 $2AB$；
+(B) 错——矩阵乘法一般不交换；
+(C) 错——$(AB)^{T}=B^{T}A^{T}$，转置要\emph{反序}；
+(D) 对——因为 $I$ 与任何同阶矩阵都交换，二项式定理可用：
+$(A+I)^{2}=A^{2}+AI+IA+I^{2}=A^{2}+2A+I$。
+故选 (D)。\tagday{Day 03}{75}}
+
+\sol{(B)}{$|\sin\frac1x|\le1$，故 $f$ 有界。取
+\[
+x_n=\frac{1}{n\pi}\ \Rightarrow\ f(x_n)=\sin(n\pi)=0\longrightarrow0,
+\]
+\[
+y_n=\frac{1}{n\pi+\frac\pi2}\ \Rightarrow\ f(y_n)=\sin\Bigl(n\pi+\frac\pi2\Bigr)=(-1)^{n}\ \text{不收敛}.
+\]
+两条数列都趋于 $0$，而 $f$ 沿它们的极限不同，故 $\lim\limits_{x\to0}f(x)$ 不存在。
+所以 $f$ 有界但极限不存在，选 (B)。（由于极限不存在，$x=0$ 不是可去间断点。）\tagday{Day 04}{78}}
+
+\sol{(B)}{复合函数极限运算法则的三条假设全部满足：$\lim\limits_{x\to0}g(x)=1$；
+$\lim\limits_{u\to1}f(u)=1$（因为 $u\ne1$ 时 $f(u)=u\to1$）；
+且题设给出"当 $0<|x|<\delta$ 时 $g(x)\ne1$"。故
+\[
+\lim_{x\to0}f\bigl(g(x)\bigr)=\lim_{u\to1}f(u)=1 .
+\]
+选 (B)。（$f(1)=99$ 这一点被绕过，因为 $g$ 从不取到 $1$——这正是该条假设的作用。）\tagday{Day 02}{84}}
+
+\subsection*{二、填空题}
+
+\sol{$(6,5)$}{找唯一的 $s\ge1$ 使 $\frac{s(s-1)}2<50\le\frac{s(s+1)}2$。
+由 $\frac{9\cdot10}{2}=45<50\le\frac{10\cdot11}{2}=55$ 知 $s=10$。于是
+\[
+y=50-\frac{10\cdot9}{2}=50-45=5,\qquad x=\frac{10\cdot11}{2}-50+1=55-50+1=6 .
+\]
+故 $\varphi^{-1}(50)=(6,5)$。\emph{验证}：$\varphi(6,5)=\frac{10\cdot9}{2}+5=45+5=50$。$\checkmark$
+\tagday{Day 01}{70}}
+
+\sol{$-1$}{由两角和的正切公式，
+\[
+\tan(\alpha+\beta)=\frac{\tan\alpha+\tan\beta}{1-\tan\alpha\tan\beta}
+=\frac{2+3}{1-2\cdot3}=\frac{5}{-5}=-1 .
+\]\tagday{Day 02}{72}}
+
+\sol{$(0,0,-5)$}{记 $R_i$ 为第 $i$ 行。依次作初等行变换：
+\[
+\m{1&2&3\\2&5&3\\1&1&1}
+\xrightarrow{\ R_2-2R_1\ }
+\m{1&2&3\\0&1&-3\\1&1&1}
+\xrightarrow{\ R_3-R_1\ }
+\m{1&2&3\\0&1&-3\\0&-1&-2}
+\xrightarrow{\ R_3+R_2\ }
+\m{1&2&3\\0&1&-3\\0&0&-5}.
+\]
+末矩阵为行阶梯形：主元依次在第 $1,2,3$ 列且逐行右移，主元下方全为 $0$。
+故第三行为 $(0,0,-5)$。\tagday{Day 05}{80}}
+
+\sol{$\dfrac14$}{由 $\sqrt{1+x}-1\sim\dfrac{x}{2}$（即 $(1+x)^{1/2}-1\sim\frac12x$）与 $\sin2x\sim2x$，
+\[
+\frac{\sqrt{1+x}-1}{\sin2x}\sim\frac{\frac x2}{2x}=\frac14 .
+\]
+（数值核对：$x=10^{-8}$ 时该比值 $\approx0.249999998$。）\tagday{Day 04}{82}}
+
+\sol{$0$}{记 $S_n=\dfrac1n\sum_{k=1}^{n}\dfrac{1}{\sqrt{n^{2}+k}}$。
+对 $1\le k\le n$ 有 $n^{2}+1\le n^{2}+k\le n^{2}+n$，故
+\[
+\frac{1}{\sqrt{n^{2}+n}}\le\frac{1}{\sqrt{n^{2}+k}}\le\frac{1}{\sqrt{n^{2}+1}} .
+\]
+对 $k=1,\dots,n$ 求和（共 $n$ 项）得
+\[
+\frac{n}{\sqrt{n^{2}+n}}\le\sum_{k=1}^{n}\frac{1}{\sqrt{n^{2}+k}}\le\frac{n}{\sqrt{n^{2}+1}} ,
+\]
+再除以 $n$：
+\[
+\frac{1}{\sqrt{n^{2}+n}}\le S_n\le\frac{1}{\sqrt{n^{2}+1}},
+\qquad\text{即}\qquad
+\frac1n\cdot\frac{1}{\sqrt{1+\frac1n}}\le S_n\le\frac1n\cdot\frac{1}{\sqrt{1+\frac{1}{n^{2}}}} .
+\]
+两端都趋于 $0$（都与 $\frac1n$ 同阶），由夹逼准则 $S_n\to0$。
+\emph{易错点}：这里每一项都是 $\frac1n$ 量级的无穷小，求和后只有 $n$ 个这样的项，
+\emph{再除以} $n$ 就比 $1$ 低了一阶，故极限是 $0$ 而不是 $1$。
+（数值核对：$n=10^{5}$ 时 $S_n\approx9.99997\times10^{-6}$。）\tagday{Day 04}{86}}
+
+\sol{$\m{1&-10\\0&1}$}{先观察规律：
+\[
+A^{2}=\m{1&-1\\0&1}\m{1&-1\\0&1}=\m{1&-2\\0&1},\qquad
+A^{3}=A\cdot A^{2}=\m{1&-3\\0&1}.
+\]
+猜想 $A^{n}=\m{1&-n\\0&1}$，用归纳法证明：$n=1$ 时成立；
+设 $A^{n}=\m{1&-n\\0&1}$，则
+\[
+A^{\,n+1}=A\cdot A^{n}=\m{1&-1\\0&1}\m{1&-n\\0&1}=\m{1&-(n+1)\\0&1},
+\]
+成立。故 $A^{10}=\m{1&-10\\0&1}$。
+（也可用 $A^{2}-2A+I=O$ 即 $A^{2}=2A-I$ 降幂，得 $A^{n}=nA-(n-1)I$，
+取 $n=10$：$10A-9I=\m{1&-10\\0&1}$。）\tagday{Day 03}{92}}
+
+\subsection*{三、解答题}
+
+\subsection*{（第 15 题，8 分）}
+\sol{(1) $2$；(2) $\dfrac14$；(3) $0$}{
+\textbf{(1)} $x\to3$ 时分子分母同为 $0$，先因式分解：
+\[
+x^{2}-2x-3=(x-3)(x+1),\qquad x^{2}-4x+3=(x-3)(x-1).
+\]
+当 $x\ne3$ 时可约去 $x-3$：
+\[
+\frac{x^{2}-2x-3}{x^{2}-4x+3}=\frac{x+1}{x-1}\longrightarrow\frac{3+1}{3-1}=2 .
+\]
+
+\textbf{(2)} 分子有理化（乘以 $\sqrt{4+\sin x}+2$）：
+\[
+\frac{\sqrt{4+\sin x}-2}{x}
+=\frac{(4+\sin x)-4}{x\bigl(\sqrt{4+\sin x}+2\bigr)}
+=\frac{\sin x}{x}\cdot\frac{1}{\sqrt{4+\sin x}+2}.
+\]
+由重要极限 $\lim\limits_{x\to0}\frac{\sin x}{x}=1$，且 $\sqrt{4+\sin x}+2\to4$，得
+\[
+\lim_{x\to0}\frac{\sqrt{4+\sin x}-2}{x}=1\cdot\frac14=\frac14 .
+\]
+
+\textbf{(3)} 断言极限为 $0$。理由：对一切 $x\in[-1,1]$ 有
+\[
+0\le|f(x)|\le|x| .
+\]
+若 $x\in\mathbb{Q}$，则 $|f(x)|=x^{2}\le|x|$；若 $x\notin\mathbb{Q}$，则 $|f(x)|=|x|$。
+而 $|x|\to0$，故由夹逼准则 $\lim\limits_{x\to0}|f(x)|=0$，即 $\lim\limits_{x\to0}f(x)=0$。
+\tagday{Day 02}{85}}
+
+\subsection*{（第 16 题，8 分）}
+\sol{(1) 见解析；(2) $\dfrac12$}{
+\textbf{(1)} 对 $1\le k\le n$ 有 $n^{2}+1\le n^{2}+k\le n^{2}+n$，取倒数得
+\[
+\frac{k}{n^{2}+n}\le\frac{k}{n^{2}+k}\le\frac{k}{n^{2}+1} .
+\]
+对 $k=1,2,\dots,n$ 求和，并用 $\sum\limits_{k=1}^{n}k=\frac{n(n+1)}{2}$：
+\[
+\frac{1}{n^{2}+n}\cdot\frac{n(n+1)}{2}\le S_n\le\frac{1}{n^{2}+1}\cdot\frac{n(n+1)}{2},
+\]
+即
+\[
+\frac{n(n+1)}{2(n^{2}+n)}\le S_n\le\frac{n(n+1)}{2(n^{2}+1)} .
+\]
+
+\textbf{(2)} 左端 $=\frac{n(n+1)}{2n(n+1)}=\frac12$；
+右端 $=\frac{n^{2}+n}{2(n^{2}+1)}=\frac{1+\frac1n}{2\bigl(1+\frac1{n^{2}}\bigr)}\longrightarrow\frac12$。
+两端极限都是 $\frac12$，由夹逼准则 $\lim\limits_{n\to\infty}S_n=\dfrac12$。
+（数值核对：$n=10^{6}$ 时 $S_n\approx0.5000002$。）\tagday{Day 04}{92}}
+
+\subsection*{（第 17 题，10 分）}
+\sol{(1) $p=-4,\ q=3$；(2) $A^{-1}=\dfrac{4I-A}{3}=\dfrac13\m{2&-1\\-1&2}$；(3) $A^{5}=\m{122&121\\121&122}$}{
+\textbf{(1)}
+\[
+A^{2}=\m{2&1\\1&2}\m{2&1\\1&2}=\m{5&4\\4&5}.
+\]
+设 $A^{2}+pA+qI=O$，即
+\[
+\m{5+2p+q&4+p\\4+p&5+2p+q}=\m{0&0\\0&0}.
+\]
+由 $4+p=0$ 得 $p=-4$；再由 $5+2(-4)+q=0$ 得 $q=3$。故 $A^{2}-4A+3I=O$。
+
+\textbf{(2)} 由 $A^{2}=4A-3I$ 得 $3I=4A-A^{2}=A(4I-A)$，即
+\[
+A\cdot\frac{4I-A}{3}=I\ \Longrightarrow\
+A^{-1}=\frac{4I-A}{3}=\frac13\Bigl(\m{4&0\\0&4}-\m{2&1\\1&2}\Bigr)=\frac13\m{2&-1\\-1&2}.
+\]
+\emph{验证}：
+\[
+A\cdot\frac{4I-A}{3}=\frac13\m{2&1\\1&2}\m{2&-1\\-1&2}=\frac13\m{3&0\\0&3}=I .\ \checkmark
+\]
+（注意：由 $A(4I-A)=3I$ 可见右边必须除以 $3$，不能写成 $A^{-1}=4I-A$。）
+
+\textbf{(3)} 用 $A^{2}=4A-3I$ 逐次降幂：
+\[
+A^{3}=A\cdot A^{2}=4A^{2}-3A=4(4A-3I)-3A=13A-12I,
+\]
+\[
+A^{4}=A\cdot A^{3}=13A^{2}-12A=13(4A-3I)-12A=40A-39I,
+\]
+\[
+A^{5}=A\cdot A^{4}=40A^{2}-39A=40(4A-3I)-39A=121A-120I .
+\]
+代入 $A=\m{2&1\\1&2}$：
+\[
+A^{5}=121\m{2&1\\1&2}-120\m{1&0\\0&1}
+=\m{242-120&121\\121&242-120}=\m{122&121\\121&122}.
+\]
+\tagday{Day 03}{100}}
+
+\subsection*{（第 18 题，8 分）}
+\sol{(1) $A=\m{1&1\\1&2}$，$C=2I_{2}$，$A^{-1}=\m{2&-1\\-1&1}$，$C^{-1}=\dfrac12I_{2}$；
+(2) $B^{-1}=\m{2&-1&0&0\\-1&1&0&0\\0&0&\frac12&0\\0&0&0&\frac12}$；
+(3) $x=\m{1\\0\\1\\1}$}{
+\textbf{(1)} 按 $2\times2$ 分块：
+\[
+B=\m{1&1&0&0\\1&2&0&0\\0&0&2&0\\0&0&0&2}
+=\m{A&O\\O&C},\qquad
+A=\m{1&1\\1&2},\quad C=\m{2&0\\0&2}=2I_{2}.
+\]
+右上角与左下角都是零块，所以这是\emph{分块对角矩阵}。
+求 $A^{-1}$：$\det A$ 不必用（未学），直接用"待定 + 验证"：
+设 $A^{-1}=\m{a&b\\c&d}$，由 $A A^{-1}=I_{2}$ 得
+\[
+\m{a+c&b+d\\a+2c&b+2d}=\m{1&0\\0&1}
+\ \Longrightarrow\
+\begin{cases}a+c=1,\ a+2c=0,\\ b+d=0,\ b+2d=1,\end{cases}
+\]
+解得 $c=-1,\ a=2$ 与 $d=1,\ b=-1$，即
+\[
+A^{-1}=\m{2&-1\\-1&1}.
+\]
+\emph{验证}：$\m{1&1\\1&2}\m{2&-1\\-1&1}=\m{2-1&-1+1\\2-2&-1+2}=\m{1&0\\0&1}=I_2$。$\checkmark$
+又 $C=2I_2$，显然 $C^{-1}=\dfrac12I_2=\m{\frac12&0\\0&\frac12}$。
+
+\textbf{(2)} 用分块对角矩阵的求逆公式 $\m{A&O\\O&C}^{-1}=\m{A^{-1}&O\\O&C^{-1}}$：
+\[
+B^{-1}=\m{A^{-1}&O\\O&C^{-1}}
+=\m{2&-1&0&0\\-1&1&0&0\\0&0&\frac12&0\\0&0&0&\frac12}.
+\]
+\emph{验证}（逐块相乘即得）：
+\[
+B B^{-1}=\m{A A^{-1}&O\\O&C C^{-1}}
+=\m{I_2&O\\O&I_2}=I_{4}. \ \checkmark
+\]
+（也可直接按 $4\times4$ 乘开：$B$ 左上块乘 $A^{-1}$ 得 $I_2$，右下块 $2I_2\cdot\frac12I_2=I_2$，
+四个非对角块的乘积含零块，故全为 $O$。）
+
+\textbf{(3)} 由 $Bx=b$ 得 $x=B^{-1}b$，按分块形式计算：
+\[
+x=\m{A^{-1}&O\\O&C^{-1}}\m{\beta\\\gamma},\qquad \beta=\m{1\\1},\ \gamma=\m{2\\2},
+\]
+即 $x=\m{A^{-1}\beta\\ C^{-1}\gamma}$。其中
+\[
+A^{-1}\beta=\m{2&-1\\-1&1}\m{1\\1}=\m{2-1\\-1+1}=\m{1\\0},
+\qquad
+C^{-1}\gamma=\tfrac12\m{2\\2}=\m{1\\1}.
+\]
+故
+\[
+x=\m{1\\0\\1\\1}.
+\]
+\emph{代回检验}：
+\[
+B\m{1\\0\\1\\1}=\m{1\cdot1+1\cdot0\\1\cdot1+2\cdot0\\2\cdot1+0\\0+2\cdot1}=\m{1\\1\\2\\2}=b .\ \checkmark
+\]
+\tagday{Day 05}{105}}
+
+\subsection*{（第 19 题，10 分）}
+\sol{(1) $A^{2}=\m{1&-2\\0&1}$，$p=-2,\ q=1$；(2) $A^{-1}=\m{1&1\\0&1}$；
+(3) $A^{n}=nA-(n-1)I$，$A^{10}=\m{1&-10\\0&1}$；(4) 不满足，见解析}{
+\textbf{(1)}
+\[
+A^{2}=\m{1&-1\\0&1}\m{1&-1\\0&1}=\m{1&-2\\0&1}.
+\]
+设 $A^{2}+pA+qI=O$，即
+\[
+\m{1+p+q&-2-p\\0&1+p+q}=\m{0&0\\0&0}.
+\]
+由 $1+p+q=0$ 与 $-2-p=0$ 得 $p=-2,\ q=1$。故 $A^{2}-2A+I=O$，即 $A^{2}=2A-I$。
+
+\textbf{(2)} 由 $A^{2}=2A-I$ 得 $I=2A-A^{2}=A(2I-A)$，即
+\[
+A\cdot(2I-A)=I\ \Longrightarrow\ A^{-1}=2I-A=\m{2&0\\0&2}-\m{1&-1\\0&1}=\m{1&1\\0&1}.
+\]
+\emph{验证}：
+\[
+A\cdot A^{-1}=\m{1&-1\\0&1}\m{1&1\\0&1}=\m{1&0\\0&1}=I .\ \checkmark
+\]
+
+\textbf{(3)} 用 $A^{2}=2A-I$ 递推。先算低次幂找规律：
+\[
+A^{2}=2A-I,\qquad A^{3}=A\cdot A^{2}=2A^{2}-A=2(2A-I)-A=3A-2I .
+\]
+断言 $A^{n}=nA-(n-1)I$。用归纳法：$n=1$ 时右端 $=A$，成立；
+设 $A^{n}=nA-(n-1)I$，则
+\[
+A^{\,n+1}=A\cdot A^{n}=nA^{2}-(n-1)A=n(2A-I)-(n-1)A=(n+1)A-nI,
+\]
+即 $n+1$ 时也成立。故 $A^{n}=nA-(n-1)I$ 对一切 $n\ge1$ 成立。取 $n=10$：
+\[
+A^{10}=10A-9I=\m{10&-10\\0&10}-\m{9&0\\0&9}=\m{1&-10\\0&1}.
+\]
+
+\textbf{(4)} 不满足。由 (3)，$A^{n}=nA-(n-1)I=\m{1&-n\\0&1}$，
+其右上角元素为 $-n$，随 $n$ 线性增长，故 $A^{n}$ 的元素无界、随 $n$ 增大而发散。
+换言之 $A$ 不是幂等矩阵，而满足 $(A-I)^{2}=O$；$A^{n}$ 的"位移量"每步增加 $1$，
+这正是 $A=I+N$（$N=\m{0&-1\\0&0}$，$N^{2}=O$）的典型表现。
+\tagday{Day 03}{112}}
+
+\vspace{8pt}
+\hrule
+\vspace{4pt}
+\noindent{\small\textbf{难度分布}（相对难度；以 Day 01 的 B 题 $=100$ 为原基准）}
+\begin{center}
+\small
+\begin{tabular}{lccccccccc}
+\toprule
+选择题 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 &\\
+难度 & 45 & 55 & 60 & 68 & 70 & 75 & 78 & 84 &\\
+\midrule
+填空题 & 9 & 10 & 11 & 12 & 13 & 14 & & &\\
+难度 & 70 & 72 & 80 & 82 & 86 & 92 & & &\\
+\midrule
+解答题 & 15 & 16 & 17 & 18 & 19 & & & &\\
+难度 & 85 & 92 & 100 & 105 & 112 & & & &\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

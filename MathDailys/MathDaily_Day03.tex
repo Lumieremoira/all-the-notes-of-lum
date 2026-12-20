@@ -1,0 +1,874 @@
+% !TEX program = xelatex
+% ============================================================
+%  数学每日一题  ·  Day 03   （线性代数）
+%  知识点：矩阵的加减乘、逆矩阵、转置矩阵
+%  编译：xelatex MathDaily_Day03.tex   （连续两次）
+% ============================================================
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.4cm,right=2.4cm,top=2.6cm,bottom=2.4cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+
+\theoremstyle{definition}
+\newtheorem{problem}{题目}
+\newtheorem*{remark}{注}
+\theoremstyle{plain}
+\newtheorem*{lemma*}{引理}
+
+% ---------- 难度标尺 ----------
+\newcommand{\difbar}[2]{%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \draw[deepred,line width=1.3pt] ({#1*10/200},-0.22) -- ({#1*10/200},0.22);
+    \node[above,font=\scriptsize,deepred] at ({#1*10/200},0.22) {本题 #1};
+  \end{tikzpicture}\\[3pt]
+  {\small 参照系：#2}
+  \end{center}
+}
+
+\newcommand{\difbarnone}[2]{%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \node[above,font=\scriptsize,deepblue] at (5,0.26) {#1};
+    \node[below,font=\scriptsize,gray] at (5,-0.42) {\textit{（不落入标尺）}};
+  \end{tikzpicture}\\[3pt]
+  {\small 参照系：#2}
+  \end{center}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 03}
+\fancyhead[R]{\small\color{deepblue}线性代数：矩阵运算 · 逆 · 转置}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=3pt,topsep=3pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+
+% ---------- 常用记号 ----------
+\newcommand{\m}[1]{\begin{pmatrix}#1\end{pmatrix}}
+
+\begin{document}
+
+% ==================== 抬头 ====================
+\begin{center}
+  {\LARGE\bfseries\color{deepblue} 数学每日一题}\\[6pt]
+  {\large Day 03 \quad|\quad 矩阵的加减乘 · 逆矩阵 · 转置矩阵}\\[4pt]
+  {\small 基准：Day 01 的 B 题 $=100$}\\[8pt]
+\end{center}
+\vspace{-6pt}
+\hrule
+\vspace{8pt}
+
+\noindent\textbf{本日安排}
+\begin{itemize}
+  \item \textbf{A 题（计算 · 难度 85）}：以"乘法"为核心的练手题。
+        用一个 $S^2=3S$ 的全 1 矩阵，把"逐项乘"变成"看结构"，
+        让你体会\emph{矩阵乘法不必每次都硬算}；同时练转置与逆。
+  \item \textbf{B 题（证明 + 计算 · 难度 120）}：矩阵多项式与普通多项式的
+        \emph{共同点与关键差别}（交换性、二项式定理的失效、转置/逆的顺序反转），
+        并与 A 题的矩阵呼应，练"用多项式关系降幂"这一技巧。
+\end{itemize}
+
+\noindent\textbf{使用范围声明}：本日只用矩阵的加、减、乘、逆、转置。
+不涉及行列式、初等变换、分块矩阵、矩阵方程、秩。求逆一律用"直接验证 $AB=I$"。
+
+% ==================== 题目 ====================
+\section*{一、题目}
+
+\begin{problem}[A 题 · 矩阵乘法与结构 · 难度 85]
+记 $I_n$ 为 $n$ 阶单位矩阵。取 $3$ 阶全 $1$ 矩阵
+\[
+S=\m{1&1&1\\1&1&1\\1&1&1}.
+\]
+\begin{enumerate}[label=(\arabic*)]
+  \item 直接计算 $S^2$，证明 $S^2=3S$；再算出 $S^3,S^4$，
+        并归纳证明：对一切 $n\ge1$ 有 $S^n=3^{\,n-1}S$。
+  \item 求 $(I_3+S)^n$（$n$ 为正整数），结果用 $I_3$ 与 $S$ 的线性组合表示。
+        （提示：二项式定理在 $I_3$ 与 $S$ 之间是否可用？说明理由。）
+  \item 判断 $S$ 是否可逆。若可逆，求出 $S^{-1}$；若不可逆，\emph{证明}它不可逆。
+  \item 本题考察"$\lambda I_3-S$ 何时可逆"。
+        \begin{itemize}
+          \item[(i)] 直接计算 $(3I_3-S)\m{1\\1\\1}$，由此说明 $3I_3-S$ \emph{不可逆}。
+          \item[(ii)] 设 $\lambda$ 为常数，令 $\alpha I_3+\beta S$ 与 $\lambda I_3-S$ 相乘，
+                用 $S^2=3S$ 把它化简为 $I_3$ 与 $S$ 的组合，
+                并求出使 $(\lambda I_3-S)^{-1}=\alpha I_3+\beta S$ 成立的 $\alpha,\beta$
+                （答案用 $\lambda$ 表示）。
+          \item[(iii)] 由 (ii) 的公式指出：哪些 $\lambda$ 使 $\lambda I_3-S$ \emph{不可逆}？
+                这与 (i) 的结论一致吗？
+          \item[(iv)] 用公式求出 $(I_3-S)^{-1}$ 与 $(2I_3-S)^{-1}$，并\emph{验证}后者。
+        \end{itemize}
+  \item 取
+        \[
+        A=\m{2&1\\0&1}.
+        \]
+        计算 $A^2$，验证 $A^2-3A+2I_2=O$。
+        再算 $A^3,A^4,A^5$，观察规律并猜出 $A^n$ 的一般表达式（$n\ge1$），
+        说明为什么连续的乘法可以\emph{不必}逐次硬算。
+  \item 设 $A$ 如 (5)。已知 $A+A^T$ 与 $A-A^T$ 可以只通过 $A$ 算出来。
+        分别计算 $A+A^T$ 与 $A-A^T$，并验证 $A-A^T$ 是\emph{反对称}矩阵
+        （即 $(A-A^T)^T=-(A-A^T)$）。
+        再计算 $(A+A^T)^2$，问 $(A+A^T)^2=2(A+A^T)$ 是否成立？为什么？
+  \item 设 $A$ 如 (5)，$f(t)=t^2-3t+2$，已知 $f(A)=O$。
+        \begin{itemize}
+          \item[(i)] 由 $f(A)=O$ 把 $A^{-1}$ 写成 $A$ 与 $I_2$ 的线性组合，并\emph{验证}。
+          \item[(ii)] 用递推 $A^2=3A-2I_2$ 把 $A^5$ 降为 $A$ 与 $I_2$ 的线性组合，求出 $A^5$。
+          \item[(iii)] 记 $c_n,d_n$ 由 $A^n=c_nA+d_nI_2$ 定义。写出 $c_n,d_n$ 满足的递推关系，
+                并求出 $c_n,d_n$ 的通项（用 $n$ 表示）。
+          \item[(iv)] 说明：为什么对\emph{同一个矩阵} $A$ 的多项式总能这样"降幂"，
+                而一旦涉及两个不同的矩阵就不能这样做？
+        \end{itemize}
+\end{enumerate}
+\end{problem}
+
+\difbar{85}{A 题每一步都只用到"逐项相乘 + 直接验证 $AB=I$"，
+但 (2)(4)(5)(7) 需要先看出结构再用它省算——比纯机械算乘法多一层观察，
+计算量本身不大，故定 85（略低于基准 100）。}
+
+\begin{problem}[B 题 · 矩阵多项式与转置 · 难度 120]
+本题围绕一个核心问题：\textbf{把数换成矩阵，多项式的哪些性质还可以保留？}
+以下 $A,B$ 均指同阶方阵，$I$ 指同阶单位矩阵，$O$ 指零矩阵，$P,Q,R$ 均表示关于 $t$ 的多项式。
+
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{同一矩阵的多项式总是交换的.}\;
+        证明：对任意多项式 $P,Q$ 有
+        \[
+        P(A)\,Q(A)=Q(A)\,P(A).
+        \]
+        （提示：先证 $A$ 与 $A^k$ 交换，再说明一般情形的道理。）
+  \item \textbf{二项式定理什么时候可用.}\;
+        \begin{enumerate}[label=(\roman*)]
+          \item 证明：若 $AB=BA$，则 $(A+B)^2=A^2+2AB+B^2$。
+                再说明（不必逐项展开）为什么一般地有
+                $\displaystyle(A+B)^n=\sum_{k=0}^{n}\binom nk A^{\,n-k}B^{\,k}$。
+          \item 举出具体的 $2$ 阶矩阵 $A,B$，使得
+                $(A+B)^2\ne A^2+2AB+B^2$，
+                并指出正确的展开式应是什么。
+          \item 解释：为什么在 A 题 (2) 中求 $(I_3+S)^n$ 时可以直接用二项式定理？
+        \end{enumerate}
+  \item \textbf{转置与逆都让乘积\emph{反序}.}\;
+        \begin{enumerate}[label=(\roman*)]
+          \item 证明：$(AB)^T=B^TA^T$；
+                并推广到 $(ABC)^T=C^TB^TA^T$。
+          \item 设 $A,B$ 均可逆。证明 $AB$ 可逆，且
+                $(AB)^{-1}=B^{-1}A^{-1}$；
+                再证明 $\bigl(A^{-1}\bigr)^T=\bigl(A^T\bigr)^{-1}$。
+          \item 由 (i)(ii) 写出 $\bigl((AB)^{-1}\bigr)^T$ 的一个表达式，
+                并指出它与 $\bigl((AB)^T\bigr)^{-1}$ 的关系。
+        \end{enumerate}
+  \item \textbf{计算：用多项式关系降幂.}\;
+        取
+        \[
+        A=\m{2&1\\0&1},\qquad f(t)=t^2-3t+2 .
+        \]
+        已知 $f(A)=O$。
+        \begin{enumerate}[label=(\roman*)]
+          \item 由此式解出 $A^{-1}$（即把 $A^{-1}$ 写成 $A$ 与 $I_2$ 的组合），
+                并\emph{验证}你的答案。
+          \item 把 $A^T$ 写成 $A$ 与 $I_2$ 的线性组合，并验证。
+          \item 用 $f(A)=O$ 把 $A^5$ 降为 $A$ 与 $I_2$ 的组合，求出 $A^5$。
+          \item 说明：为什么对\emph{同一个矩阵} $A$ 的多项式，总能这样"降幂"，
+                而对两个不同的矩阵就不能这样做？
+        \end{enumerate}
+\end{enumerate}
+\end{problem}
+
+\difbar{120}{B 题 (1)(2) 要求把"数的交换律"为什么能迁移到"同一矩阵的多项式"讲清楚，
+(2)(ii) 要自己造反例，(4) 要用多项式关系把 $A^{-1}$、$A^T$、$A^5$ 全部降幂；
+比 A 题多两层概念辨析，故定 120。}
+
+\newpage
+% ==================== 提示 ====================
+\section*{二、提示（先自己做，再看解答）}
+
+\noindent\textbf{A 题提示}
+\begin{itemize}
+  \item (1) 算 $S^2$ 时不必算 $27$ 次乘法：$S$ 的每一行都是 $(1,1,1)$，
+        而 $S$ 的每一列也全是 $1$；因此 $S^2$ 的每个元素都是
+        $1\cdot1+1\cdot1+1\cdot1=3$。归纳时用 $S^{n+1}=S^nS$。
+  \item (2) 二项式定理要求参与的两个"量"彼此\emph{交换}。$I_3$ 与任何矩阵都交换，
+        所以这里可以用；把 $S^k=3^{k-1}S$ 代入后出现的几何级数求和即可。
+  \item (3) 反证：若 $S^{-1}$ 存在，则用 $S^{-1}$ 左乘 $S^2=3S$ 会得到 $S=3I_3$。
+  \item (4) 展开 $(\lambda I_3-S)(\alpha I_3+\beta S)$ 时把 $S^2$ 换成 $3S$，
+        再把结果整理成"$\square\cdot I_3+\square\cdot S$"的形式；
+        要它等于 $I_3$，就要求 $S$ 的系数为 $0$。注意 $I_3$ 与 $S$ 线性无关
+        （$I_3$ 的非对角元为 $0$，$S$ 的为 $1$），所以可以逐项比较。
+  \item (5) $A^2=\m{4&3\\0&1}$。由此观察 $A^k$ 的左下角恒为 $0$、右下角恒为 $1$，
+        只需求左上角与右上角的规律。也可以用 $A^2=3A-2I_2$ 把高次幂不断降次。
+  \item (6) $A^T=\m{2&0\\1&1}$。注意 $A$ 与 $A^T$ \emph{不}交换（先算 $AA^T$ 与 $A^TA$ 比较），
+        所以 $(A+A^T)^2$ 的交叉项不能合并。
+  \item (7)(i) 由 $A^2-3A+2I_2=O$ 移项成 $A(3I_2-A)=2I_2$，两边除以 $2$。
+  \item (7)(ii) 反复用 $A^2=3A-2I_2$ 把次数降下来，每步只需 $A$ 与 $I_2$ 的线性组合。
+  \item (7)(iii) 由 $A^{n+1}=A\cdot A^n$ 比较系数得递推；消去 $d_n$ 后是二阶线性递推，
+        用特征根 $1,2$ 求通项。
+  \item (7)(iv) 反证：设 $A^T=\alpha A+\beta I_2$，看 $(2,1)$ 位置的元素。
+\end{itemize}
+
+\noindent\textbf{B 题提示}
+\begin{itemize}
+  \item (1) 先验证 $A\cdot A^k=A^k\cdot A$（对 $k$ 归纳）；再说明
+        $P(A)$ 是若干个 $A^k$ 的线性组合，而多项式之间可以合并同类项。
+  \item (2)(i) 关键是 $AB=BA$ 使交叉项 $AB$ 与 $BA$ 可以相加为 $2AB$；
+        一般情形用 $\binom nk$ 的含义解释（每次选 $A$ 或 $B$，但顺序固定）。
+  \item (2)(ii) 取 $A=\m{0&1\\0&0}$、$B=\m{1&0\\0&0}$：先算 $AB$ 与 $BA$，
+        会发现一个为 $O$、另一个不是。
+  \item (3)(i) 按定义：$(AB)^T$ 的第 $i$ 行第 $j$ 列 $=$ $AB$ 的第 $j$ 行第 $i$ 列
+        $=\sum_k A_{jk}B_{ki}$，而 $B^TA^T$ 的同位置元素是 $\sum_k (B^T)_{ik}(A^T)_{kj}$，
+        把 $(B^T)_{ik}=B_{ki}$、$(A^T)_{kj}=A_{jk}$ 代入即可。
+  \item (3)(ii) 直接算 $(AB)(B^{-1}A^{-1})$。注意验证时要用结合律。
+  \item (4)(i) 由 $A^2-3A+2I_2=O$ 移项：$A(3I_2-A)=2I_2$，两边除以 $2$。
+  \item (4)(ii) 由 $A^2=3A-2I_2$ 把 $A^2$ 换掉，再看能否凑出 $A^T$（$A^T=\m{2&0\\1&1}$）。
+  \item (4)(iii) 反复用 $A^2=3A-2I_2$ 降次，或直接用 (i) 的形式归纳。
+\end{itemize}
+
+\newpage
+% ==================== 解答 ====================
+\section*{三、完整解答}
+
+\subsection*{A 题解答（矩阵乘法与结构）}
+
+\noindent\textbf{(1)}\; \emph{算出 $S^2$.}\;
+$S$ 的每一行都是 $(1,1,1)$，每一列也全是 $1$，故 $S^2$ 的 $(i,j)$ 元素为
+\[
+\sum_{k=1}^{3}S_{ik}S_{kj}=\sum_{k=1}^{3}1\cdot1=3 .
+\]
+于是
+\[
+S^2=\m{3&3&3\\3&3&3\\3&3&3}=3S .
+\]
+
+\emph{再算 $S^3,S^4$.}\;
+\[
+S^3=S^2S=(3S)S=3S^2=3\cdot3S=9S=3^{2}S,\qquad
+S^4=S^3S=9S^2=27S=3^{3}S .
+\]
+
+\emph{归纳.}\; 断言 $S^n=3^{\,n-1}S$ 对一切 $n\ge1$ 成立。
+$n=1$ 时右端 $=3^0S=S$，成立。设 $n$ 时成立，则
+\[
+S^{\,n+1}=S^nS=\bigl(3^{\,n-1}S\bigr)S=3^{\,n-1}S^2=3^{\,n-1}\cdot3S=3^{\,n}S ,
+\]
+故 $n+1$ 时也成立。由归纳法，$S^n=3^{\,n-1}S$ 对一切 $n\ge1$ 成立。$\square$
+
+\begin{remark}
+这一步的意义：$S^2=3S$ 以后，$S$ 的任何次幂都\emph{不必再算}——
+整个乘法结构被压缩成一条递推关系。这就是"看结构而不是硬算"。
+\end{remark}
+
+\medskip
+\noindent\textbf{(2)}\; $I_3$ 与任何同阶矩阵相乘都可交换：$I_3S=SI_3=S$。
+因此二项式定理可用（它的证明只用到两数交换），于是
+\[
+(I_3+S)^n=\sum_{k=0}^{n}\binom nk I_3^{\,n-k}S^k=I_3+\sum_{k=1}^{n}\binom nk S^k .
+\]
+把 (1) 的 $S^k=3^{\,k-1}S$（$k\ge1$）代入：
+\[
+(I_3+S)^n=I_3+\Bigl(\sum_{k=1}^{n}\binom nk 3^{\,k-1}\Bigr)S
+=I_3+\frac13\Bigl(\sum_{k=1}^{n}\binom nk 3^{\,k}\Bigr)S .
+\]
+由二项式定理 $\sum_{k=0}^{n}\binom nk3^k=(1+3)^n=4^n$，故
+$\sum_{k=1}^{n}\binom nk3^k=4^n-1$，于是
+\[
+\boxed{\ (I_3+S)^n=I_3+\frac{4^n-1}{3}\,S\ }
+\]
+\emph{核对 $n=1,2$.}\; $n=1$：$I_3+\frac{4-1}{3}S=I_3+S$，对。
+$n=2$：$I_3+\frac{16-1}{3}S=I_3+5S$；另一方面
+$(I_3+S)^2=I_3+2S+S^2=I_3+2S+3S=I_3+5S$，一致。$\checkmark$ $\square$
+
+\medskip
+\noindent\textbf{(3)}\; \textbf{$S$ 不可逆。}
+
+\emph{反证.}\; 设 $S$ 可逆，则 $S^{-1}$ 存在。用 $S^{-1}$ 左乘 $S^2=3S$ 的两端：
+\[
+S^{-1}S^2=S^{-1}(3S)\ \Longrightarrow\ (S^{-1}S)S=3(S^{-1}S)\ \Longrightarrow\ I_3S=3I_3
+\ \Longrightarrow\ S=3I_3 .
+\]
+但 $S$ 的元素全是 $1$，而 $3I_3$ 的对角元是 $3$、非对角元是 $0$，两者不相等，矛盾。
+故 $S$ 不可逆。$\square$
+
+\begin{remark}
+也可以从"乘法把信息压扁"的角度理解：$S$ 的每一列都相同，
+故对任何向量 $x=(x_1,x_2,x_3)^T$ 都有 $Sx=(x_1+x_2+x_3)(1,1,1)^T$——
+所有输入都被映射到同一条直线上，这样的映射显然丢失了信息，不能有逆。
+（这个观察很有用，但正式的\emph{证明}请用上面的反证法。）
+\end{remark}
+
+\medskip
+\noindent\textbf{(4)}\; \textbf{考察 $\lambda I_3-S$ 的可逆性。}
+
+\medskip
+\noindent\textbf{(i) $3I_3-S$ 不可逆.}\;
+直接计算：
+\[
+S\m{1\\1\\1}=\m{1&1&1\\1&1&1\\1&1&1}\m{1\\1\\1}=\m{3\\3\\3}=3\m{1\\1\\1},
+\]
+故
+\[
+(3I_3-S)\m{1\\1\\1}=3\m{1\\1\\1}-S\m{1\\1\\1}=\m{3\\3\\3}-\m{3\\3\\3}=\m{0\\0\\0}=0 .
+\]
+而 $\m{1\\1\\1}\ne0$。若 $3I_3-S$ 可逆，两边左乘其逆得 $\m{1\\1\\1}=0$，矛盾。
+故 $3I_3-S$ \textbf{不可逆}。
+（几何意义：$\m{1\\1\\1}$ 被 $S$ 映成自身的 $3$ 倍，于是被 $3I_3-S$ 映成 $0$，
+信息丢失，不可能有逆。）$\square$
+
+\medskip
+\noindent\textbf{(ii) 一般 $\lambda$：求 $\alpha,\beta$.}\;
+设 $(\lambda I_3-S)(\alpha I_3+\beta S)=I_3$。展开（用 $I_3S=SI_3$ 与 $S^2=3S$）：
+\[
+(\lambda I_3-S)(\alpha I_3+\beta S)
+=\lambda\alpha I_3+\lambda\beta S-\alpha S-\beta S^2
+=\lambda\alpha I_3+(\lambda\beta-\alpha)S-3\beta S
+=\lambda\alpha I_3+\bigl(\lambda\beta-\alpha-3\beta\bigr)S .
+\]
+要它等于 $I_3=\lambda\alpha I_3+\bigl(\lambda\beta-\alpha-3\beta\bigr)S$，
+比较 $I_3$ 与 $S$ 的系数（注意 $I_3$ 与 $S$ 线性无关——$I_3$ 的非对角元为 $0$ 而 $S$ 的不为 $0$）：
+\[
+\begin{cases}
+\lambda\alpha=1,\\[2pt]
+\lambda\beta-\alpha-3\beta=0 .
+\end{cases}
+\]
+由第一式 $\alpha=\dfrac1\lambda$。代入第二式：
+\[
+\beta(\lambda-3)=\alpha=\frac1\lambda\ \Longrightarrow\ \beta=\frac{1}{\lambda(\lambda-3)} .
+\]
+于是
+\[
+\boxed{\ (\lambda I_3-S)^{-1}=\frac1\lambda I_3+\frac{1}{\lambda(\lambda-3)}S
+\qquad(\lambda\ne0,\ \lambda\ne3)\ }
+\]
+
+\medskip
+\noindent\textbf{(iii) 何时不可逆.}\;
+由 (ii)，公式中需要 $\lambda\ne0$ 且 $\lambda-3\ne0$。当
+\[
+\lambda=0\quad\text{或}\quad\lambda=3
+\]
+时，$\lambda I_3-S$ \textbf{不可逆}。
+其中 $\lambda=3$ 正与 (i) 的结论一致——(i) 就是本公式中分母 $\lambda-3=0$ 的那个临界情形。
+（$\lambda=0$ 时 $0\cdot I_3-S=-S$，而 (3) 已证 $S$ 不可逆，也一致。）$\square$
+
+\medskip
+\noindent\textbf{(iv) 两个具体情形.}\;
+
+\emph{$\lambda=1$.}\;
+\[
+(I_3-S)^{-1}=\frac11 I_3+\frac{1}{1\cdot(1-3)}S=I_3-\frac12S
+=\m{1&0&0\\0&1&0\\0&0&1}-\frac12\m{1&1&1\\1&1&1\\1&1&1}
+=\frac12\m{1&-1&-1\\-1&1&-1\\-1&-1&1}.
+\]
+
+\emph{$\lambda=2$.}\;
+\[
+(2I_3-S)^{-1}=\frac12 I_3+\frac{1}{2\cdot(2-3)}S=\frac12I_3-\frac12S
+=\m{\tfrac12&0&0\\0&\tfrac12&0\\0&0&\tfrac12}-\frac12\m{1&1&1\\1&1&1\\1&1&1}
+=\frac12\m{0&-1&-1\\-1&0&-1\\-1&-1&0}.
+\]
+
+\emph{注意两者\emph{不同}：}第一个的对角元是 $\frac12$，第二个的对角元是 $0$。
+（不要因为两个矩阵只差一个 $I_3$ 就以为它们的逆也相近——恰恰相反，逆对微小扰动很敏感。）
+
+\emph{验证 $\lambda=2$ 的情形.}\;
+记 $T=\frac12\m{0&-1&-1\\-1&0&-1\\-1&-1&0}=-\frac12(S-I_3)$。则
+\[
+(2I_3-S)T=(2I_3-S)\Bigl(-\frac12 S+\frac12 I_3\Bigr)
+=-\frac12\bigl(2S-S^2\bigr)+\frac12\bigl(2I_3-S\bigr).
+\]
+用 $S^2=3S$：$2S-S^2=2S-3S=-S$，故第一项 $=-\frac12(-S)=\frac12S$；
+第二项 $=\frac12\cdot2I_3-\frac12S=I_3-\frac12S$。相加得
+\[
+(2I_3-S)T=\frac12S+I_3-\frac12S=I_3.\ \checkmark
+\]
+（也可直接乘开验证：
+$(2I_3-S)(\frac12I_3)=\frac12\cdot2I_3-\frac12S=I_3-\frac12S$，
+$(2I_3-S)(-\frac12S)=-S+\frac12S^2=-S+\frac32S=\frac12S$，
+两项相加 $=I_3$。）$\square$
+
+\medskip
+\noindent\textbf{(5)}\; $A=\m{2&1\\0&1}$。逐步算：
+\[
+A^2=\m{2&1\\0&1}\m{2&1\\0&1}=\m{2\cdot2+1\cdot0&2\cdot1+1\cdot1\\0\cdot2+1\cdot0&0\cdot1+1\cdot1}
+=\m{4&3\\0&1}.
+\]
+于是
+\[
+A^2-3A+2I_2=\m{4&3\\0&1}-3\m{2&1\\0&1}+2\m{1&0\\0&1}
+=\m{4-6+2&3-3+0\\0-0+0&1-3+2}=\m{0&0\\0&0}=O .\ \checkmark
+\]
+继续：
+\[
+A^3=A^2A=\m{4&3\\0&1}\m{2&1\\0&1}=\m{8&7\\0&1},\qquad
+A^4=A^3A=\m{8&7\\0&1}\m{2&1\\0&1}=\m{16&15\\0&1},
+\]
+\[
+A^5=A^4A=\m{16&15\\0&1}\m{2&1\\0&1}=\m{32&31\\0&1}.
+\]
+规律十分清楚：左下角恒为 $0$，右下角恒为 $1$，而左上角、右上角分别为 $2^n$ 与 $2^n-1$。故猜想
+\[
+\boxed{\ A^n=\m{2^n&2^n-1\\0&1},\qquad n\ge1\ }
+\]
+\emph{归纳证明.}\; $n=1$ 显然。设 $n$ 时成立，则
+\[
+A^{\,n+1}=A^nA=\m{2^n&2^n-1\\0&1}\m{2&1\\0&1}
+=\m{2^n\cdot2&2^n\cdot1+(2^n-1)\cdot1\\0&1}
+=\m{2^{\,n+1}&2^{\,n+1}-1\\0&1},
+\]
+成立。故猜想正确。$\square$
+
+\emph{为什么不必逐次硬算？}\; 因为 $A^2-3A+2I_2=O$，即
+\[
+\boxed{\ A^2=3A-2I_2\ }
+\]
+这给出一个\emph{降次递推}：任何 $A^k$（$k\ge2$）都可以换成 $A$ 与 $I_2$ 的组合。
+例如 $A^5$：
+\[
+A^3=A\cdot A^2=A(3A-2I_2)=3A^2-2A=3(3A-2I_2)-2A=7A-6I_2,
+\]
+\[
+A^4=A\cdot A^3=A(7A-6I_2)=7A^2-6A=7(3A-2I_2)-6A=15A-14I_2,
+\]
+\[
+A^5=A\cdot A^4=A(15A-14I_2)=15A^2-14A=15(3A-2I_2)-14A=31A-30I_2 ,
+\]
+代入 $A=\m{2&1\\0&1}$：
+\[
+A^5=31\m{2&1\\0&1}-30\m{1&0\\0&1}=\m{62-30&31\\0&31-30}=\m{32&31\\0&1}.\ \checkmark
+\]
+与直接相乘的结果一致，但每一步都只在"$A$ 与 $I_2$"两件东西上做加法，避免了高次幂的大数乘法。$\square$
+
+\medskip
+\noindent\textbf{(6)}\; $A^T=\m{2&0\\1&1}$。于是
+\[
+A+A^T=\m{2&1\\0&1}+\m{2&0\\1&1}=\m{4&1\\1&2},\qquad
+A-A^T=\m{2&1\\0&1}-\m{2&0\\1&1}=\m{0&1\\-1&0}.
+\]
+
+\emph{反对称性.}\; 记 $K=A-A^T=\m{0&1\\-1&0}$，则
+\[
+K^T=\m{0&-1\\1&0}=-K ,
+\]
+即 $(A-A^T)^T=-(A-A^T)$，$K$ 是反对称矩阵。$\checkmark$
+（一般地，$A-A^T$ 总是反对称的：$(A-A^T)^T=A^T-A=-(A-A^T)$。）
+
+\emph{$(A+A^T)^2$.}\;
+\[
+(A+A^T)^2=\m{4&1\\1&2}\m{4&1\\1&2}=\m{16+1&4+2\\4+2&1+4}=\m{17&6\\6&5}.
+\]
+而
+\[
+2(A+A^T)=2\m{4&1\\1&2}=\m{8&2\\2&4}\ne\m{17&6\\6&5}.
+\]
+故 $(A+A^T)^2=2(A+A^T)$ \textbf{不成立}。
+
+\emph{为什么不能想当然？}\; 因为 $A$ 与 $A^T$ \emph{不交换}：
+\[
+AA^T=\m{2&1\\0&1}\m{2&0\\1&1}=\m{5&1\\1&1},\qquad
+A^TA=\m{2&0\\1&1}\m{2&1\\0&1}=\m{4&2\\2&2},
+\]
+两者不相等。于是 $(A+A^T)^2$ 的交叉项是两个\emph{不同}的矩阵，不能合并：
+\[
+(A+A^T)^2=A^2+AA^T+A^TA+(A^T)^2 ,
+\]
+其中的 $AA^T+A^TA=\m{9&3\\3&3}$ 不能写成 $2AA^T$。
+（只有 $A$ 与 $A^T$ 交换、即 $A$ 对称时，才有 $(A+A^T)^2=4A^2$ 这类简化。）$\square$
+
+\medskip
+\noindent\textbf{(7)}\; 记 $A=\m{2&1\\0&1}$，$f(t)=t^2-3t+2$，已知 $f(A)=A^2-3A+2I_2=O$。
+
+\emph{(i) 求 $A^{-1}$.}\; 由 $A^2-3A+2I_2=O$ 移项得 $3A-A^2=2I_2$，即
+\[
+A(3I_2-A)=2I_2\ \Longrightarrow\ A\cdot\frac{3I_2-A}{2}=I_2 .
+\]
+故
+\[
+\boxed{\ A^{-1}=\frac{3I_2-A}{2}=\frac12\m{3-2&-1\\0&3-1}=\frac12\m{1&-1\\0&2}
+=\m{\tfrac12&-\tfrac12\\[2pt]0&1}\ }
+\]
+\emph{验证.}\;
+\[
+A\cdot\frac{3I_2-A}{2}=\frac12\m{2&1\\0&1}\m{1&-1\\0&2}
+=\frac12\m{2\cdot1+1\cdot0&2\cdot(-1)+1\cdot2\\0\cdot1+1\cdot0&0\cdot(-1)+1\cdot2}
+=\frac12\m{2&0\\0&2}=I_2.\ \checkmark
+\]
+（注意：不能直接写"$A^{-1}=3I_2-A$"——由 $A(3I_2-A)=2I_2$ 可见右边还要除以 $2$。）$\square$
+
+\medskip
+\emph{(ii) 用递推求 $A^5$.}\; 由 $f(A)=O$ 得关键递推
+\[
+\boxed{\ A^2=3A-2I_2\ }
+\]
+于是任何 $A^k$（$k\ge2$）都可化为 $cA+dI_2$ 的形式。逐步降次（每步只做加法与数乘）：
+\[
+A^3=A\cdot A^2=A(3A-2I_2)=3A^2-2A=3(3A-2I_2)-2A=7A-6I_2 ,
+\]
+\[
+A^4=A\cdot A^3=A(7A-6I_2)=7A^2-6A=7(3A-2I_2)-6A=15A-14I_2 ,
+\]
+\[
+A^5=A\cdot A^4=A(15A-14I_2)=15A^2-14A=15(3A-2I_2)-14A=31A-30I_2 .
+\]
+代入 $A$：
+\[
+A^5=31\m{2&1\\0&1}-30\m{1&0\\0&1}=\m{62-30&31\\0&31-30}=\boxed{\ \m{32&31\\0&1}\ }
+\]
+与 A 题 (5) 中直接相乘的结果一致。$\checkmark$ $\square$
+
+\medskip
+\emph{(iii) 通项 $c_n,d_n$.}\; 由 $A^n=c_nA+d_nI_2$ 与 $A^2=3A-2I_2$，
+\[
+A^{\,n+1}=A\cdot A^n=A(c_nA+d_nI_2)=c_nA^2+d_nA=c_n(3A-2I_2)+d_nA=(3c_n+d_n)A-2c_nI_2 ,
+\]
+故
+\[
+\boxed{\ c_{n+1}=3c_n+d_n,\qquad d_{n+1}=-2c_n\ },\qquad c_1=1,\ d_1=0 .
+\]
+消去 $d_n$：由 $d_{n+1}=-2c_n$ 得 $d_n=-2c_{n-1}$（$n\ge2$），代入第一式：
+\[
+c_{n+1}=3c_n-2c_{n-1}\qquad(n\ge2),\qquad c_1=1,\ c_2=3 .
+\]
+这是一个常系数线性递推，特征方程 $r^2-3r+2=0$ 给出 $r=1,2$，故
+\[
+c_n=\alpha\cdot2^{\,n}+\beta\cdot1^{\,n}=\alpha 2^n+\beta .
+\]
+由 $c_1=2\alpha+\beta=1$、$c_2=4\alpha+\beta=3$ 解得 $\alpha=1,\ \beta=-1$，即
+\[
+\boxed{\ c_n=2^{\,n}-1\ }
+\]
+再由 $d_n=-2c_{n-1}=-2\bigl(2^{\,n-1}-1\bigr)$：
+\[
+\boxed{\ d_n=2-2^{\,n}\ }
+\]
+于是
+\[
+A^n=(2^{\,n}-1)A+(2-2^{\,n})I_2 .
+\]
+\emph{核对.}\; $n=1$：$A+0\cdot I_2=A$ $\checkmark$。
+$n=5$：$31A-30I_2$，与 (ii) 一致 $\checkmark$。
+直接代入 $A$ 也可检验：$A^n=\m{2^{n+1}-2-(2^n-2)&\cdots\\0&\cdots}$ 给出的左上角
+为 $(2^n-1)\cdot2+(2-2^n)=2^{n+1}-2+2-2^n=2^n$ $\checkmark$，右下角为 $(2^n-1)\cdot1+(2-2^n)=1$ $\checkmark$，
+右上角为 $2^n-1$ $\checkmark$。$\square$
+
+\medskip
+\emph{(iv) 对称部分与反对称部分.}\;
+\[
+A+A^T=\m{2&1\\0&1}+\m{2&0\\1&1}=\m{4&1\\1&2},\qquad
+A-A^T=\m{2&1\\0&1}-\m{2&0\\1&1}=\m{0&1\\-1&0}.
+\]
+记 $U=A+A^T$，$K=A-A^T$。则
+\[
+U^T=\m{4&1\\1&2}=U\quad(\text{对称}),\qquad
+K^T=\m{0&-1\\1&0}=-K\quad(\text{反对称}).
+\]
+（一般地 $U=A+A^T$ 总是对称的、$K=A-A^T$ 总是反对称的：
+$U^T=A^T+A=U$，$K^T=A^T-A=-K$。）
+
+\emph{$A^T$ 能否写成 $A$ 与 $I_2$ 的线性组合？}\;
+\textbf{不能。} 反证：设 $A^T=\alpha A+\beta I_2$。因为 $A=\m{2&1\\0&1}$ 与 $I_2$ 都是
+\emph{上三角}矩阵，而上三角矩阵的任意线性组合仍是上三角，
+所以 $\alpha A+\beta I_2$ 必为上三角矩阵（左下角为 $0$）。
+但 $A^T=\m{2&0\\1&1}$ 的左下角为 $1\ne0$，不是上三角，矛盾。
+故 $A^T$ 不能由 $A$ 与 $I_2$ 线性表示。
+（等价的直接检验：设 $A^T=\alpha A+\beta I_2$，比较 $(2,1)$ 位置得 $1=0$，矛盾。）$\square$
+
+\begin{remark}
+A 题一条主线：
+\[
+\text{先看出结构}\ \Longrightarrow\ \text{把乘法变成递推/降次}\ \Longrightarrow\ \text{避免硬算}.
+\]
+(1)(2) 用的是 $S^2=3S$；(5)(7) 用的是 $A^2=3A-2I_2$。
+两种情形都是"矩阵满足一个二次关系"，这正是矩阵多项式最有用的地方。
+而 (iv) 提醒我们：\emph{不是}什么东西都能由 $A$ 与 $I$ 表示出来——
+$A^T$ 就不行，因为它破坏了"上三角"这一结构性。
+\end{remark}
+
+\subsection*{B 题解答（矩阵多项式与转置）}
+
+\subsubsection*{(1) 同一矩阵的多项式总是交换的}
+
+\emph{第一步：$A$ 与 $A^k$ 交换.}\; 对 $k\ge1$ 断言 $AA^k=A^kA$。
+$k=1$ 时两边都是 $A^2$。设 $k$ 时成立，则
+\[
+AA^{k+1}=A(A^kA)=(AA^k)A=(A^kA)A=A^k(A A)=A^kA^2=A^{k+1}A ,
+\]
+（用到了结合律与假设 $AA^k=A^kA$）。故 $AA^k=A^kA$ 对一切 $k\ge1$ 成立。
+
+\emph{第二步：$A^k$ 与 $A^l$ 交换.}\; 由第一步反复用，
+\[
+A^kA^l=A^{k+l}=A^lA^k .
+\]
+
+\emph{第三步：一般多项式.}\; 设
+\[
+P(t)=\sum_{k=0}^{m}p_kt^k,\qquad Q(t)=\sum_{l=0}^{n}q_lt^l
+\]
+（约定 $A^0=I$）。则
+\[
+P(A)Q(A)=\Bigl(\sum_k p_kA^k\Bigr)\Bigl(\sum_l q_lA^l\Bigr)
+=\sum_{k,l}p_kq_lA^{k}A^{l}=\sum_{k,l}p_kq_lA^{k+l},
+\]
+\[
+Q(A)P(A)=\sum_{l,k}q_lp_kA^{l}A^{k}=\sum_{l,k}q_lp_kA^{l+k} .
+\]
+两式是同一个有限和（只是求和次序不同），且 $A^{k+l}=A^{l+k}$、$p_kq_l=q_lp_k$
+（数与数可交换），故 $P(A)Q(A)=Q(A)P(A)$。$\square$
+
+\begin{remark}
+关键点是：\emph{所有项都是同一个 $A$ 的幂}，而幂之间由结合律自动交换。
+一旦多项式涉及两个不同的矩阵（如 $AB$ 与 $BA$），这个论证立刻失效——
+这正是 B 题 (2) 的主题。
+\end{remark}
+
+\subsubsection*{(2) 二项式定理什么时候可用}
+
+\noindent\textbf{(i)}\; 设 $AB=BA$。则
+\[
+(A+B)^2=(A+B)(A+B)=A^2+AB+BA+B^2=A^2+AB+AB+B^2=A^2+2AB+B^2 .
+\]
+（第二、三项合并用到了 $AB=BA$。）
+
+\emph{一般 $n$.}\; 把 $(A+B)^n$ 展开，每一项是"从 $n$ 个括号中各取 $A$ 或 $B$"得到的一个
+长度为 $n$ 的乘积。\emph{关键在于}：取定"取 $k$ 个 $B$"以后，
+由于 $A,B$ 交换，这一项中 $A,B$ 的先后次序不影响结果，都是 $A^{\,n-k}B^{\,k}$；
+而"选哪 $k$ 个括号取 $B$"有 $\binom nk$ 种。故
+\[
+(A+B)^n=\sum_{k=0}^{n}\binom nk A^{\,n-k}B^{\,k}. \ \square
+\]
+（若不交换，不同次序对应\emph{不同}的矩阵，就不能合并成一项——见 (ii)。）
+
+\medskip
+\noindent\textbf{(ii) 反例.}\; 取
+\[
+A=\m{0&1\\0&0},\qquad B=\m{1&0\\0&0}.
+\]
+先算两个关键的乘积：
+\[
+AB=\m{0&1\\0&0}\m{1&0\\0&0}=\m{0&0\\0&0}=O,\qquad
+BA=\m{1&0\\0&0}\m{0&1\\0&0}=\m{0&1\\0&0}\ne O .
+\]
+故 $AB\ne BA$，$A,B$ 不交换。并且 $A^2=O,\ B^2=B$。于是
+\[
+(A+B)=\m{1&1\\0&0},\qquad (A+B)^2=\m{1&1\\0&0}\m{1&1\\0&0}=\m{1&1\\0&0},
+\]
+而
+\[
+A^2+2AB+B^2=O+2O+B=\m{1&0\\0&0}\ne\m{1&1\\0&0}.
+\]
+故 $(A+B)^2\ne A^2+2AB+B^2$。
+
+\emph{正确的展开式.}\;
+\[
+\boxed{\ (A+B)^2=A^2+AB+BA+B^2\ }
+\]
+\emph{核对.}\; $A^2+AB+BA+B^2=O+O+\m{0&1\\0&0}+\m{1&0\\0&0}=\m{1&1\\0&0}=(A+B)^2$。$\checkmark$ $\square$
+
+\medskip
+\noindent\textbf{(iii)}\; 因为 $I_3$ 与任何同阶矩阵都交换（$I_3S=SI_3=S$），
+所以 $I_3$ 与 $S$ 满足二项式定理的\emph{交换条件}，可以直接展开：
+\[
+(I_3+S)^n=\sum_{k=0}^n\binom nk I_3^{\,n-k}S^k .
+\]
+若换成两个不交换的矩阵（如 $S$ 与某个 $T$ 且 $ST\ne TS$），
+$(S+T)^n$ 就不能这样写。$\square$
+
+\begin{remark}
+把这三小问连起来：\textbf{二项式定理不是"乘法公式"，而是"交换性 + 组合计数"的产物。}
+数的乘法交换，所以中学里可以直接用；矩阵一般不交换，所以必须\emph{先检查} $AB=BA$。
+$I$ 与任何矩阵交换，这就是"$(I+A)^n$ 总能展开"的原因。
+\end{remark}
+
+\subsubsection*{(3) 转置与逆都让乘积反序}
+
+\noindent\textbf{(i)}\; 设 $A$ 是 $m\times n$、$B$ 是 $n\times p$。
+由转置的定义，$(AB)^T$ 是 $p\times m$ 矩阵，且
+\[
+\bigl((AB)^T\bigr)_{ij}=(AB)_{ji}=\sum_{k=1}^{n}A_{jk}B_{ki}.
+\]
+另一方面，$B^T$ 是 $p\times n$、$A^T$ 是 $n\times m$，故 $B^TA^T$ 是 $p\times m$，且
+\[
+(B^TA^T)_{ij}=\sum_{k=1}^{n}(B^T)_{ik}(A^T)_{kj}=\sum_{k=1}^{n}B_{ki}A_{jk}
+=\sum_{k=1}^{n}A_{jk}B_{ki}.
+\]
+（最后一步用了数的乘法交换。）两个表达式相同，故 $(AB)^T=B^TA^T$。
+
+\emph{推广.}\; 反复使用：
+\[
+(ABC)^T=\bigl(A(BC)\bigr)^T=(BC)^TA^T=C^TB^TA^T . \ \square
+\]
+（规律：把每个因子转置，同时\emph{颠倒次序}。若 $A_1A_2\cdots A_s$，
+则其转置为 $A_s^T\cdots A_2^TA_1^T$。）
+
+\medskip
+\noindent\textbf{(ii)}\; 设 $A,B$ 均可逆。直接验证：
+\[
+(AB)(B^{-1}A^{-1})=A\bigl(BB^{-1}\bigr)A^{-1}=A\,I\,A^{-1}=AA^{-1}=I
+\]
+（第一步用了结合律）。故 $AB$ 可逆，且 $(AB)^{-1}=B^{-1}A^{-1}$。
+
+\emph{再证 $(A^{-1})^T=(A^T)^{-1}$.}\; 对 $A^{-1}A=I$ 两边取转置，
+用 (i) 得 $A^T(A^{-1})^T=I^T=I$；同理对 $AA^{-1}=I$ 取转置得 $(A^{-1})^TA^T=I$。
+故 $(A^{-1})^T$ 是 $A^T$ 的逆，即 $(A^{-1})^T=(A^T)^{-1}$。$\square$
+
+\medskip
+\noindent\textbf{(iii)}\; 用 (i)(ii)（设 $A,B$ 可逆）：
+\[
+\bigl((AB)^{-1}\bigr)^T=\bigl(B^{-1}A^{-1}\bigr)^T=(A^{-1})^T(B^{-1})^T ,
+\]
+\[
+\bigl((AB)^T\bigr)^{-1}=\bigl(B^TA^T\bigr)^{-1}=(A^T)^{-1}(B^T)^{-1}
+=(A^{-1})^T(B^{-1})^T ,
+\]
+最后一步用了 (ii) 的 $(A^{-1})^T=(A^T)^{-1}$ 等。故\emph{两者相等}：
+\[
+\boxed{\ \bigl((AB)^{-1}\bigr)^T=\bigl((AB)^T\bigr)^{-1}\ }
+\]
+即"取逆"与"取转置"这两个运算\emph{可以交换次序}。$\square$
+
+\begin{remark}
+(3) 的统一图景：对乘积，
+\[
+\text{转置：}(AB)^T=B^TA^T,\qquad
+\text{取逆：}(AB)^{-1}=B^{-1}A^{-1}.
+\]
+两者都\emph{反序}。这不难记：因为在这两种运算下，
+"先作用谁"的关系正好被倒过来。而 (iii) 说明这两个"反序"互相兼容。
+\end{remark}
+
+\subsubsection*{(4) 计算：用多项式关系降幂}
+
+取 $A=\m{2&1\\0&1}$，$f(t)=t^2-3t+2$，已知 $f(A)=A^2-3A+2I_2=O$。
+
+\noindent\textbf{(i) 求 $A^{-1}$.}\;
+由 $A^2-3A+2I_2=O$ 得 $3A-A^2=2I_2$，即
+\[
+A(3I_2-A)=2I_2\ \Longrightarrow\ A\cdot\frac{3I_2-A}{2}=I_2 .
+\]
+故
+\[
+\boxed{\ A^{-1}=\frac{3I_2-A}{2}=\frac12\m{3-2&-1\\0&3-1}=\frac12\m{1&-1\\0&2}
+=\m{\tfrac12&-\tfrac12\\[2pt]0&1}\ }
+\]
+\emph{验证.}\;
+\[
+A\cdot\frac{3I_2-A}{2}=\frac12\m{2&1\\0&1}\m{1&-1\\0&2}
+=\frac12\m{2\cdot1+1\cdot0&2\cdot(-1)+1\cdot2\\0\cdot1+1\cdot0&0\cdot(-1)+1\cdot2}
+=\frac12\m{2&0\\0&2}=I_2.\ \checkmark
+\]
+（注意：不能直接写"$A^{-1}=3I_2-A$"——由 $A(3I_2-A)=2I_2$ 可见右边还要除以 $2$。）$\square$
+
+\medskip
+\noindent\textbf{(ii) 用递推求 $A^5$.}\;
+关键递推是
+\[
+\boxed{\ A^2=3A-2I_2\ }
+\]
+（由 $f(A)=O$ 移项而得），故任何 $A^k$（$k\ge2$）都等于 $cA+dI_2$ 的形式。
+逐步降次（每步只做加法与数乘）：
+\[
+A^3=A\cdot A^2=A(3A-2I_2)=3A^2-2A=3(3A-2I_2)-2A=7A-6I_2 ,
+\]
+\[
+A^4=A\cdot A^3=A(7A-6I_2)=7A^2-6A=7(3A-2I_2)-6A=15A-14I_2 ,
+\]
+\[
+A^5=A\cdot A^4=A(15A-14I_2)=15A^2-14A=15(3A-2I_2)-14A=31A-30I_2 .
+\]
+代入 $A=\m{2&1\\0&1}$：
+\[
+A^5=31\m{2&1\\0&1}-30\m{1&0\\0&1}=\m{62-30&31-0\\0-0&31-30}=\boxed{\ \m{32&31\\0&1}\ }
+\]
+\emph{核对.}\; 直接相乘得 $A^5=\m{32&31\\0&1}$（见 A 题 (5)），一致。$\checkmark$ $\square$
+
+\medskip
+\noindent\textbf{(iii) 通项 $c_n,d_n$.}\;
+由 $A^n=c_nA+d_nI_2$ 与 $A^2=3A-2I_2$，
+\[
+A^{\,n+1}=A\cdot A^n=A(c_nA+d_nI_2)=c_nA^2+d_nA=c_n(3A-2I_2)+d_nA=(3c_n+d_n)A-2c_nI_2 ,
+\]
+故
+\[
+\boxed{\ c_{n+1}=3c_n+d_n,\qquad d_{n+1}=-2c_n\ },\qquad c_1=1,\ d_1=0 .
+\]
+消去 $d_n$：由 $d_{n+1}=-2c_n$ 得 $d_n=-2c_{n-1}$（$n\ge2$），代入第一式得
+\[
+c_{n+1}=3c_n-2c_{n-1}\quad(n\ge2),\qquad c_1=1,\ c_2=3 .
+\]
+这是常系数线性递推，特征方程 $r^2-3r+2=0$ 给出 $r=1,2$，故
+$c_n=\alpha 2^n+\beta$。由 $c_1=2\alpha+\beta=1$、$c_2=4\alpha+\beta=3$ 解得 $\alpha=1,\beta=-1$，即
+\[
+\boxed{\ c_n=2^{\,n}-1\ }
+\]
+再由 $d_n=-2c_{n-1}=-2\bigl(2^{\,n-1}-1\bigr)$ 得
+\[
+\boxed{\ d_n=2-2^{\,n}\ }
+\]
+于是
+\[
+A^n=(2^{\,n}-1)A+(2-2^{\,n})I_2 .
+\]
+\emph{核对.}\; $n=1$：$A+0\cdot I_2=A$ $\checkmark$；$n=5$：$31A-30I_2$，与 (ii) 一致 $\checkmark$。
+代入 $A$ 也吻合：左上角 $(2^n-1)\cdot2+(2-2^n)=2^{n+1}-2+2-2^n=2^n$ $\checkmark$，
+右上角 $2^n-1$ $\checkmark$，右下角 $(2^n-1)+(2-2^n)=1$ $\checkmark$。$\square$
+
+\medskip
+\noindent\textbf{(iv) 为什么同一矩阵可以降幂，两个矩阵就不行？}\;
+
+对\emph{同一个}矩阵 $A$：由 (1)，$A$ 与 $A^k$ 交换，从而 $A$ 的任意两个多项式交换；
+又 $f(A)=O$ 给出 $A^2=3A-2I_2$ 这样一条把高次幂用低次幂表示的恒等式。
+于是任何 $A^k$ 都能写成 $cA+dI$，整个过程只需要加法与数乘，
+\emph{不需要再做矩阵乘法}（这正是 (ii)(iii) 之所以能快速得到结果的原因）。
+
+对\emph{两个不同}的矩阵 $A,B$：一般 $AB\ne BA$，于是
+\[
+(AB)^2=ABAB
+\]
+无法化简成 $A^2B^2$——因为中间夹着的 $BA$ 与 $AB$ 是两个不同的矩阵，不能合并。
+更根本地，"把一个多项式代入矩阵"这个操作只对\emph{一个}变量才有意义：
+$P(A)Q(A)$ 中所有因子都是同一个 $A$ 的幂，所以能自由合并；
+而涉及 $A,B$ 的表达式构成\emph{非交换}代数，项的次序不可随意调动，
+"降幂"没有立足点。（这正是 (1)(2) 的交换性是整个技巧的前提。）$\square$
+
+\begin{remark}
+本日最值得记住的三条对比：
+\[
+\begin{array}{lll}
+& \text{普通多项式} & \text{矩阵多项式}\\[2pt]
+\text{乘法交换} & \text{总是} & \text{仅当同一个 }A\text{ 的多项式（B(1)）}\\
+\text{二项式定理} & \text{总是可用} & \text{需 }AB=BA\text{（B(2)）}\\
+\text{转置/求逆} & \text{——} & \text{都反序（B(3)）}
+\end{array}
+\]
+而"降幂"（A(5)(7)、B(4)）之所以有效，恰恰是因为第一步的交换性成立。
+\end{remark}
+
+\vspace{10pt}
+\hrule
+\vspace{6pt}
+\noindent{\small\textbf{难度标尺记录}：本日 A 题 $=85$、B 题 $=120$。
+基准：Day 01 的 B 题 $=100$。}
+
+\end{document}
