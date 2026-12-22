@@ -1,0 +1,639 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{left=2.05cm,right=2.05cm,top=2.4cm,bottom=2.3cm}
+
+\definecolor{deepblue}{RGB}{20,60,120}
+\definecolor{deepred}{RGB}{150,30,40}
+\definecolor{deepgreen}{RGB}{15,100,65}
+\definecolor{shade}{RGB}{245,242,232}
+\definecolor{shadeblue}{RGB}{236,241,248}
+\definecolor{shadegreen}{RGB}{234,244,238}
+
+\newcommand{\D}{\mathrm{d}}
+\newcommand{\dx}{\D x}
+\newcommand{\dt}{\D t}
+\newcommand{\du}{\D u}
+
+\theoremstyle{definition}
+\newtheorem{problem}{题目}
+\newtheorem*{remark}{注}
+
+\newcommand{\difbar}[2]{%
+  \nopagebreak[4]%
+  \begin{center}
+  \begin{tikzpicture}[baseline]
+    \draw[gray!55,line width=0.4pt] (0,0) -- (10,0);
+    \foreach \x/\lab in {0/40,2.5/70,5/100,7.5/130,10/160}{
+      \draw[gray!55] (\x,-0.12) -- (\x,0.12);
+      \node[below,font=\scriptsize,gray] at (\x,-0.12) {\lab};
+    }
+    \draw[deepred,line width=1.3pt] ({(#1-40)/12},-0.22) -- ({(#1-40)/12},0.22);
+    \node[above,font=\scriptsize,deepred] at ({(#1-40)/12},0.22) {本题 #1};
+  \end{tikzpicture}\\[3pt]
+  {\small #2}
+  \end{center}
+}
+
+\newcommand{\notebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.99\textwidth}
+  \colorbox{shade}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\bluebox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadeblue}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+\newcommand{\greenbox}[1]{%
+  \begin{center}
+  \begin{minipage}{0.97\textwidth}
+  \colorbox{shadegreen}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small #1}}
+  \end{minipage}
+  \end{center}
+}
+
+\newcount\aslines
+\newcommand{\answerspace}[1]{%
+  \par\vspace{4pt}%
+  \aslines=0
+  \loop\ifnum\aslines<#1
+    \advance\aslines by 1
+    \noindent\textcolor{gray!50}{\rule{\linewidth}{0.4pt}}\par\vspace{0.71\baselineskip}%
+  \repeat
+  \vspace{4pt}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}数学每日一题 · Day 25}
+\fancyhead[R]{\small\color{deepblue}线性代数期末复习 · 一}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[enumerate]{itemsep=2pt,topsep=3pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+
+%%CONTENT
+
+\setlength{\headheight}{15pt}
+\usetikzlibrary{arrows.meta,calc}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist[enumerate]{label=(\arabic*),leftmargin=2em,itemsep=5pt,topsep=3pt}
+\newcommand{\titleline}[1]{\par{\large\bfseries\color{deepblue}#1}\par\smallskip}
+\newcommand{\step}[1]{\par\smallskip{\bfseries\color{deepblue}#1}\quad}
+\newcommand{\qpage}[4]{\clearpage\titleline{#1\quad #2\hfill{\small 难度 #3}}\textcolor{deepgreen}{\small\bfseries #4}\par}
+\newcommand{\sol}[2]{\clearpage\titleline{#1\quad #2}}
+\newcommand{\dy}{\D y}
+\newcommand{\dz}{\D z}
+\newcommand{\dr}{\D r}
+\newcommand{\da}{\D\theta}
+\newcommand{\figcap}[1]{\par{\small\color{deepblue}#1}}
+\tikzset{every picture/.style={>=Stealth,font=\small},axis/.style={->,gray!85!black},curve/.style={thick,deepblue},hi/.style={very thick,deepred}}
+\renewcommand{\answerspace}[1]{\par\vspace{3pt}\begingroup\color{gray!55}
+\aslines=0\loop\ifnum\aslines<#1\advance\aslines by 1
+\vskip 0pt plus 1fill\hrule height .4pt\repeat\endgroup}
+\raggedbottom
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\rk}{\operatorname{r}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\N}{\ker A}
+\newcommand{\qstart}[1]{\clearpage\titleline{题目 #1}}
+\newcommand{\writing}[1]{\par\smallskip{\small\color{deepgreen}#1}\par\vspace{15pt}{\color{deepgreen!40}\hrule height .5pt}}
+\newcommand{\hintitem}[2]{\par\vspace{11pt}\noindent{\bfseries\color{deepblue}题 #1}\quad #2\par}
+\newcommand{\key}[1]{\greenbox{\textbf{可以直接记}\quad #1}}
+\newcommand{\rankA}{\rk(A)}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{deepblue}已知几个解，到底能确定多少？}\\[6pt]
+{\large 数学每日一题\quad Day 25 \quad $\vert$ \quad 线性代数期末复习（一）}
+\end{center}
+\hrule\medskip
+\notebox{前六页每页一题，均在实数范围内讨论，向量默认为列向量，各题条件独立。能直接做就直接做。卡住时，先写一行你认为有用的式子，再翻第 7 页。第 8 页给第二层提示，第 9 页起是解答。}
+
+\titleline{题目 1}
+将向量 $\beta$ 按下列四个向量 $\alpha_1,\alpha_2,\alpha_3,\alpha_4$ 线性表示。已知
+\[
+ (\alpha_1,\alpha_2,\alpha_3,\alpha_4)=
+ \begin{pmatrix}
+ 1&0&1&1\\
+ 1&1&2&3\\
+ 0&1&1&2
+ \end{pmatrix},\qquad
+ \beta=\begin{pmatrix}2\\a\\3\end{pmatrix}.
+\]
+\begin{enumerate}
+\item 求使表示成立的全部 $a$，再写出所有可能的系数向量 $x=(x_1,x_2,x_3,x_4)\T$。
+\item 有人只保留了两种表示，系数向量分别为
+\[
+ u=(2,3,0,0)\T,\qquad v=(0,0,1,1)\T .
+\]
+他打算用 $(1-t)u+tv$，$t\in\R$，恢复所有表示。这种做法会产生错误的表示吗？会漏掉正确的表示吗？若有遗漏，请给出一例。
+\end{enumerate}
+\writing{第一步}
+\answerspace{13}
+
+\qstart{2}
+已知 $A$ 为四阶实矩阵，$u,v,w,z$ 为四维向量，且
+\[
+ \det(u,v,w,z)=5,\qquad
+ Au=Av=b,\qquad Aw=c,\qquad Az=d ,
+\]
+其中 $b,c,d$ 线性无关。括号中的四个向量按顺序作列。
+\begin{enumerate}
+\item 求 $\rk(A)$，写出 $Ax=0$ 的一个基础解系。
+\item 求满足下列两个条件的全部向量 $x$，用 $u,v,w,z$ 表示。
+\[
+ Ax=2b-c+d,\qquad \det(u,x,w,z)=15 .
+\]
+\item 保持第一条等式不变，将第二条等式换成
+\[
+ \det(v-u,x,w,z)=k .
+\]
+对不同的 $k$，判断满足要求的 $x$ 有多少个。
+\end{enumerate}
+\writing{第一步}
+\answerspace{16}
+
+\qstart{3}
+设 $A$ 为五阶实矩阵，$b\ne0$。已知 $Ax=b$ 至少有三个互不相同的解。四份报告在这一共同条件上各补充了一句话。
+\begin{center}
+\renewcommand{\arraystretch}{1.65}
+\begin{tabular}{@{}cl@{}}
+\toprule
+甲 & 存在三个互不相同的解，它们线性相关。\\
+乙 & 任意三个互不相同的解都线性相关。\\
+丙 & 存在三个线性无关的解。\\
+丁 & 存在三个线性无关的解，且任意四个互不相同的解都线性相关。\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}
+\item 分别求只收到甲、乙、丙、丁中一份报告时，$\rk(A)$ 的全部可能值。哪一份报告没有提供任何新信息？
+\item 有人提出质疑，“你列出的只是一批没有被排除的数。它们真的都能出现吗？”请固定同一个非零向量 $b$，给出一组例子，回答这个质疑。
+\item 若将共同条件中的 $b\ne0$ 改成 $b=0$，其他文字不变，只重新判断乙。原结论的哪一步需要修改？
+\end{enumerate}
+\writing{先任选两份报告，写下你认为它们差在哪里。}
+\answerspace{15}
+
+\qstart{4}
+一份四元线性方程组 $Ax=b$ 的原始数据遗失了，只能确认 $\rk(A)=2$，并且下列三个向量都是它的解。
+\[
+ p=\begin{pmatrix}1\\0\\1\\0\end{pmatrix},\qquad
+ q=\begin{pmatrix}0\\1\\1\\0\end{pmatrix},\qquad
+ s=\begin{pmatrix}1\\0\\0\\1\end{pmatrix}.
+\]
+\begin{enumerate}
+\item 不求 $A,b$ 的元素，判断能否恢复原方程组的全部解。若能，写出通解。若不能，说明还缺什么信息。
+\item 现找到两条关于目标解 $x$ 的附加记录，其中 $t,a,c$ 为已知实数。
+\[
+ x_1+t x_4=a,\qquad t x_2+x_3=c .
+\]
+在计算之前，请先写一句话说明你打算如何利用原方程组。然后给出 $x$ 唯一存在、无解、存在无穷多解的全部条件。唯一存在时求出 $x$。
+\item 复核发现 $t$ 只能是 $1$ 或 $-1$，但符号已无法辨认。若可以自行追加一条形如 $x_i=\ell$ 的记录，能否预先选好同一个下标 $i$，使得无论 $t$ 取哪个值，\textbf{一旦符号查明且所有记录相容}，就能唯一恢复 $x$？找出所有这样的 $i$。
+\end{enumerate}
+\writing{第一步}
+\answerspace{14}
+
+\qstart{5}
+有五个五维向量 $\alpha_1,\ldots,\alpha_5$ 和一个非零向量 $\beta$。把这五个向量放在桌上，每次任意收起两个，只用桌上余下的三个向量去线性表示 $\beta$。试遍了所有收法，每一次都能表示，且表示系数唯一。
+\begin{enumerate}
+\item 只看一次试验，可以确定哪些向量线性无关？把十次试验合在一起，能否唯一确定五个向量组成的向量组的秩？
+\item 十次试验各得到一张系数表。每张表都在被收起的两个位置补上 $0$，恢复成五个数。\textbf{这些表一定两两不同吗？} 若不一定，请给出例子。
+\item 若允许自己挑选 $\alpha_1,\ldots,\alpha_5,\beta$，能否让十张表两两不同，同时仍满足题设？请给出一组具体向量，并说明为什么无需逐张求出系数就能验证。
+\end{enumerate}
+\notebox{例如，收起第 2、5 个向量，得到 $\beta=3\alpha_1-\alpha_4$，这一张就记为 $(3,0,0,-1,0)\T$。示例只说明记法。}
+\writing{先写下你能立刻确定的一件事。}
+\answerspace{14}
+
+\qstart{6}
+一台仪器先后打印了五个四维向量，原本都应是同一方程组 $Ax=b$ 的解。已知 $A$ 是秩为 $2$ 的 $2\times4$ 矩阵，$b=(1,0)\T$。复核确认，五条记录中\textbf{恰有一条不是解}。每列为一条记录。
+\[
+ (x^{(1)},x^{(2)},x^{(3)},x^{(4)},x^{(5)})=
+ \begin{pmatrix}
+ 2&3&1&2&1\\
+ 1&5&1&2&2\\
+ 0&-2&1&-1&0\\
+ 3&2&2&2&1
+ \end{pmatrix}.
+\]
+\begin{enumerate}
+\item 找出错误记录。有人说，“我能写出一个方程组，使我挑的四条都是解，所以剩下的那条一定错了。”这个理由够吗？给出你的完整判断，并恢复真正的解集。
+\item 换一批数据，依旧是五条记录、四个未知数、$\rk(A)=2$、同一个 $b$，恰有一条不是解。仅额外保证任取三条记录 $u,v,w$，都有 $v-u,w-u$ 线性无关。能否保证唯一找出错误记录？能否恢复 $A$ 本身？
+\item 若只收到四条记录，仍有一条不是解，且任取三条仍满足第 (2) 问的条件，结论会改变吗？请证明或举例。
+\end{enumerate}
+\bluebox{\textbf{选做}\quad 将未知数个数改成 $d+2$，其中 $d\ge1$，$A$ 仍有两行且秩为 $2$，$b$ 不变。总共收到 $N\ge d+2$ 条记录，恰有一条不是解，任取 $d+1$ 条 $u_0,\ldots,u_d$，向量 $u_1-u_0,\ldots,u_d-u_0$ 都线性无关。最少需要多少条记录，才能保证找出错误的那条？}
+\writing{第一步}
+\answerspace{11}
+
+\sol{第一层提示}{先决定要研究什么}
+\notebox{只看卡住的那一题。若读完已经有了下一步，先回到题目页。第二层提示给出实际可写的式子。}
+
+\hintitem{1}{先看矩阵的三行。右端向量也得服从左端三行之间的关系。}
+再想一下，验证一个带参数的表达式永远给出正确表示，与证明每一种正确表示都能写成这个表达式，各需要做什么？
+
+\hintitem{2}{四个已知向量能不能充当一组基？若能，试着把未知向量写在这组基下。}
+两个行列式只有第一列不同。想想当 $x$ 沿着原方程允许的方向移动时，各行列式会不会随之改变。
+
+\hintitem{3}{分开数两个量。其一是解可以沿多少个独立方向移动，其二是从原点出发看这些解，最多可以取出几个线性无关的向量。}
+只画一条不过原点的直线，在上面标三个点，就足以检验你对甲、乙两句话的理解。最后一问再让直线穿过原点。
+
+\hintitem{4}{遗失的是方程组的系数。附加记录只需要知道哪些 $x$ 可选。}
+把原方程组提供的限制先用完，再读两条新记录。最后一问可以观察记录相容时，尚未确定的那一个自由方向会改变哪些坐标。
+
+\hintitem{5}{每次留下三个向量，表示又存在又唯一。先想想这三个向量本身有什么性质。}
+接着做个小试验。固定一次表示，抽走其中一个真正用到的向量，补进一个新向量。两次都能表示同一个 $\beta$，这迫使新向量落在哪里？
+
+\hintitem{6}{把“找到一种解释”和“排除其余解释”分两步写。先看数据中是否有四列服从同一个简单规律。}
+假如甲、乙各指认了不同的错误记录，他们各自认可的四条中，至少有几条是共同认可的？这些共同记录够不够确定解集？
+
+\medskip
+\bluebox{\textbf{如果只差最后一句}\quad 试把你的结论读成“所有满足题设的情况都如此”，再问自己，刚才究竟验证了一个例子，还是已经管到了所有情况？}
+
+\sol{第二层提示}{把第一条式子写出来}
+\hintitem{1}{左边第 2 行等于第 1、3 行之和。用 $x_3,x_4$ 作自由变量，再比较 $(1-t)u+tv$ 的第 3、4 个分量。}
+\[
+ x_1+x_3+x_4=2,\qquad x_2+x_3+2x_4=3 .
+\]
+
+\hintitem{2}{设 $x=\lambda u+\mu v+\nu w+\xi z$。先把 $A$ 乘进去，再按行列式的第二列拆开。}
+\[
+ Ax=(\lambda+\mu)b+\nu c+\xi d,\qquad
+ \det(u,x,w,z)=5\mu .
+\]
+换成 $v-u$ 后，注意 $\det(v,u,w,z)$ 的符号。
+
+\hintitem{3}{取一个特解 $p$ 和 $\N$ 的一组基 $h_1,\ldots,h_k$。先研究下面这组解，再证明不能取得更多。}
+\[
+ p,\quad p+h_1,\quad\ldots,\quad p+h_k .
+\]
+若要构造秩为 $r$ 的例子，可从对角线上有 $r$ 个 $1$ 的矩阵开始。
+
+\hintitem{4}{先验证 $q-p$ 与 $s-p$ 能否用作基础解系。若能，写}
+\[
+ x=p+\lambda(q-p)+\mu(s-p).
+\]
+附加记录就变成关于 $\lambda,\mu$ 的两个方程。行列式为零时，回到这两个方程比较左右两边。
+
+\hintitem{5}{设 $\beta=c_1\alpha_1+c_2\alpha_2+c_3\alpha_3$。不妨设 $c_1\ne0$。另取 $j=4,5$，写}
+\[
+ \beta=d_2\alpha_2+d_3\alpha_3+d_j\alpha_j .
+\]
+若 $d_j=0$ 会发生什么？末问可尝试 $\alpha_j=(1,j,j^2,0,0)\T$，再找一个不能由任意两列表示的 $\beta$。
+
+\hintitem{6}{先计算每列前三项的和。暂时留下有相同和的四列，把它们的前两个分量画成平面上的点。}
+若两套解释都认同 $u,v,w$，试证它们的解集都只能是
+\[
+ u+\spn\{v-u,w-u\}.
+\]
+四条记录的反例可以试四个标准单位向量。希望哪一条出错，就令那个坐标等于零。
+
+\sol{题 1}{一个参数能走到哪里？}
+\step{(1) 先看能否表示}
+把四个向量依次排成矩阵 $M$，则待求的系数满足 $Mx=\beta$。做一次行变换 $R_2\gets R_2-R_1-R_3$，得到
+\[
+ (M\mid\beta)\ \longrightarrow\
+ \left(\begin{array}{rrrr|r}
+ 1&0&1&1&2\\
+ 0&0&0&0&a-5\\
+ 0&1&1&2&3
+ \end{array}\right).
+\]
+左边始终有两个主元。若 $a\ne5$，中间一行要求 $0=a-5$，矛盾。若 $a=5$，令 $x_3=s,\ x_4=t$ 可以直接解出其余两个分量。因此
+\[
+ \boxed{a=5,\quad x=(2-s-t,\ 3-s-2t,\ s,\ t)\T,\quad s,t\in\R.}
+\]
+也可以把答案写成
+\[
+ x=u+s\begin{pmatrix}-1\\-1\\1\\0\end{pmatrix}
+       +t\begin{pmatrix}-1\\-2\\0\\1\end{pmatrix}.
+\]
+最后两个分量恰是自由变量，所以这两个方向确实互相独立。
+
+\step{(2) 检查会不会算错}
+记 $y=(1-\tau)u+\tau v$。因为 $Mu=Mv=\beta$，故
+\[
+ My=(1-\tau)\beta+\tau\beta=\beta .
+\]
+这说明无论如何选择 $\tau$，都不会产生错误的表示。
+
+\step{再检查会不会漏解}
+注意 $y=(2-2\tau,3-3\tau,\tau,\tau)\T$，所以它只能覆盖 $s=t$ 的那些解。取 $s=1,t=0$ 得 $x=(1,2,1,0)\T$，满足要求，但第 3、4 个分量不同，无法由上式得到。
+\begin{center}
+\begin{tikzpicture}[scale=.91]
+\fill[shadeblue] (-.65,-.52) rectangle (3.7,2.05);
+\draw[axis] (-.8,0)--(4.1,0) node[right] {$s$};
+\draw[axis] (0,-.6)--(0,2.42) node[above] {$t$};
+\draw[hi] (-.5,-.5)--(2.02,2.02) node[right] {$s=t$};
+\fill (0,0) circle(1.7pt) node[below right] {$u$};
+\fill (1,1) circle(1.7pt) node[above left] {$v$};
+\fill[deepgreen] (1,0) circle(2pt) node[below right] {遗漏的解};
+\node[align=left,text width=7.6cm] at (9,1) {每个参数点 $(s,t)$ 都对应一种表示。\\[4pt]红线上的点都合格，红线以外也有解。\\[4pt]这里画的是参数平面的一部分。};
+\end{tikzpicture}
+\end{center}
+\key{要证明一个表达式给出了通解，先代回去查它给出的都是解，再证明每个解都能由它给出。对“特解 $+$ 齐次解的线性组合”，第二步常用无关性和维数一起完成。}
+
+\sol{题 2}{一个行列式能不能确定一个解？}
+\step{(1) 把已知向量当作一组基}
+$\det(u,v,w,z)=5\ne0$，所以这四个向量构成 $\R^4$ 的一组基。它们的像为 $b,b,c,d$，秩为 $3$。具体地，
+\[
+ A(u,v,w,z)=(b,b,c,d),\qquad \boxed{\rankA=3}.
+\]
+这里用了右乘可逆矩阵不改变秩。由 $A(v-u)=0$ 知 $v-u$ 是非零齐次解，而 $4-\rankA=1$，故 $\boxed{\{v-u\}}$ 就是一个基础解系。
+
+\step{(2) 考场上可以这样写}
+由 $A(2u-w+z)=2b-c+d$ 知，满足第一个条件的向量恰为
+\[
+ x=2u-w+z+t(v-u),\qquad t\in\R .
+\]
+代入行列式，按第二列的线性性拆开。含 $u,w,z$ 的项都有重复列，只剩一项。
+\[
+ 15=\det(u,x,w,z)=t\det(u,v,w,z)=5t .
+\]
+故 $t=3$，唯一的解为 $\boxed{x=-u+3v-w+z}$。
+
+\step{(3) 换掉第一列}
+同一个通解代进去，含 $t$ 的项这次恰有两列相同，直接消失。
+\[
+ \det(v-u,x,w,z)=2\det(v-u,u,w,z)=2\det(v,u,w,z)=-10.
+\]
+所以 $k=-10$ 时，原来那一整条直线上的解全都保留。$k\ne-10$ 时无解。无论怎样选 $k$ 都不会有唯一解。
+
+\bluebox{\textbf{另一条路，直接读坐标}\quad 写 $x=\lambda u+\mu v+\nu w+\xi z$。把 $A$ 乘进去，比较 $b,c,d$ 的系数，得到
+\[
+ \lambda+\mu=2,\qquad \nu=-1,\qquad \xi=1 .
+\]
+两个行列式分别等于 $5\mu$ 和 $-5(\lambda+\mu)$。前者给出了一个还不知道的数，后者把已知等式重说了一遍。这里的负号来自交换前两列。}
+
+\step{留下一个可复用的判断}
+如果全部解为 $x_0+th$，又追加了一个关于 $x$ 的线性条件 $L(x)=k$，只要看
+\[
+ L(x_0)+tL(h)=k .
+\]
+$L(h)\ne0$ 才能定出唯一的 $t$。若 $L(h)=0$，新条件对整条直线同时成立或同时不成立。这比每次都完整解出 $x$ 更快。
+
+\sol{题 3}{“有三个”和“任意三个”相差多少？}
+\step{先数清能取出几个无关的解}
+记 $r=\rankA,\ k=5-r$。有两个不同解就有非零齐次解，故 $k\ge1$。又因 $b\ne0$ 且有解，$r\ge1$，所以 $1\le k\le4$。取特解 $p$ 和 $\N$ 的一组基 $h_1,\ldots,h_k$。
+
+所有解都在 $\spn\{p,h_1,\ldots,h_k\}$ 中。要从解里挑出 $k+1$ 个无关向量，可取
+\[
+ p,\quad p+h_1,\quad\ldots,\quad p+h_k .
+\]
+把后 $k$ 列各减去第一列，秩不变，得到 $p,h_1,\ldots,h_k$。因 $Ap=b\ne0$，$p$ 不在 $\N$ 中，所以这些向量线性无关。上下两边合在一起，得到
+\[
+ \boxed{\text{最多能取出的线性无关解的个数}=k+1=6-r.}
+\]
+\step{(1) 逐条读报告}
+甲只要能找出一组三个相关的解就够了。任取两个不同解 $p,q$，则 $p,q,(p+q)/2$ 互不相同且线性相关。因此甲没有提供新信息。
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}clcc@{}}
+\toprule
+报告 & 译成关于解的条件 & $k$ 的可能值 & $r$ 的可能值\\
+\midrule
+甲 & 已有两个不同解就能做到 & $1,2,3,4$ & $1,2,3,4$\\
+乙 & 最多取出两个无关解，即 $k+1\le2$ & $1$ & $4$\\
+丙 & 至少能取出三个无关解，即 $k+1\ge3$ & $2,3,4$ & $1,2,3$\\
+丁 & 最多恰能取出三个无关解，即 $k+1=3$ & $2$ & $3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\step{(2) 证明每个值能取到}
+固定 $b=e_1$，其中 $e_i$ 为五维实向量空间的第 $i$ 个标准单位向量。对 $r=1,2,3,4$ 分别取
+\[
+ A_r=\operatorname{diag}(\underbrace{1,\ldots,1}_{r},\underbrace{0,\ldots,0}_{5-r}).
+\]
+解为 $e_1+\sum_{j=r+1}^5 t_j e_j$，至少有一个自由变量。无关解的最大个数正是 $6-r$。因此表中每个可能值都有对应的例子。
+
+\step{(3) 若 $b=0$}
+这时可取的解就是 $\N$ 中所有向量，最多能取 $k$ 个无关解。原证中 $p\notin\N$ 这一步失效。乙给出 $k\le2$，结合至少有三个不同解得 $1\le k\le2$，所以 $\boxed{r=3\text{ 或 }4}$。取上面的 $A_3,A_4$，右端改为零即可实现。
+
+\key{齐次时数 $k$，非齐次且有解、右端非零时数 $k+1$。多出的那一个来自特解。自由变量始终只有 $k$ 个。}
+
+\sol{题 4}{先把遗失的矩阵放在一旁}
+\step{(1) 解集可以恢复}
+由 $Ap=Aq=As$，有
+\[
+ q-p=(-1,1,0,0)\T,\qquad s-p=(0,0,-1,1)\T .
+\]
+两者都是齐次解，且线性无关。已知 $4-\rankA=2$，因此它们构成 $\N$ 的一组基。原方程组的通解是
+\[
+ \boxed{x=p+\lambda(q-p)+\mu(s-p)=(1-\lambda,\lambda,1-\mu,\mu)\T.}
+\]
+第 1 题中的两个解只给出一个方向。这里给出的两个独立方向刚好用完了全部自由度。
+
+\step{(2) 把附加记录写成参数的方程}
+将通解代入，只剩下一个二元方程组
+\[
+ \begin{pmatrix}-1&t\\ t&-1\end{pmatrix}
+ \begin{pmatrix}\lambda\\\mu\end{pmatrix}
+ =\begin{pmatrix}a-1\\c-1\end{pmatrix},\qquad D=1-t^2 .
+\]
+若 $t\ne\pm1$，由克拉默法则或消元得
+\[
+ \boxed{\lambda=\frac{1-a+t(1-c)}{1-t^2},\qquad
+ \mu=\frac{t(1-a)+1-c}{1-t^2}} .
+\]
+将它们代入第 (1) 问的 $x$ 即得唯一解。若 $t=\pm1$，需回到原式。
+\begin{center}
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{@{}clcc@{}}
+\toprule
+参数 & 两行左边的关系 & 无穷多解 & 无解\\
+\midrule
+$t=1$ & $-\lambda+\mu$ 与 $\lambda-\mu$ 互为相反数 & $a+c=2$ & $a+c\ne2$\\
+$t=-1$ & 两行都是 $-\lambda-\mu$ & $a=c$ & $a\ne c$\\
+\bottomrule
+\end{tabular}
+\end{center}
+相容时两行合起来只定出一条关系，仍有一个自由变量。行列式为零本身不能区分表中最后两列。
+
+\step{(3) 选哪个坐标再测一次？}
+当 $t=1$ 时 $\mu-\lambda$ 固定，故 $(\lambda,\mu)$ 可沿 $(1,1)$ 改变。当 $t=-1$ 时 $\lambda+\mu$ 固定，参数可沿 $(1,-1)$ 改变。代回通解，$x$ 所剩的自由方向分别为
+\[
+ (-1,1,-1,1)\T,\qquad (-1,1,1,-1)\T .
+\]
+两者的四个分量全都非零，故 $\boxed{i=1,2,3,4\text{ 都可以}}$。固定任一坐标，沿着相应直线就至多有一个点满足记录，相容保证它存在。
+
+\greenbox{\textbf{再快一点}\quad 任一坐标的值都能确定 $\lambda,\mu$ 中的一个。$t=\pm1$ 时，剩下的关系同时含两个参数，总能定出另一个。这里用到了符号最终会查明这一条件。}
+
+\sol{题 5}{十张系数表，到底给出了多少条信息？}
+\step{(1) 先固定三列}
+记 $M=(\alpha_1,\ldots,\alpha_5)$。只看留下 $\alpha_1,\alpha_2,\alpha_3$ 的那一次。若这三列相关，便有一组不全为零的系数 $h_i$ 使 $\sum_{i=1}^3 h_i\alpha_i=0$。把它们加到已有的表示系数上，就得到另一组表示，矛盾。因此这三列线性无关。同理任意三列都无关，故 $\rk(M)\ge3$。
+
+设 $\beta=c_1\alpha_1+c_2\alpha_2+c_3\alpha_3$。由于 $\beta\ne0$，不妨设 $c_1\ne0$。把第一列换成 $\alpha_j$，其中 $j=4,5$。题设保证
+\[
+ \beta=d_2\alpha_2+d_3\alpha_3+d_j\alpha_j .
+\]
+若 $d_j=0$，就能只用 $\alpha_2,\alpha_3$ 表示 $\beta$，与原来唯一的表示中 $c_1\ne0$ 矛盾。两式相减，得
+\[
+ \alpha_j=\frac{c_1\alpha_1+(c_2-d_2)\alpha_2+(c_3-d_3)\alpha_3}{d_j} .
+\]
+于是第 4、5 列都在前三列张成的空间中，故 $\boxed{\rk(M)=3}$。
+
+\step{(2) 不同收法可以得到同一张表}
+取 $\alpha_j=(1,j,j^2,0,0)\T$，$j=1,\ldots,5$。任取 $i<j<k$，看前三个分量组成的行列式，后两列分别减第一列再展开得
+\[
+ \begin{vmatrix}1&1&1\\ i&j&k\\ i^2&j^2&k^2\end{vmatrix}
+ =(j-i)(k-i)(k-j)\ne0 .
+\]
+因此任意三列都是子空间 $W=\{(x,y,z,0,0)\T:x,y,z\in\R\}$ 的一组基。任取 $\beta\in W$，用留下的三列都可以唯一表示。
+
+取 $\beta=\alpha_1$。保留第一列时，另外两列可以任选，补零后得到的都是同一张表 $(1,0,0,0,0)\T$。这样的收法共有 $\binom42=6$ 种。
+
+\step{(3) 让同样的五列给出十张不同的表}
+若两张表相同，非零系数只能落在两次都保留的位置。两个不同的三元组至多共有两个位置，所以此时 $\beta$ 可由至多两列表示。反过来，若只用两列就够，保留它们再任选第三列，就能得到重复的表。
+ 
+沿用上面的 $\alpha_j$，改取 $\beta=(0,0,1,0,0)\T$，它依然能由任意三列唯一表示。若 $\beta=s\alpha_i+t\alpha_j$，其中 $i\ne j$，前两行给出
+\[
+ s+t=0,\qquad is+jt=0\quad\Longrightarrow\quad s=t=0 ,
+\]
+与第三个分量为 $1$ 矛盾。因此十张表两两不同。
+
+\bluebox{\textbf{这组向量怎样选出来？}\quad 可以直接记住 $(1,t,t^2)\T$ 这个构造。三个不同的 $t$ 给出非零的范德蒙德行列式，而两个不同的 $t$ 仅看前两行就能判定无关。两次验证恰好都用得上。}
+
+\sol{题 6}{先找到一个解释，再排除其他解释}
+\step{(1) 观察记录}
+五列的前三个分量之和依次为 $3,6,3,3,3$。这让第 2 条很可疑，但尚未证明真正的方程组要求前三个分量之和为 $3$。
+
+暂且留下第 $1,3,4,5$ 条，记 $p=x^{(3)}$。直接相减得
+\begin{align*}
+ h_1&=x^{(1)}-p=(1,0,-1,1)\T,\\
+ h_2&=x^{(5)}-p=(0,1,-1,-1)\T,\qquad x^{(4)}-p=h_1+h_2 .
+\end{align*}
+这两条方向无关。四条记录都落在下面这个二维平面内。
+\[
+ \mathcal P=p+\spn\{h_1,h_2\}
+ =\{(1+s,1+t,1-s-t,2+s-t)\T:s,t\in\R\}.
+\]
+消去 $s,t$ 得 $x_1+x_2+x_3=3$ 和 $x_4=x_1-x_2+2$，故第 2 条不在 $\mathcal P$ 中。
+\begin{center}
+\begin{minipage}{.39\linewidth}\centering
+\begin{tikzpicture}[scale=2.05]
+\fill[shadeblue] (0,0) rectangle (1,1);
+\draw[axis] (-.2,0)--(1.48,0) node[right] {$s$};
+\draw[axis] (0,-.16)--(0,1.37) node[above] {$t$};
+\draw[curve] (0,0) rectangle (1,1);
+\draw[dashed,gray] (0,0)--(1,1) (1,0)--(0,1);
+\foreach \x/\y/\j/\pos in {0/0/3/below left,1/0/1/below,1/1/4/above right,0/1/5/left}{
+\fill[deepred] (\x,\y) circle(.95pt) node[\pos] {$x^{(\j)}$};}
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}{.57\linewidth}
+\textbf{为什么不可能错在别处？}
+
+图中四个参数点是正方形的四个顶点，任意三个都不共线。由于 $h_1,h_2$ 无关，四条记录中的任何三条都能确定整个 $\mathcal P$。
+
+若另有一套解释，它也需要接受四条记录。两套解释至少共有 $4+4-5=3$ 条记录，而真正解集的自由度恰为 $4-2=2$。这三个公共点已把解集确定为 $\mathcal P$。
+\end{minipage}
+\end{center}
+所以 $\boxed{\text{第 2 条是错误记录，真正的解集是 }\mathcal P}$。只写出一个方程组验证四条，说明这种解释可行。还得排除其他解释，才能断言是哪条错了。
+
+\step{核对指定的右端}
+把第一条方程除以 $3$，再从 $x_4-x_1+x_2=2$ 中减去新第一式的两倍，可以取
+\[
+ A_0=\frac13\begin{pmatrix}1&1&1&0\\-5&1&-2&3\end{pmatrix},
+ \qquad A_0x=\begin{pmatrix}1\\0\end{pmatrix}.
+\]
+两行无关，正好满足题设。代回五条记录，得到 $A_0(x^{(1)},\ldots,x^{(5)})=(b,2b,b,b,b)$。
+
+\bluebox{\textbf{没看出数字规律，也有固定做法}\quad 每次暂删一列，从剩下四列中选定一列，另外三列分别减它，再算三个差向量的秩。若秩大于 $2$，这四条就不能同时为真。
+\[
+\begin{array}{c|ccccc}
+\text{暂删的列号}&1&2&3&4&5\\\hline
+\text{三个差向量的秩}&3&2&3&3&3
+\end{array}
+\]
+本题只有第 2 列通过筛选。这个做法多算了几次秩，好处是不用猜规律。}
+
+\sol{题 6 续解}{记录再少一条，还能纠错吗？}
+\step{(2) 五条记录}
+假设有两种不同的指认。每种都认可四条记录，故至少共同认可三条，记为 $u,v,w$。每个候选方程组的齐次解空间都含有 $v-u,w-u$。由条件这两个向量无关，又因维数都是 $2$，两套解释的解集都只能是
+\[
+ u+\spn\{v-u,w-u\}.
+\]
+同一个解集对每条记录的判断必然相同，矛盾。故错误记录唯一，解集也唯一。
+
+但即便知道所有解，仍不能唯一恢复 $A$。例如把第二行加到第一行，右端不变。更一般地，取
+\[
+ P_\lambda=\begin{pmatrix}1&\lambda\\0&1\end{pmatrix} .
+\]
+因为 $P_\lambda b=b$ 且 $P_\lambda$ 可逆，$P_\lambda Ax=b$ 与 $Ax=b$ 同解。第二行非零，改变 $\lambda$ 就会得到不同的矩阵。
+
+\step{(3) 四条记录}
+取四条记录为 $\R^4$ 的标准单位向量 $e_1,e_2,e_3,e_4$。任取三个，两个差向量都线性无关，只需分别看两个非基点向量所对应的坐标。对任意 $j\in\{1,2,3,4\}$，考虑
+\[
+ \begin{cases}
+ x_1+x_2+x_3+x_4=1,\\
+ x_j=0 .
+ \end{cases}
+\]
+系数矩阵秩为 $2$，右端为 $b$。四条记录中恰有 $e_j$ 不满足。改变 $j$，同一批记录中的任意一条都可能是错的。四条不能保证唯一指认。
+
+\step{选做\quad 一般的 $d$}
+每个候选解集有 $d$ 个独立方向。给定 $d+1$ 条共同认可的记录，取其中一条为基点，其余与它相减，恰好得到齐次解空间的一组基。因此只需保证两套解释至少共有 $d+1$ 条记录。
+
+每套解释至多丢弃一条，两套合起来至多丢弃两条。于是
+\[
+ N-2\ge d+1\quad\Longleftrightarrow\quad N\ge d+3
+\]
+时，上一问的唯一性证明仍然成立。条件保证至少有一套真实解释。实际查找时可逐一假定哪条错了，用余下的 $d+1$ 条确定候选解集，再核对其他记录。
+
+当 $N=d+2$ 时，取 $\R^{d+2}$ 的全部标准单位向量。仍可写
+$\sum_{i=1}^{d+2}x_i=1,\ x_j=0$，使任意指定的 $e_j$ 成为唯一错误记录。任取 $d+1$ 个单位向量，以一个为基点作差，观察其余 $d$ 个坐标即知各差无关。故最小值确为 $\boxed{d+3}$。
+
+\key{若要证明某个对象由数据唯一确定，可以假设有两个候选对象，研究它们被迫共有的信息。要证明不唯一，就给同一批数据配两套不同的解释。}
+
+\sol{做完再看}{同一道题可以从哪里进去？}
+\step{把题 1、题 4 和题 6 放在一起}
+三题都能先写出一批解。第 1 题只有一个已知方向，实际需要两个。第 4 题恰好有两个独立方向。第 6 题还多了一步，先证明即便换一种说法，双方共同认可的记录也足够确定这两个方向。
+
+\step{再读题 3 和题 5}
+题 3 里，三个不同的解可能共线。题 5 里，十张表甚至可能有六张完全相同。若只记住“解越多，秩越小”，两题都会让人犹豫。真正值得数的是独立的差向量。
+
+\bluebox{\textbf{题 5 的第二种证法}\quad 把五个向量排成 $M$。每一张表都是 $Mx=\beta$ 的解。任意三列无关，故 $\rk(M)\ge3$。若秩为 $5$，只有一个解，而每个位置都曾被补零，这个解只能是零，矛盾。
+
+若秩为 $4$，通解形如 $x=p+th$，$h\ne0$。选一个 $h_i\ne0$ 的位置。每次收起第 $i$ 列都要求 $p_i+th_i=0$，于是这些试验的 $t$ 完全相同。现在把另一个收起的位置轮遍其余四列。同一个解的每个坐标都被迫为零，又与 $\beta\ne0$ 矛盾。故秩只能是 $3$。}
+
+\step{三条值得直接记的做法}
+\begin{enumerate}
+\item 已知几个同右端的解，固定一个作基点，其他解都减它。先看差向量的秩，再与未知数个数减矩阵秩比较。
+\item 给通解追加条件，先把通解代进去。只有一个参数时，直接看这个参数前面的系数会不会变成零。
+\item 给定几列向量要保证任意三列无关，可以尝试取不同 $t$ 的 $(1,t,t^2)\T$。需要更高维时允许在末尾补零。
+\end{enumerate}
+
+\step{本次难度标尺}\textcolor{gray}{\small 按项目旧题估计，仅供复盘。}
+\begin{center}
+\begin{tikzpicture}[x=.097cm,y=.48cm]
+\foreach \x in {40,70,100,130,160}{
+ \draw[gray!28] (\x,.55)--(\x,6.4);
+ \node[above,gray,font=\scriptsize] at (\x,6.4) {\x};}
+\foreach \j/\d/\k in {1/100/6,2/112/5,3/123/4,4/126/3,5/137/2,6/145/1}{
+ \node[left,deepblue] at (38,\k) {题 \j};
+ \draw[line width=3pt,deepblue!22] (40,\k)--(\d,\k);
+ \fill[deepred] (\d,\k) circle(1.65pt);
+ \node[right,deepred,font=\scriptsize] at (\d,\k) {\d};}
+\end{tikzpicture}
+\end{center}
+\greenbox{\textbf{给下一份留一句话}\quad 任选一道值得回访的题，记下当时最想写的第一行，以及后来在哪一步改了主意。若只是某个固定做法没记住，记下那个做法就够了。}
+
+\end{document}
